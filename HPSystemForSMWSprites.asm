@@ -1195,8 +1195,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			.Done
 				JML $02A143|!bank
 		ShowHPOnCapeImmune: ;>JML from $0293BE
-			;Here, the code is re-arranged so that if enemies are "truly" intanagble, will not show the meter,
-			;but if they are tangable but takes no hit, then merely switch the HP meter.
+			;Here, the code is re-arranged so that if enemies are "truly" intanagble ($167A's bit 1 set),
+			;will not show the meter, but if they are tangable but takes no hit, then merely switch the HP meter.
 			.Restore
 				LDA !15D0,x ;>Yoshi tongued
 				ORA !154C,x ;>No contact with player
