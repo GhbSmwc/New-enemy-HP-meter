@@ -1,7 +1,7 @@
 Number of items on main folder: 9
 
-Version history (finally, ordered from recent to oldest, version numbers are subversion and not decimal-fraction
-based (8.9, then 8.10 rather than 9.0)):
+Version history (finally, ordered from recent to oldest, version numbers are subversion and not decimal-
+fraction based (8.9, then 8.10 rather than 9.0)):
 ---------------------------------------------------------------------------------------------------------------
 
 06/14/2026 3.0.0
@@ -15,14 +15,14 @@ based (8.9, then 8.10 rather than 9.0)):
  ---Dino Rhino, Super Koopa that spawns a feather and Winged enemies count as 2 HP. Note that Parachute enemies
     will still have 1 HP due to the automatically reverting to their equivilants when touching the ground.
  ---Added HP meter display for one-shot sprites (and bosses are techinically a one-shot). Note that this also
-    includes spites that transforms into another sprite, such as winged enemes, Dino Rhino, and others, which
+    includes sprites that transforms into another sprite, such as winged enemes, Dino Rhino, and others, which
     counts as 1 extra HP.
  ---When enemies are hit by an attack they're immune to, and with the setting
     !Setting_SpriteHP_VanillaSprite_OneShotSprites set to 1, the HP meter will switch to show their HP. This
     includes:
- ----Cape spin (needed to rearrange code so it runs a collission check even if set to be immune)
+ ----Cape spin (needed to rearrange code so it runs a collision check even if set to be immune)
  ----Fireballs (both by fire powerup or yoshi's fire breath). Note that this doesn't work if tweaker $167A bit
-     1 is set (if sprite set to not run collission check at all, will not show its HP).
+     1 is set (if sprite set to not run collision check at all, will not show its HP).
  ----Jumping on Chargin chucks while they're stunned.
  ----Spinjumping on enemies immune to jumps, that would cause the player to bounce upwards (like a Spiny or
      Boo).
@@ -34,8 +34,9 @@ based (8.9, then 8.10 rather than 9.0)):
  ---Added HP display for Iggy and Larry (have 1HP, only 0HP when fallen into lava), thus all 7 Koopalings are
     now complete.
  ---Added optional sound effect for when sprites sink in lava.
- ---Added variable-length graphical bar, based on maximum HP thresholds. This is useful if you wanted health
-    bars that vary in length depending on if its a regular enemy, miniboss, or main boss.
+ ---Added variable-length graphical bar, based on maximum HP thresholds or for certain sprite numbers. This is
+    useful if you wanted health bars that vary in length depending on if its a regular enemy, miniboss, or main
+    boss.
  -Readme instruction on adding incsrc to include defines now lets user easily adjust how many subfolders deep.
  -Fixes
  --Fixed most cases where the HP meter could transfer from one sprite to another (often with a "healing"
