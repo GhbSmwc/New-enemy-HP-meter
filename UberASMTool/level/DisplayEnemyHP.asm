@@ -1042,10 +1042,10 @@ if !Setting_SpriteHP_ShowName
 		db "MAGIKOOPA     " ; $1F - Magikoopa
 		db "MAGIC SPELL   " ; $20 - Magikoopa's magic
 		db "--------------" ; $21 - Moving coin
-		db "KOOPA         " ; $22 - Green vertical net Koopa
-		db "KOOPA         " ; $23 - Red vertical net Koopa
-		db "KOOPA         " ; $24 - Green horizontal net Koopa
-		db "KOOPA         " ; $25 - Red horizontal net Koopa
+		db "GREEN KOOPA   " ; $22 - Green vertical net Koopa
+		db "RED KOOPA     " ; $23 - Red vertical net Koopa
+		db "GREEN KOOPA   " ; $24 - Green horizontal net Koopa
+		db "RED KOOPA     " ; $25 - Red horizontal net Koopa
 		db "THWOMP        " ; $26 - Thwomp
 		db "THWIMP        " ; $27 - Thwimp
 		db "BIG BOO       " ; $28 - Big Boo
@@ -1163,7 +1163,7 @@ if !Setting_SpriteHP_ShowName
 		db "CHUCK         " ; $98 - Pitchin' Chuck
 		db "VOLCANO LOTUS " ; $99 - Volcano Lotus
 		db "SUMO BROTHER  " ; $9A - Sumo Brother
-		db "FLYING BRO    " ; $9B - Hammer Bro.
+		db "HAMMER BRO    " ; $9B - Hammer Bro.
 		db "--------------" ; $9C - Hammer Bro. platform
 		db "--------------" ; $9D - Bubble
 		db "BALL'n'CHAIN  " ; $9E - Ball 'n' Chain
