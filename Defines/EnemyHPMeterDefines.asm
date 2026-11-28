@@ -744,6 +744,7 @@
 		!Setting_SpriteHP_Numerical_StatusBarAddrTile = VanillaStatusBarXYToAddress(!Setting_SpriteHP_NumericalPos_x, !Setting_SpriteHP_NumericalPos_y, !RAM_0EF9)
 		!Setting_SpriteHP_NumericalRightAligned_StatusBarAddrTile = VanillaStatusBarXYToAddress(!Setting_SpriteHP_NumericalPosRightAligned_x, !Setting_SpriteHP_NumericalPosRightAligned_y, !RAM_0EF9)
 		!Setting_SpriteHP_GraphicalBar_StatusBarAddrTile = VanillaStatusBarXYToAddress(!Setting_SpriteHP_GraphicalBarPos_x, !Setting_SpriteHP_GraphicalBarPos_y, !RAM_0EF9)
+		!Setting_SpriteHP_EnemyNames_StatusBarAddrTile = VanillaStatusBarXYToAddress(!Setting_SpriteHP_EnemyNames_x, !Setting_SpriteHP_EnemyNames_y, !RAM_0EF9)
 		!Setting_SpriteHP_DebugDisplayAddrTile = !VanillaStatusBarXYToAddress(!Setting_SpriteHP_Debug_XPos, !Setting_SpriteHP_Debug_YPos, !RAM_0EF9)
 		
 		if !UsingCustomStatusBar
@@ -756,6 +757,9 @@
 			!Setting_SpriteHP_GraphicalBar_StatusBarAddrTile = PatchedStatusBarXYToAddress(!Setting_SpriteHP_GraphicalBarPos_x, !Setting_SpriteHP_GraphicalBarPos_y, !StatusBarPatchAddr_Tile, !StatusbarFormat)
 			!Setting_SpriteHP_GraphicalBar_StatusBarAddrProp = PatchedStatusBarXYToAddress(!Setting_SpriteHP_GraphicalBarPos_x, !Setting_SpriteHP_GraphicalBarPos_y, !StatusBarPatchAddr_Prop, !StatusbarFormat)
 			
+			!Setting_SpriteHP_EnemyNames_StatusBarAddrTile = PatchedStatusBarXYToAddress(!Setting_SpriteHP_EnemyNames_x, !!Setting_SpriteHP_EnemyNames_y, !StatusBarPatchAddr_Tile, !StatusbarFormat)
+			!Setting_SpriteHP_EnemyNames_StatusBarAddrProp = PatchedStatusBarXYToAddress(!Setting_SpriteHP_EnemyNames_x, !!Setting_SpriteHP_EnemyNames_y, !StatusBarPatchAddr_Prop, !StatusbarFormat)
+			
 			!Setting_SpriteHP_DebugDisplayAddrTile = PatchedStatusBarXYToAddress(!Setting_SpriteHP_Debug_XPos, !Setting_SpriteHP_Debug_YPos, !StatusBarPatchAddr_Tile, !StatusbarFormat)
 			!Setting_SpriteHP_DebugDisplayAddrProp = PatchedStatusBarXYToAddress(!Setting_SpriteHP_Debug_XPos, !Setting_SpriteHP_Debug_YPos, !StatusBarPatchAddr_Prop, !StatusbarFormat)
 		endif
@@ -764,7 +768,7 @@
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		!Setting_SpriteHP_NumericalProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_Numerical_PropPalette, !Setting_SpriteHP_Numerical_PropPage)
 		!Setting_SpriteHP_GraphicalBarProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_Bar_PropPalette, !Setting_SpriteHP_Bar_PropPage)
-		!Setting_SpriteHP_EnemyNames = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_EnemyNames_PropPalette, !Setting_SpriteHP_EnemyNames_PropPage)
+		!Setting_SpriteHP_EnemyNamesProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_EnemyNames_PropPalette, !Setting_SpriteHP_EnemyNames_PropPage)
 		!Setting_SpriteHP_DebugProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_Debug_PropPalette, !Setting_SpriteHP_Debug_PropPage)
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Graphical bar values
