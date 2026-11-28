@@ -10,7 +10,7 @@ incsrc "../StatusBarDefines.asm"
 incsrc "../EnemyHPMeterDefines.asm"
 incsrc "../GraphicalBarDefines.asm"
 incsrc "../NumberDisplayRoutinesDefines.asm"
-incsrc "../ascii.txt"
+table "../ascii.txt"
 
 ;Status bar display handler macros
 	macro WriteFixedDigitsToLayer3(TileLocation, TileLocationProps)
@@ -662,10 +662,15 @@ main:
 		endif
 	.DisplayEnemyNames
 		if !Setting_SpriteHP_ShowName
+			wdm
 			;Calculation: NameStartAddr = (SpriteID * !Setting_SpriteHP_EnemyNames_CharLength) + TableAddr
 			;NameStartAddr = The starting address of the first character of the enemy's name
 			;SpriteID = Sprite number
 			;TableAddr = The address of EnemyNamesTableVanilla and/or EnemyNamesTableCustom
+			JSL !SharedSub_SpriteHPGetSlotIndex
+			LDX !Scratchram_SpriteHP_SpriteSlotToDisplay
+			CMP.b #!sprite_slots
+			BCS .Done
 			if !Setting_SpriteHP_UsingCustomSprites
 				..CheckIfSpriteIsCustom
 					LDA !7FAB10,x
@@ -688,7 +693,7 @@ main:
 					LDA [$00],y
 					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
 					DEY
-					DEX
+					DEX #!StatusbarFormat
 					BPL ...Loop
 		endif
 	.Done
@@ -1161,7 +1166,7 @@ if !Setting_SpriteHP_ShowName
 		db "FLYING BRO    " ; $9B - Hammer Bro.
 		db "--------------" ; $9C - Hammer Bro. platform
 		db "--------------" ; $9D - Bubble
-		db "BALL \'n\'CHAIN " ; $9E - Ball 'n' Chain
+		db "BALL'n'CHAIN  " ; $9E - Ball 'n' Chain
 		db "BANZAI BILL   " ; $9F - Banzai Bill
 		db "--------------" ; $A0 - Bowser
 		db "BOWLING BALL  " ; $A1 - Bowser's bowling ball
@@ -1177,7 +1182,7 @@ if !Setting_SpriteHP_ShowName
 		db "REX           " ; $AB - Rex
 		db "WOODEN SPIKE  " ; $AC - Wooden spike (down)
 		db "WOODEN SPIKE  " ; $AD - Wooden spike (up)
-		db "FISHIN\' BOO   " ; $AE - Fishin' Boo
+		db "FISHIN' BOO   " ; $AE - Fishin' Boo
 		db "BOO BLOCK     " ; $AF - Boo Block
 		db "BOO           " ; $B0 - Reflecting stream of Boo Buddies
 		db "--------------" ; $B1 - Creating/eating block

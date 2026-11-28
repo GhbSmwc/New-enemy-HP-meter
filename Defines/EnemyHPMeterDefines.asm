@@ -757,8 +757,8 @@
 			!Setting_SpriteHP_GraphicalBar_StatusBarAddrTile = PatchedStatusBarXYToAddress(!Setting_SpriteHP_GraphicalBarPos_x, !Setting_SpriteHP_GraphicalBarPos_y, !StatusBarPatchAddr_Tile, !StatusbarFormat)
 			!Setting_SpriteHP_GraphicalBar_StatusBarAddrProp = PatchedStatusBarXYToAddress(!Setting_SpriteHP_GraphicalBarPos_x, !Setting_SpriteHP_GraphicalBarPos_y, !StatusBarPatchAddr_Prop, !StatusbarFormat)
 			
-			!Setting_SpriteHP_EnemyNames_StatusBarAddrTile = PatchedStatusBarXYToAddress(!Setting_SpriteHP_EnemyNames_x, !!Setting_SpriteHP_EnemyNames_y, !StatusBarPatchAddr_Tile, !StatusbarFormat)
-			!Setting_SpriteHP_EnemyNames_StatusBarAddrProp = PatchedStatusBarXYToAddress(!Setting_SpriteHP_EnemyNames_x, !!Setting_SpriteHP_EnemyNames_y, !StatusBarPatchAddr_Prop, !StatusbarFormat)
+			!Setting_SpriteHP_EnemyNames_StatusBarAddrTile = PatchedStatusBarXYToAddress(!Setting_SpriteHP_EnemyNames_x, !Setting_SpriteHP_EnemyNames_y, !StatusBarPatchAddr_Tile, !StatusbarFormat)
+			!Setting_SpriteHP_EnemyNames_StatusBarAddrProp = PatchedStatusBarXYToAddress(!Setting_SpriteHP_EnemyNames_x, !Setting_SpriteHP_EnemyNames_y, !StatusBarPatchAddr_Prop, !StatusbarFormat)
 			
 			!Setting_SpriteHP_DebugDisplayAddrTile = PatchedStatusBarXYToAddress(!Setting_SpriteHP_Debug_XPos, !Setting_SpriteHP_Debug_YPos, !StatusBarPatchAddr_Tile, !StatusbarFormat)
 			!Setting_SpriteHP_DebugDisplayAddrProp = PatchedStatusBarXYToAddress(!Setting_SpriteHP_Debug_XPos, !Setting_SpriteHP_Debug_YPos, !StatusBarPatchAddr_Prop, !StatusbarFormat)
