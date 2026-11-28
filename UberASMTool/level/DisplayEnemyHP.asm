@@ -10,6 +10,7 @@ incsrc "../StatusBarDefines.asm"
 incsrc "../EnemyHPMeterDefines.asm"
 incsrc "../GraphicalBarDefines.asm"
 incsrc "../NumberDisplayRoutinesDefines.asm"
+incsrc "../ascii.txt"
 
 ;Status bar display handler macros
 	macro WriteFixedDigitsToLayer3(TileLocation, TileLocationProps)
@@ -126,7 +127,35 @@ incsrc "../NumberDisplayRoutinesDefines.asm"
 		JMP <LabelToJump>
 		?+
 	endmacro
-
+;Enemy names macro
+	macro CalculateEnemyNamePos(Label_SpriteNameTable)
+		if !sa1
+			LDY #$00		;\Multiply mode
+			STY $2250		;/
+			STA $2251		;\SpriteID...
+			STZ $2252		;/
+			LDA.b #!Setting_SpriteHP_EnemyNames_CharLength	;\...Times CharLength
+			STA $2253										;|
+			STZ $2254										;/>Note that the calculation is performed after the last byte of second multiplicand.
+			NOP			;\Wait 5 cycles
+			BRA $00		;/
+			REP #$20
+			LDA $2306	;>Multiplication result
+		else
+			STA $4202
+			LDA.b #!Setting_SpriteHP_EnemyNames_CharLength
+			STA $4203
+			NOP #4		;>Wait 8 cycles (NOP uses 2 cycles)
+			REP #$20
+			LDA $4216	;>Multiplication result
+		endif
+		CLC
+		ADC.w #<Label_SpriteNameTable>
+		STA $00
+		SEP #$20
+		LDA #<Label_SpriteNameTable>>>16
+		STA $02
+	endmacro
 load:
 	;To ASM hackers, when a sprite is placed in a level so that the player entering the level
 	;would immediately load the sprite, the codes are executed in this order:
@@ -633,7 +662,34 @@ main:
 		endif
 	.DisplayEnemyNames
 		if !Setting_SpriteHP_ShowName
-		
+			;Calculation: NameStartAddr = (SpriteID * !Setting_SpriteHP_EnemyNames_CharLength) + TableAddr
+			;NameStartAddr = The starting address of the first character of the enemy's name
+			;SpriteID = Sprite number
+			;TableAddr = The address of EnemyNamesTableVanilla and/or EnemyNamesTableCustom
+			if !Setting_SpriteHP_UsingCustomSprites
+				..CheckIfSpriteIsCustom
+					LDA !7FAB10,x
+					AND.b #%00001000
+					BEQ ..VanillaSpriteNames
+					
+				..CustomSpriteNames
+					LDA !7FAB9E,x
+					%CalculateEnemyNamePos(EnemyNamesTableCustom)
+					BRA ..WriteName
+			endif
+			..VanillaSpriteNames
+				LDA !9E,x
+				%CalculateEnemyNamePos(EnemyNamesTableVanilla)
+			..WriteName
+				;$00-$02: The starting address of a sprite name (first character)
+				LDY.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)
+				LDX.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)*!StatusbarFormat
+				...Loop
+					LDA [$00],y
+					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
+					DEY
+					DEX
+					BPL ...Loop
 		endif
 	.Done
 	PLB
@@ -706,8 +762,10 @@ main:
 				..Loop
 					LDA.b #!StatusBarBlankTile
 					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
-					LDA.b #!Setting_SpriteHP_EnemyNamesProp
-					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrProp,x
+					if !StatusBar_UsingCustomProperties
+						LDA.b #!Setting_SpriteHP_EnemyNamesProp
+						STA !Setting_SpriteHP_EnemyNames_StatusBarAddrProp,x
+					endif
 				...Next
 					DEX #!StatusbarFormat
 					BPL ..Loop
