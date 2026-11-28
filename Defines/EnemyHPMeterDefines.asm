@@ -262,8 +262,8 @@
 				; the right regardless of leftwards or not.
 				
 			;Tile properties (X-flip for leftwards bar is already handled.)
-				!Setting_SpriteHP_BarProps_Page                      = 0  ;>Use only values 0-3
-				!Setting_SpriteHP_BarProps_Palette                   = 6  ;>Use only values 0-7
+				!Setting_SpriteHP_Bar_PropPage                      = 0  ;>Use only values 0-3
+				!Setting_SpriteHP_Bar_PropPalette                   = 6  ;>Use only values 0-7
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Bar animation stuff
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -317,6 +317,25 @@
 				;See https://www.smwcentral.net/?p=viewthread&t=6665
 					!Setting_SpriteHP_FillingSFXNumb		= $23		;>Sound number (set to 0 to disable SFX)
 					!Setting_SpriteHP_FillingSFXPort		= $1DFC|!addr	;>Use $1DF9, $1DFA, or $1DFC, followed by "|!addr" if you're using SA-1
+		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+		;Enemy name Settings
+		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			!Setting_SpriteHP_ShowName = 1
+				;^Show enemy names:
+				; - 0 = no, 1 = yes.
+				; NOTE: there is no left-aligned or right-aligned settings, that can instead be done by modifying
+				; a table in "UberASMTool/level/DisplayEnemyHP.asm" under "Enemy names table".
+			;XY position of the LEFTMOST tile of the string (occupies this tile and
+			;!Setting_SpriteHP_EnemyNames_CharLength-1 tiles after).
+				!Setting_SpriteHP_EnemyNames_x = 18
+				!Setting_SpriteHP_EnemyNames_y = 4
+			!Setting_SpriteHP_EnemyNames_CharLength = 14
+				;^Number of tiles the names occupy. NOTE: Like having variable-length graphical bar, and the number display,
+				; this is a fixed-length, and writes blank tiles (potentially every frame) when not in use.
+				; space to write names on that shall not exceed this character length.
+			;Tile properties for enemy names.
+				!Setting_SpriteHP_EnemyNames_PropPage    = 0 ;>Valid values are 0-3.
+				!Setting_SpriteHP_EnemyNames_PropPalette = 6 ;>Valid values are 0-7.
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Patching settings
 	;
@@ -631,8 +650,8 @@
 			!Setting_SpriteHP_Debug_XPos = 0
 			!Setting_SpriteHP_Debug_YPos = 0
 		;Tile properties settings (use only values stated)
-			!Setting_SpriteHP_Debug_Page = 0 ;>Valid: 0-3
-			!Setting_SpriteHP_Debug_Palette = 6 ;>Valid: 0-7
+			!Setting_SpriteHP_Debug_PropPage = 0 ;>Valid: 0-3
+			!Setting_SpriteHP_Debug_PropPalette = 6 ;>Valid: 0-7
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;Don't touch these unless you know what you're doing
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -744,8 +763,9 @@
 	;Get YXPCCCTT data
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		!Setting_SpriteHP_NumericalProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_Numerical_PropPalette, !Setting_SpriteHP_Numerical_PropPage)
-		!Setting_SpriteHP_GraphicalBarProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_BarProps_Palette, !Setting_SpriteHP_BarProps_Page)
-		!Setting_SpriteHP_DebugProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_Debug_Palette, !Setting_SpriteHP_Debug_Page)
+		!Setting_SpriteHP_GraphicalBarProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_Bar_PropPalette, !Setting_SpriteHP_Bar_PropPage)
+		!Setting_SpriteHP_EnemyNames = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_EnemyNames_PropPalette, !Setting_SpriteHP_EnemyNames_PropPage)
+		!Setting_SpriteHP_DebugProp = GetLayer3YXPCCCTT(0, 0, 1, !Setting_SpriteHP_Debug_PropPalette, !Setting_SpriteHP_Debug_PropPage)
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Graphical bar values
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

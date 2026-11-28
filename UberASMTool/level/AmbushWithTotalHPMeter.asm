@@ -7,6 +7,8 @@
 ;
 ;Note:
 ; - The patch, "HPSystemForSMWSprites.asm" is required.
+; - Uberasm tool level code "DisplayEnemyHP.asm" is also required, since this ASM simply sets the MODE of the HP
+;   meter state.
 ; - For custom sprites, they need to be adopted to use this ASM resource's HP system to properly track the total
 ;   health remaining (unless you wish not to show the total HP). If you're spawning sprites with conditional
 ;   amounts of HP (such as a Pokey), based on their extra byte setting, see ".DeductHPOfUnloaded". Displaying total
