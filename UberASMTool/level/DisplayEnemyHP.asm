@@ -1017,7 +1017,9 @@ if !Setting_SpriteHP_ShowName
 		.VanillaSpriteNames
 			LDA !9E,x
 				;Vanilla sprite alt names here
-					%PickSprite($29, .KoopaKids)
+					if !Setting_SpriteHP_VanillaSprite_Bosses
+						%PickSprite($29, .KoopaKids)
+					endif
 					%PickSprite($A5, .SparkyFuzzy)
 				;Don't remove anything below here unless you know what you're doing
 					%CalculateEnemyNamePos(EnemyNamesTableVanilla) ;>Get address of a name for $00-$02
@@ -1074,37 +1076,39 @@ if !Setting_SpriteHP_ShowName
 			else
 				db "        SPARKY"
 			endif
-		.KoopaKids
-			LDA !C2,x
-				;^!C2 holds which koopa kid it is:
-				; - $00 = Morton
-				; - $01 = Roy
-				; - $02 = Ludwig
-				; - $03 = Iggy
-				; - $04 = Larry
-				; - $05 = Lemmy
-				; - $06 = Wendy
-			%CalculateEnemyNamePos(..KoopaKidsNames)
-			%WriteEnemyNameToHUD()
-			RTS
-		..KoopaKidsNames
-			if !Setting_SpriteHP_ShowName == 1
-				db "MORTON        " ; $00
-				db "ROY           " ; $01
-				db "LUDWIG        " ; $02
-				db "IGGY          " ; $03
-				db "LARRY         " ; $04
-				db "LEMMY         " ; $05
-				db "WENDY         " ; $06
-			else
-				db "        MORTON" ; $00
-				db "           ROY" ; $01
-				db "        LUDWIG" ; $02
-				db "          IGGY" ; $03
-				db "         LARRY" ; $04
-				db "         LEMMY" ; $05
-				db "         WENDY" ; $06
-			endif
+		if !Setting_SpriteHP_VanillaSprite_Bosses
+			.KoopaKids
+				LDA !C2,x
+					;^!C2 holds which koopa kid it is:
+					; - $00 = Morton
+					; - $01 = Roy
+					; - $02 = Ludwig
+					; - $03 = Iggy
+					; - $04 = Larry
+					; - $05 = Lemmy
+					; - $06 = Wendy
+				%CalculateEnemyNamePos(..KoopaKidsNames)
+				%WriteEnemyNameToHUD()
+				RTS
+			..KoopaKidsNames
+				if !Setting_SpriteHP_ShowName == 1
+					db "MORTON        " ; $00
+					db "ROY           " ; $01
+					db "LUDWIG        " ; $02
+					db "IGGY          " ; $03
+					db "LARRY         " ; $04
+					db "LEMMY         " ; $05
+					db "WENDY         " ; $06
+				else
+					db "        MORTON" ; $00
+					db "           ROY" ; $01
+					db "        LUDWIG" ; $02
+					db "          IGGY" ; $03
+					db "         LARRY" ; $04
+					db "         LEMMY" ; $05
+					db "         WENDY" ; $06
+				endif
+		endif
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Main enemy names table
 	;Rules:

@@ -2323,7 +2323,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				RTL
 	endif
 	if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
-		DamageBigBooBoss:
+		DamageBigBooBoss: ;>JSL from $038233
 			%IncreaseDamageCounter(!1534, !Setting_SpriteHP_VanillaSprite_BigBooBoss_ThrownItemDamage, !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount)
 			.Restore
 				LDA #$28
@@ -2339,13 +2339,13 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				JML $0380A6|!bank
 				..Return0380D4
 					JML $0380D4|!bank
-		DamageWendyLemmy:
+		DamageWendyLemmy: ;>JSL from $03CECB
 			%IncreaseDamageCounter(!1534, !Setting_SpriteHP_VanillaSprite_WendyLemmy_StompDamage, !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount)
 			.Restore
 				LDA #$28
 				STA $1DFC|!addr
 				RTL
-		WendyLemmyHitCountToHP:
+		WendyLemmyHitCountToHP: ;>JSL from $03CC14
 			%ConvertDamageAmountToHP(!1534, !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount)
 			.HandleIntroFill
 				if !Setting_SpriteHP_BarAnimation
@@ -2382,7 +2382,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				JML $03D484|!bank		;>Graphics routines, had to do the JSL-RTS trick because freespace code may be in different banks.
 				LDA !14C8,x
 			RTL
-		FireballDamageLudwigMortonRoy:
+		FireballDamageLudwigMortonRoy: ;>JSL from $01D3F3
 			;Thankfully, there is no delay damage for fireball damage, since the developers
 			;programmed damage that makes the boss "flinch" or "stun" would apply damage AFTER
 			;the boss "un-stun" itself.
@@ -2392,14 +2392,14 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				STA !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_Damage_SoundPort		;/
 			endif
 			RTL
-		LudwigMortonRoyHitCountToHP:
+		LudwigMortonRoyHitCountToHP: ;>JSL from $01CDAB
 			%ConvertDamageAmountToHP(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
 			%IntroFill(!1510)
 			.Restore
 				STZ $13FB|!addr
 				LDA !1602,x
 				RTL
-		StompDamageLudwigMortonRoy:
+		StompDamageLudwigMortonRoy: ;>JSL from $01D3AB
 			%IncreaseDamageCounter(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_StompDamage, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
 			.Restore
 				LDA #$28
