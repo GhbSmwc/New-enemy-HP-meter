@@ -977,9 +977,10 @@ if !Setting_SpriteHP_TotalHPMode
 endif
 if !Setting_SpriteHP_ShowName
 	DisplayEnemyNames:
-		;Enemy names handler
-	
+		;Obtain enemy names to write on the HUD
+		;
 		;Calculation: NameStartAddr = (SpriteID * !Setting_SpriteHP_EnemyNames_CharLength) + TableAddr
+		;
 		;NameStartAddr = The starting address of the first character of the enemy's name
 		;SpriteID = Sprite number
 		;TableAddr = The address of EnemyNamesTableVanilla and/or EnemyNamesTableCustom
@@ -1004,7 +1005,7 @@ if !Setting_SpriteHP_ShowName
 					;The meanings of words are:
 					; - SpriteNumber is the sprite ID ($xx if you want hex numbers).
 					; - LabelAltNameHandler is a label to a code placed preferably
-					;   under the comment "Place alternative sprite name handlers here".
+					;   under the comment "Alternative enemy names handler".
 					;And if you have branch-out-of-bounds issues, use this instead:
 					;
 					;%PickSprite_Long(SpriteNumber, LabelAltNameHandler)
@@ -1014,20 +1015,23 @@ if !Setting_SpriteHP_ShowName
 		.VanillaSpriteNames
 			LDA !9E,x
 			;Vanilla sprite alt names here
-				%PickSprite($A5, .SparkyFuzzy)
 				%PickSprite($29, .KoopaKids)
+				%PickSprite($A5, .SparkyFuzzy)
 			;For most other sprites, use the main table
-				%CalculateEnemyNamePos(EnemyNamesTableVanilla)
+				%CalculateEnemyNamePos(EnemyNamesTableVanilla) ;>Get address of a name for $00-$02
 		.WriteName
-			;$00-$02: The starting address of a sprite name (first character)
 			%WriteEnemyNameToHUD()
 		.Done
 		RTS
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	;Alternative enemy names handler
 	;Place alternative sprite name handlers here. Must end with an RTS.
 	;The names it writes here have the same rules as EnemyNamesTableVanilla/EnemyNamesTableCustom
-	;(see comments there)
-	;The program code enters here with X register being the current sprite slot is on, alternatively
+	;(see comments there).
+	;
+	;The program enters here with X register being the current sprite slot is on, alternatively
 	;you can use !Scratchram_SpriteHP_SpriteSlotToDisplay should you overwrite the X register.
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		.SparkyFuzzy
 			LDY.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)
 			LDX.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)*!StatusbarFormat
@@ -1081,7 +1085,8 @@ if !Setting_SpriteHP_ShowName
 			db "LARRY         " ; $04
 			db "LEMMY         " ; $05
 			db "WENDY         " ; $06
-	;Enemy names table
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	;Main enemy names table
 	;Rules:
 	; - A number set by define "!Setting_SpriteHP_EnemyNames_CharLength" must match
 	;   the number of bytes or characters in each entry, else garbage tiles will appear,
@@ -1091,9 +1096,11 @@ if !Setting_SpriteHP_ShowName
 	;    and only using just strings: db "like this     ", you can count the number of
 	;    characters in between the quotes. If you're escaping, then you count the escape
 	;    character and the following character as one character.
-	; - To have right-aligned, have leading spaces, "      like this".
-	; - Note that you can escape certain characters, which when printed, counts as one
-	;   character (to print out a single character apostrophe, you type here "\'").
+	; - To have right-aligned, have leading spaces, "      like this". Keep in mind that
+	;   position (!Setting_SpriteHP_EnemyNames_x and !Setting_SpriteHP_EnemyNames_y),
+	;   would always be the leftmost tile, which would be the first space character of 
+	;   "      like this" (the X in "X     like this").
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	EnemyNamesTableVanilla:
 		db "GREEN KOOPA   " ; $00 - Green shell-less Koopa
 		db "RED KOOPA     " ; $01 - Red shell-less Koopa

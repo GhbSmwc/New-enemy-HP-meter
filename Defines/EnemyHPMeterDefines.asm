@@ -319,20 +319,26 @@
 					!Setting_SpriteHP_FillingSFXPort		= $1DFC|!addr	;>Use $1DF9, $1DFA, or $1DFC, followed by "|!addr" if you're using SA-1
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;Enemy name Settings
+		;
+		;Notes:
+		; - To edit names, see "UberASMTool/level/DisplayEnemyHP.asm" under "Main enemy names table" and
+		;   "Alternative enemy names handler".
+		; - To have right-aligned name, edit the table so that "NAME          " becomes "          NAME".
+		;   Make sure the number of characters between the quotes, or if using hex values, are equal on
+		;   each name entry.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			!Setting_SpriteHP_ShowName = 1
 				;^Show enemy names:
 				; - 0 = no, 1 = yes.
-				; NOTE: there is no left-aligned or right-aligned settings, that can instead be done by modifying
-				; a table in "UberASMTool/level/DisplayEnemyHP.asm" under "Enemy names table".
 			;XY position of the LEFTMOST tile of the string (occupies this tile and
 			;!Setting_SpriteHP_EnemyNames_CharLength-1 tiles after).
 				!Setting_SpriteHP_EnemyNames_x = 18
 				!Setting_SpriteHP_EnemyNames_y = 4
 			!Setting_SpriteHP_EnemyNames_CharLength = 14
-				;^Number of tiles the names occupy. NOTE: Like having variable-length graphical bar, and the number display,
-				; this is a fixed-length, and writes blank tiles (potentially every frame) when not in use.
-				; space to write names on that shall not exceed this character length.
+				;^Number of tiles/characters the names occupy. Each name must have this amount of characters exactly, too
+				; long or too short can result in garbage tiles, causing the sprite with the incorrect length an all names
+				; after it within the table to have garbage/wrong text. Applies to main sprites, custom sprites, and
+				; special handlers under "Alternative enemy names handler".
 			;Tile properties for enemy names.
 				!Setting_SpriteHP_EnemyNames_PropPage    = 0 ;>Valid values are 0-3.
 				!Setting_SpriteHP_EnemyNames_PropPalette = 6 ;>Valid values are 0-7.
