@@ -129,10 +129,15 @@ table "../ascii.txt"
 	endmacro
 ;Enemy names macro
 	macro CalculateEnemyNamePos(Label_SpriteNameTable)
+		;Input:
+		; - A (8-bit): Index/ID of something, used for calculating the address from <Label_SpriteNameTable>.
+		;Output:
+		; - $00-$02: 24-bit address of the selected name
+		;
 		if !sa1
 			LDY #$00		;\Multiply mode
 			STY $2250		;/
-			STA $2251		;\SpriteID...
+			STA $2251		;\Whatever is in the accumulator (SpriteID/KoopaKid $C2 ID)...
 			STZ $2252		;/
 			LDA.b #!Setting_SpriteHP_EnemyNames_CharLength	;\...Times CharLength
 			STA $2253										;|
@@ -155,6 +160,29 @@ table "../ascii.txt"
 		SEP #$20
 		LDA #<Label_SpriteNameTable>>>16
 		STA $02
+	endmacro
+	macro EnemyNamesAlt(SpriteNumb, LabelAltNameHandler)
+		CMP.b #<SpriteNumb>
+		BEQ <LabelAltNameHandler>
+	endmacro
+	macro EnemyNamesAlt_Long(SpriteNumb, LabelAltNameHandler)
+		CMP.b #<SpriteNumb>
+		BNE ?+
+		JMP <LabelAltNameHandler>
+		?+
+	endmacro
+	macro WriteEnemyNameToHUD()
+		;Input:
+		; $00-$02: 24-bit address containing a table listing out enemy names (must be fixed number of characters on each)
+		?WriteName:
+		LDY.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)
+		LDX.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)*!StatusbarFormat
+		?.Loop
+			LDA [$00],y
+			STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
+			DEY
+			DEX #!StatusbarFormat
+			BPL ?.Loop
 	endmacro
 load:
 	;To ASM hackers, when a sprite is placed in a level so that the player entering the level
@@ -660,41 +688,9 @@ main:
 					endif
 				endif
 		endif
-	.DisplayEnemyNames
+	.ShowName
 		if !Setting_SpriteHP_ShowName
-			wdm
-			;Calculation: NameStartAddr = (SpriteID * !Setting_SpriteHP_EnemyNames_CharLength) + TableAddr
-			;NameStartAddr = The starting address of the first character of the enemy's name
-			;SpriteID = Sprite number
-			;TableAddr = The address of EnemyNamesTableVanilla and/or EnemyNamesTableCustom
-			JSL !SharedSub_SpriteHPGetSlotIndex
-			LDX !Scratchram_SpriteHP_SpriteSlotToDisplay
-			CMP.b #!sprite_slots
-			BCS .Done
-			if !Setting_SpriteHP_UsingCustomSprites
-				..CheckIfSpriteIsCustom
-					LDA !7FAB10,x
-					AND.b #%00001000
-					BEQ ..VanillaSpriteNames
-					
-				..CustomSpriteNames
-					LDA !7FAB9E,x
-					%CalculateEnemyNamePos(EnemyNamesTableCustom)
-					BRA ..WriteName
-			endif
-			..VanillaSpriteNames
-				LDA !9E,x
-				%CalculateEnemyNamePos(EnemyNamesTableVanilla)
-			..WriteName
-				;$00-$02: The starting address of a sprite name (first character)
-				LDY.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)
-				LDX.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)*!StatusbarFormat
-				...Loop
-					LDA [$00],y
-					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
-					DEY
-					DEX #!StatusbarFormat
-					BPL ...Loop
+			JSR DisplayEnemyNames
 		endif
 	.Done
 	PLB
@@ -990,20 +986,120 @@ if !Setting_SpriteHP_TotalHPMode
 			endif
 endif
 if !Setting_SpriteHP_ShowName
+	DisplayEnemyNames:
+		;Enemy names handler
+	
+		;Calculation: NameStartAddr = (SpriteID * !Setting_SpriteHP_EnemyNames_CharLength) + TableAddr
+		;NameStartAddr = The starting address of the first character of the enemy's name
+		;SpriteID = Sprite number
+		;TableAddr = The address of EnemyNamesTableVanilla and/or EnemyNamesTableCustom
+		JSL !SharedSub_SpriteHPGetSlotIndex
+		LDX !Scratchram_SpriteHP_SpriteSlotToDisplay
+		CMP.b #!sprite_slots
+		BCS .Done
+		if !Setting_SpriteHP_UsingCustomSprites
+			.CheckIfSpriteIsCustom
+				LDA !7FAB10,x
+				AND.b #%00001000
+				BEQ .VanillaSpriteNames
+				
+			.CustomSpriteNames
+				LDA !7FAB9E,x
+					;If you have custom sprites here that have alternative names,
+					;much like SMW's sprite $A5 (Surface-guided Sparky/Fuzzy) or
+					;the sprite $29 (koopa kids), add:
+					;
+					;%EnemyNamesAlt(SpriteNumber, LabelAltNameHandler)
+					;The meanings of words are:
+					; - SpriteNumber is the sprite ID ($xx if you want hex numbers).
+					; - LabelAltNameHandler is a label to a code placed preferably
+					;   under the comment "Place alternative sprite name handlers here".
+					;And if you have branch-out-of-bounds issues, use this instead:
+					;
+					;%EnemyNamesAlt_Long(SpriteNumber, LabelAltNameHandler)
+				%CalculateEnemyNamePos(EnemyNamesTableCustom)
+				BRA .WriteName
+		endif
+		.VanillaSpriteNames
+			LDA !9E,x
+			;Vanilla sprite alt names here
+				%EnemyNamesAlt($A5, .SparkyFuzzy)
+				%EnemyNamesAlt($29, .KoopaKids)
+			;For most other sprites, use the main table
+				%CalculateEnemyNamePos(EnemyNamesTableVanilla)
+		.WriteName
+			;$00-$02: The starting address of a sprite name (first character)
+			%WriteEnemyNameToHUD()
+		.Done
+		RTS
+	;Place alternative sprite name handlers here. Must end with an RTS.
+	;The names it writes here have the same rules as EnemyNamesTableVanilla/EnemyNamesTableCustom
+	;(see comments there)
+	;The program code enters here with X register being the current sprite slot is on, alternatively
+	;you can use !Scratchram_SpriteHP_SpriteSlotToDisplay should you overwrite the X register.
+		.SparkyFuzzy
+			LDY.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)
+			LDX.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)*!StatusbarFormat
+			LDA $192B|!addr ;>This is the Sprite GFX setting from the level header.
+			CMP #$01
+				;^NOTE: This uses GFX header (purple poison mushroom in LM) to determine should it say "FUZZY" or "SPARKY"
+				; it correlates to the leftmost number, ranging from $00-$0F at the time of writing this. $01 correlates to
+				; "castle" graphics, which SP3 will use slot $12, which contains the Sparky graphics. $02 correlates to
+				; "mushroom" graphics, which SP4 will use slot $05, which contains the Fuzzy graphics. If you need to use
+				; "Super GFX Bypass", the sprite may use one or the other incorrectly, and you may need to edit this code
+				; so that it doesn't call a Fuzzy a Sparky or vice versa.
+			BEQ ..Sparky
+			..Fuzzy
+				...Loop
+					LDA ..FuzzyName,y
+					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
+					DEY
+					DEX #!StatusbarFormat
+					BPL ...Loop
+				RTS
+			..Sparky
+				...Loop
+					LDA ..SparkyName,y
+					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
+					DEY
+					DEX #!StatusbarFormat
+					BPL ...Loop
+				RTS
+			..FuzzyName
+				db "FUZZY         "
+			..SparkyName
+				db "SPARKY        "
+		.KoopaKids
+			LDA !C2,x
+				;^!C2 holds which koopa kid it is:
+				; - $00 = Morton
+				; - $01 = Roy
+				; - $02 = Ludwig
+				; - $03 = Iggy
+				; - $04 = Larry
+				; - $05 = Lemmy
+				; - $06 = Wendy
+			%CalculateEnemyNamePos(..KoopaKidsNames)
+			%WriteEnemyNameToHUD()
+			RTS
+		..KoopaKidsNames
+			db "MORTON        " ; $00
+			db "ROY           " ; $01
+			db "LUDWIG        " ; $02
+			db "IGGY          " ; $03
+			db "LARRY         " ; $04
+			db "LEMMY         " ; $05
+			db "WENDY         " ; $06
 	;Enemy names table
-	;Notes:
+	;Rules:
 	; - A number set by define "!Setting_SpriteHP_EnemyNames_CharLength" must match
 	;   the number of bytes or characters in each entry, else garbage tiles will appear,
 	;   which often results in entries starting with the first name having the wrong
 	;   length and all later names to become dis-aligned and show invalid characters.
 	; -- When not using mixed data types (such as hexidecimal values and strings),
 	;    and only using just strings: db "like this     ", you can count the number of
-	;    characters in between the quotes, but make sure if you are escaping via "\",
-	;    then count that and the character after it as one character. Meaning "\'" means
-	;    the \ and the ' is one character.
-	;   For, example, if it was set to 14, then there should be 14 bytes/characters on
-	;   every slot. This means if the text is shorter than that, add spaces before or
-	;   after the name so the total matches the length.
+	;    characters in between the quotes. If you're escaping, then you count the escape
+	;    character and the following character as one character.
 	; - To have right-aligned, have leading spaces, "      like this".
 	; - Note that you can escape certain characters, which when printed, counts as one
 	;   character (to print out a single character apostrophe, you type here "\'").
