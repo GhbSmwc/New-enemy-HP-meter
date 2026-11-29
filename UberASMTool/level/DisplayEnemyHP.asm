@@ -1275,7 +1275,7 @@ if !Setting_SpriteHP_ShowName
 			db "CHUCK         " ; $98 - Pitchin' Chuck
 			db "VOLCANO LOTUS " ; $99 - Volcano Lotus
 			db "SUMO BROTHER  " ; $9A - Sumo Brother
-			db "HAMMER BRO    " ; $9B - Hammer Bro.
+			db "A.F.H.B       " ; $9B - Hammer Bro.
 			db "--------------" ; $9C - Hammer Bro. platform
 			db "--------------" ; $9D - Bubble
 			db "BALL'n'CHAIN  " ; $9E - Ball 'n' Chain
@@ -1340,7 +1340,7 @@ if !Setting_SpriteHP_ShowName
 			db "--------------" ; $0E - Keyhole
 			db "      GALOOMBA" ; $0F - Goomba
 			db "      GALOOMBA" ; $10 - Winged Goomba
-			db "BUZZY BEETLE  " ; $11 - Buzzy Beetle
+			db "  BUZZY BEETLE" ; $11 - Buzzy Beetle
 			db "--------------" ; $12 - Unused
 			db "         SPINY" ; $13 - Spiny
 			db "         SPINY" ; $14 - Falling Spiny
@@ -1478,7 +1478,7 @@ if !Setting_SpriteHP_ShowName
 			db "         CHUCK" ; $98 - Pitchin' Chuck
 			db " VOLCANO LOTUS" ; $99 - Volcano Lotus
 			db "  SUMO BROTHER" ; $9A - Sumo Brother
-			db "    HAMMER BRO" ; $9B - Hammer Bro.
+			db "       A.F.H.B" ; $9B - Hammer Bro.
 			db "--------------" ; $9C - Hammer Bro. platform
 			db "--------------" ; $9D - Bubble
 			db "  BALL'n'CHAIN" ; $9E - Ball 'n' Chain
