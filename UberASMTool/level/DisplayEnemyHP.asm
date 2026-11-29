@@ -103,20 +103,20 @@ table "../ascii.txt"
 		STA <StatusBarAddress>+(1*!StatusbarFormat)	;/
 	endmacro
 
-;Blacklisted sprite macros
-	macro SpriteHPMeterBlacklist(SpriteNumb, LabelToJump)
+;Pick sprite macros
+	macro PickSprite(SpriteNumb, LabelToJump)
 		CMP.b #<SpriteNumb>
 		BEQ <LabelToJump>
 	endmacro
 	
-	macro SpriteHPMeterBlacklist_UnlimitedDistance(SpriteNumb, LabelToJump)
+	macro PickSprite_Long(SpriteNumb, LabelToJump)
 		CMP.b #<SpriteNumb>
 		BNE ?+
 		JMP <LabelToJump>
 		?+
 	endmacro
 	
-	macro SpriteHPMeterBlacklist_Range(SpriteNumbMin, SpriteNumbMax, LabelToJump)
+	macro PickSprite_Range(SpriteNumbMin, SpriteNumbMax, LabelToJump)
 		assert <SpriteNumbMin> <= <SpriteNumbMax>, "blacklisted sprite range's minimum is greater than max."
 		CMP.b #clamp(<SpriteNumbMin>, $00, $FF)
 		BCC ?+
@@ -160,16 +160,6 @@ table "../ascii.txt"
 		SEP #$20
 		LDA #<Label_SpriteNameTable>>>16
 		STA $02
-	endmacro
-	macro EnemyNamesAlt(SpriteNumb, LabelAltNameHandler)
-		CMP.b #<SpriteNumb>
-		BEQ <LabelAltNameHandler>
-	endmacro
-	macro EnemyNamesAlt_Long(SpriteNumb, LabelAltNameHandler)
-		CMP.b #<SpriteNumb>
-		BNE ?+
-		JMP <LabelAltNameHandler>
-		?+
 	endmacro
 	macro WriteEnemyNameToHUD()
 		;Input:
@@ -794,11 +784,11 @@ main:
 ;
 ;To add a sprite number here you wish not to show/use the HP system based on its
 ;state, the syntax is:
-; - %SpriteHPMeterBlacklist(SpriteNumber, Label)
-; - %SpriteHPMeterBlacklist_UnlimitedDistance(SpriteNumber, Label)
-;    ;^Use this instead of "SpriteHPMeterBlacklist" if you have
+; - %PickSprite(SpriteNumber, Label)
+; - %PickSprite_Long(SpriteNumber, Label)
+;    ;^Use this instead of "PickSprite" if you have
 ;    ; branch-out-of-bounds issues.
-; - %SpriteHPMeterBlacklist_Range(SpriteNumberMin, SpriteNumberMax, Label)
+; - %PickSprite_Range(SpriteNumberMin, SpriteNumberMax, Label)
 ;    ;^Use this if you have consecutive values of blacklisted sprite numbers.
 ;    ; This is automatically immune to branch-out-of-bounds errors.
 ;Legend:
@@ -841,9 +831,9 @@ main:
 			;except for total HP mode (see ".CheckForBlacklistedSpritesTotalHP").
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				if !Setting_SpriteHP_VanillaSprite_OneShotSprites
-					%SpriteHPMeterBlacklist($0D, ..BobOmb) ;>Bobomb (blacklisted if its an explosion)
-					%SpriteHPMeterBlacklist_Range($04, $07, ..KoopasAndEmptyShell) ;>Determine if the koopa shell is empty or not.
-					%SpriteHPMeterBlacklist($09, ..WingedBouncingKoopa) ;>Sprite $DF is techinically sprite $09, just in a stunned state
+					%PickSprite($0D, ..BobOmb) ;>Bobomb (blacklisted if its an explosion)
+					%PickSprite_Range($04, $07, ..KoopasAndEmptyShell) ;>Determine if the koopa shell is empty or not.
+					%PickSprite($09, ..WingedBouncingKoopa) ;>Sprite $DF is techinically sprite $09, just in a stunned state
 				endif
 				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				;Keep this here (other than listed is allowed by default)
@@ -949,7 +939,7 @@ if !Setting_SpriteHP_TotalHPMode
 				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				;Here is the blacklist for vanilla sprite numbers.
 				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-					%SpriteHPMeterBlacklist($0D, ..Blacklisted) ;>Bobomb (blacklisted if its an explosion, or as a summoned sprite)
+					%PickSprite($0D, ..Blacklisted) ;>Bobomb (blacklisted if its an explosion, or as a summoned sprite)
 					
 					
 					;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -1009,22 +999,23 @@ if !Setting_SpriteHP_ShowName
 					;much like SMW's sprite $A5 (Surface-guided Sparky/Fuzzy) or
 					;the sprite $29 (koopa kids), add:
 					;
-					;%EnemyNamesAlt(SpriteNumber, LabelAltNameHandler)
+					;%PickSprite(SpriteNumber, LabelAltNameHandler)
+					;
 					;The meanings of words are:
 					; - SpriteNumber is the sprite ID ($xx if you want hex numbers).
 					; - LabelAltNameHandler is a label to a code placed preferably
 					;   under the comment "Place alternative sprite name handlers here".
 					;And if you have branch-out-of-bounds issues, use this instead:
 					;
-					;%EnemyNamesAlt_Long(SpriteNumber, LabelAltNameHandler)
+					;%PickSprite_Long(SpriteNumber, LabelAltNameHandler)
 				%CalculateEnemyNamePos(EnemyNamesTableCustom)
 				BRA .WriteName
 		endif
 		.VanillaSpriteNames
 			LDA !9E,x
 			;Vanilla sprite alt names here
-				%EnemyNamesAlt($A5, .SparkyFuzzy)
-				%EnemyNamesAlt($29, .KoopaKids)
+				%PickSprite($A5, .SparkyFuzzy)
+				%PickSprite($29, .KoopaKids)
 			;For most other sprites, use the main table
 				%CalculateEnemyNamePos(EnemyNamesTableVanilla)
 		.WriteName
