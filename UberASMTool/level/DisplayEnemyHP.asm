@@ -1119,6 +1119,7 @@ if !Setting_SpriteHP_ShowName
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	EnemyNamesTableVanilla:
 		if !Setting_SpriteHP_ShowName == 1
+			;Left-aligned (pad the end of the string to match the length if the name is shorter)
 			db "GREEN KOOPA   " ; $00 - Green shell-less Koopa
 			db "RED KOOPA     " ; $01 - Red shell-less Koopa
 			db "BLUE KOOPA    " ; $02 - Blue shell-less Koopa
@@ -1321,6 +1322,7 @@ if !Setting_SpriteHP_ShowName
 			db "--------------" ; $C7 - Invisible mushroom
 			db "--------------" ; $C8 - Light switch
 		else
+			;Right-aligned (pad the start of the string to match the length if the name is shorter)
 			db "   GREEN KOOPA" ; $00 - Green shell-less Koopa
 			db "     RED KOOPA" ; $01 - Red shell-less Koopa
 			db "    BLUE KOOPA" ; $02 - Blue shell-less Koopa
