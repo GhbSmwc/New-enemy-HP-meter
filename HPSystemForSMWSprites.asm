@@ -1195,6 +1195,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			.Done
 				JML $02A143|!bank
 		ShowHPOnCapeImmune: ;>JML from $0293BE
+			;Fixme: This hijack is having problems with ? blocks containing yoshi wings, causing them to die
+			;upon released from the block.
 			;Here, the code is re-arranged so that if enemies are "truly" intanagble ($167A's bit 1 set),
 			;will not show the meter, but if they are tangable but takes no hit, then merely switch the HP meter.
 			.Restore
@@ -1240,14 +1242,14 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							BEQ .NextSlot
 						...No
 				endif
-				LDA !166E,x
-				AND.b #%00100000
-				BEQ .NotImmune ;>If not immune, let flip-sprite effects hijack handle this.
-				LDA !167A,x
-				AND.b #%00000010
+				LDA !166E,x			;\Get 3rd tweaker C bit (bit 5)
+				AND.b #%00100000	;/
+				BEQ .NotImmune ;>not immune to cape spin killing, let flip-sprite effects hijack handle this.
+				LDA !167A,x			;\If interactions entirely disabled, skip to next slot.
+				AND.b #%00000010	;/
 				BNE .NextSlot ;>If interaction with most things disabled, skip ($167A's "i" (bit 1) is Invincible to star/cape/fire/bouncing bricks)
-				..Immune
-					JSL $03B69F|!bank
+				..ImmuneButStillShowHP
+					JSL $03B69F|!bank ;>Get clipping for sprite A
 					LDA $0E ;>$0E: 0 for quake sprite, 1 = capespin/net punch
 					BEQ .QuakeSprite
 					
@@ -1266,9 +1268,9 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			.NextSlot
 				JML $0293F7|!bank
 			.QuakeSprite
-				JML $0293EB|!bank
+				JML $0293EB|!bank ;>Obtain hitbox for collision check
 			.NotImmune
-				JML $0293CE|!bank
+				JML $0293CE|!bank ;>Run vanilla scenery check
 	endif
 	if !Setting_SpriteHP_ModifyFireballKill
 		TotalHPFireballTurnEnemyIntoCoin: ;>JSL from $02A129
