@@ -1009,16 +1009,18 @@ if !Setting_SpriteHP_ShowName
 					;And if you have branch-out-of-bounds issues, use this instead:
 					;
 					;%PickSprite_Long(SpriteNumber, LabelAltNameHandler)
-				%CalculateEnemyNamePos(EnemyNamesTableCustom)
-				BRA .WriteName
+					
+				;Don't remove anything below here unless you know what you're doing
+					%CalculateEnemyNamePos(EnemyNamesTableCustom)
+					BRA .WriteName
 		endif
 		.VanillaSpriteNames
 			LDA !9E,x
-			;Vanilla sprite alt names here
-				%PickSprite($29, .KoopaKids)
-				%PickSprite($A5, .SparkyFuzzy)
-			;For most other sprites, use the main table
-				%CalculateEnemyNamePos(EnemyNamesTableVanilla) ;>Get address of a name for $00-$02
+				;Vanilla sprite alt names here
+					%PickSprite($29, .KoopaKids)
+					%PickSprite($A5, .SparkyFuzzy)
+				;Don't remove anything below here unless you know what you're doing
+					%CalculateEnemyNamePos(EnemyNamesTableVanilla) ;>Get address of a name for $00-$02
 		.WriteName
 			%WriteEnemyNameToHUD()
 		.Done
