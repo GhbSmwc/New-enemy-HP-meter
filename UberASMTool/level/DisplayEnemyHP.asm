@@ -1063,9 +1063,17 @@ if !Setting_SpriteHP_ShowName
 					BPL ...Loop
 				RTS
 			..FuzzyName
-				db "FUZZY         "
+				if !Setting_SpriteHP_ShowName == 1
+					db "FUZZY         "
+				else
+					db "         FUZZY"
+				endif
 			..SparkyName
+			if !Setting_SpriteHP_ShowName == 1
 				db "SPARKY        "
+			else
+				db "        SPARKY"
+			endif
 		.KoopaKids
 			LDA !C2,x
 				;^!C2 holds which koopa kid it is:
@@ -1080,231 +1088,441 @@ if !Setting_SpriteHP_ShowName
 			%WriteEnemyNameToHUD()
 			RTS
 		..KoopaKidsNames
-			db "MORTON        " ; $00
-			db "ROY           " ; $01
-			db "LUDWIG        " ; $02
-			db "IGGY          " ; $03
-			db "LARRY         " ; $04
-			db "LEMMY         " ; $05
-			db "WENDY         " ; $06
+			if !Setting_SpriteHP_ShowName == 1
+				db "MORTON        " ; $00
+				db "ROY           " ; $01
+				db "LUDWIG        " ; $02
+				db "IGGY          " ; $03
+				db "LARRY         " ; $04
+				db "LEMMY         " ; $05
+				db "WENDY         " ; $06
+			else
+				db "        MORTON" ; $00
+				db "           ROY" ; $01
+				db "        LUDWIG" ; $02
+				db "          IGGY" ; $03
+				db "         LARRY" ; $04
+				db "         LEMMY" ; $05
+				db "         WENDY" ; $06
+			endif
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Main enemy names table
 	;Rules:
 	; - A number set by define "!Setting_SpriteHP_EnemyNames_CharLength" must match
 	;   the number of bytes or characters in each entry, else garbage tiles will appear,
-	;   which often results in entries starting with the first name having the wrong
+	;   which can result in entries starting with the first name having the wrong
 	;   length and all later names to become dis-aligned and show invalid characters.
 	; -- When not using mixed data types (such as hexidecimal values and strings),
 	;    and only using just strings: db "like this     ", you can count the number of
 	;    characters in between the quotes. If you're escaping, then you count the escape
 	;    character and the following character as one character.
-	; - To have right-aligned, have leading spaces, "      like this". Keep in mind that
-	;   position (!Setting_SpriteHP_EnemyNames_x and !Setting_SpriteHP_EnemyNames_y),
-	;   would always be the leftmost tile, which would be the first space character of 
-	;   "      like this" (the X in "X     like this").
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	EnemyNamesTableVanilla:
-		db "GREEN KOOPA   " ; $00 - Green shell-less Koopa
-		db "RED KOOPA     " ; $01 - Red shell-less Koopa
-		db "BLUE KOOPA    " ; $02 - Blue shell-less Koopa
-		db "YELLOW KOOPA  " ; $03 - Yellow shell-less Koopa
-		db "GREEN KOOPA   " ; $04 - Green Koopa
-		db "RED KOOPA     " ; $05 - Red Koopa
-		db "BLUE KOOPA    " ; $06 - Blue Koopa
-		db "YELLOW KOOPA  " ; $07 - Yellow Koopa
-		db "GREEN KOOPA   " ; $08 - Green winged Koopa, flying
-		db "GREEN KOOPA   " ; $09 - Green winged Koopa, bouncing
-		db "RED KOOPA     " ; $0A - Red winged Koopa, vertical
-		db "RED KOOPA     " ; $0B - Red winged Koopa, horizontal
-		db "YELLOW KOOPA  " ; $0C - Yellow winged Koopa
-		db "BOB-OMB       " ; $0D - Bob-Omb
-		db "--------------" ; $0E - Keyhole
-		db "GALOOMBA      " ; $0F - Goomba
-		db "GALOOMBA      " ; $10 - Winged Goomba
-		db "BUZZY BEETLE  " ; $11 - Buzzy Beetle
-		db "--------------" ; $12 - Unused
-		db "SPINY         " ; $13 - Spiny
-		db "SPINY         " ; $14 - Falling Spiny
-		db "FISH          " ; $15 - Fish, horizontal
-		db "FISH          " ; $16 - Fish, vertical
-		db "FISH          " ; $17 - Fish, flying (spawned by sprite D1)
-		db "FISH          " ; $18 - Fish, jumping
-		db "--------------" ; $19 - Display text from level message 1
-		db "PIRANHA PLANT " ; $1A - Classic Piranha Plant
-		db "FOOTBALL      " ; $1B - Bouncing Football
-		db "BULLET BILL   " ; $1C - Bullet Bill
-		db "HOPPING FLAME " ; $1D - Hopping flame
-		db "LAKITU        " ; $1E - Lakitu
-		db "MAGIKOOPA     " ; $1F - Magikoopa
-		db "MAGIC SPELL   " ; $20 - Magikoopa's magic
-		db "--------------" ; $21 - Moving coin
-		db "GREEN KOOPA   " ; $22 - Green vertical net Koopa
-		db "RED KOOPA     " ; $23 - Red vertical net Koopa
-		db "GREEN KOOPA   " ; $24 - Green horizontal net Koopa
-		db "RED KOOPA     " ; $25 - Red horizontal net Koopa
-		db "THWOMP        " ; $26 - Thwomp
-		db "THWIMP        " ; $27 - Thwimp
-		db "BIG BOO       " ; $28 - Big Boo
-		db "--------------" ; $29 - Koopa Kid (note that there's an override since it's multiple characters in single sprite number)
-		db "PIRANHA PLANT " ; $2A - Upside-down Piranha Plant
-		db "--------------" ; $2B - Sumo Brother's lightning
-		db "--------------" ; $2C - Yoshi egg
-		db "--------------" ; $2D - Baby Yoshi
-		db "SPIKE TOP     " ; $2E - Spike Top
-		db "--------------" ; $2F - Portable springboard
-		db "DRY BONES     " ; $30 - Dry Bones that throws bones
-		db "BONY BEETLE   " ; $31 - Bony Beetle
-		db "DRY BONES     " ; $32 - Dry Bones that stays on ledges
-		db "PODOBOO       " ; $33 - Podoboo/vertical fireball
-		db "FIREBALL      " ; $34 - Boss fireball
-		db "--------------" ; $35 - Yoshi
-		db "--------------" ; $36 - Unused
-		db "BOO           " ; $37 - Boo
-		db "EERIE         " ; $38 - Eerie (straight)
-		db "EERIE         " ; $39 - Eerie (wave)
-		db "URCHIN        " ; $3A - Urchin (fixed distance)
-		db "URCHIN        " ; $3B - Urchin (wall detect)
-		db "URCHIN        " ; $3C - Urchin (wall follow)
-		db "RIP VAN FISH  " ; $3D - Rip Van Fish
-		db "--------------" ; $3E - P-switch
-		db "GALOOMBA      " ; $3F - Para-Goomba
-		db "BOB-OMB       " ; $40 - Para-Bomb
-		db "DOLPHIN       " ; $41 - Dolphin (long jump)
-		db "DOLPHIN       " ; $42 - Dolphin (short jump)
-		db "DOLPHIN       " ; $43 - Dolphin (vertical)
-		db "TORPEDO TED   " ; $44 - Torpedo Ted
-		db "--------------" ; $45 - Directional coins
-		db "CHUCK         " ; $46 - Diggin' Chuck
-		db "FISH          " ; $47 - Swimming/jumping fish
-		db "ROCK          " ; $48 - Diggin' Chuck's rock
-		db "--------------" ; $49 - Growing/shrinking pipe
-		db "--------------" ; $4A - Goal Sphere
-		db "LAKTIU        " ; $4B - Pipe-dwelling Lakitu
-		db "--------------" ; $4C - Exploding block
-		db "MONTY MOLE    " ; $4D - Monty Mole (ground-dwelling)
-		db "MONTY MOLE    " ; $4E - Monty Mole (ledge-dwelling)
-		db "PIRANHA PLANT " ; $4F - Jumping Piranha Plant
-		db "PIRANHA PLANT " ; $50 - Jumping Piranha Plant (fireballs)
-		db "NINJI         " ; $51 - Ninji
-		db "--------------" ; $52 - Moving Ghost House hole (note: changed to $0185B7 in LM v2.53+)
-		db "--------------" ; $53 - Throwblock
-		db "--------------" ; $54 - Revolving door for climbing net
-		db "--------------" ; $55 - Checkerboard platform (horizontal)
-		db "--------------" ; $56 - Flying rock platform (horizontal)
-		db "--------------" ; $57 - Checkerboard platform (vertical)
-		db "--------------" ; $58 - Flying rock platform (vertical)
-		db "--------------" ; $59 - Turnblock bridge (horz/vert)
-		db "--------------" ; $5A - Turnblock bridge (horz only)
-		db "--------------" ; $5B - Floating brown platform
-		db "--------------" ; $5C - Floating checkerboard platform
-		db "--------------" ; $5D - Small orange floating platform
-		db "--------------" ; $5E - Large orange floating platform
-		db "--------------" ; $5F - Swinging brown platform
-		db "--------------" ; $60 - Flat switch palace switch
-		db "--------------" ; $61 - Skull raft
-		db "--------------" ; $62 - Brown line-guided platform
-		db "--------------" ; $63 - Brown/checkered line-guided platform
-		db "--------------" ; $64 - Line-guided rope mechanism
-		db "CHAINSAW      " ; $65 - Chainsaw (line-guided)
-		db "CHAINSAW      " ; $66 - Upside-down chainsaw (line-guided)
-		db "GRINDER       " ; $67 - Grinder (line-guided)
-		db "FUZZY         " ; $68 - Fuzzy (line-guided)
-		db "--------------" ; $69 - Unused
-		db "--------------" ; $6A - Coin game cloud
-		db "--------------" ; $6B - Wall springboard (left wall)
-		db "--------------" ; $6C - Wall springboard (right wall)
-		db "--------------" ; $6D - Invisible solid block
-		db "DINO-RHINO    " ; $6E - Dino-Rhino
-		db "DINO-TORCH    " ; $6F - Dino-Torch
-		db "POKEY         " ; $70 - Pokey
-		db "SUPER KOOPA   " ; $71 - Super Koopa (red cape)
-		db "SUPER KOOPA   " ; $72 - Super Koopa (yellow cape)
-		db "SUPER KOOPA   " ; $73 - Super Koopa (ground/feather)
-		db "--------------" ; $74 - Mushroom
-		db "--------------" ; $75 - Flower
-		db "--------------" ; $76 - Star
-		db "--------------" ; $77 - Feather
-		db "--------------" ; $78 - 1up mushroom
-		db "--------------" ; $79 - Growing vine
-		db "--------------" ; $7A - Firework
-		db "--------------" ; $7B - Goal tape
-		db "--------------" ; $7C - Peach
-		db "--------------" ; $7D - P-Balloon
-		db "--------------" ; $7E - Flying red coin
-		db "--------------" ; $7F - Flying golden mushroom
-		db "--------------" ; $80 - Key
-		db "--------------" ; $81 - Changing item
-		db "--------------" ; $82 - Bonus game sprite
-		db "--------------" ; $83 - Flying question block (left)
-		db "--------------" ; $84 - Flying question block (back and forth)
-		db "--------------" ; $85 - Unused
-		db "WIGGLER       " ; $86 - Wiggler
-		db "--------------" ; $87 - Lakitu's cloud
-		db "--------------" ; $88 - Winged cage
-		db "--------------" ; $89 - Layer 3 Smash
-		db "--------------" ; $8A - Yoshi's House bird
-		db "--------------" ; $8B - Puff of smoke from Yoshi's House
-		db "--------------" ; $8C - Side exit enable
-		db "--------------" ; $8D - Ghost house exit sign and door
-		db "--------------" ; $8E - Invisible "Warp Hole"
-		db "--------------" ; $8F - Scale platforms
-		db "GAS BUBBLE    " ; $90 - Large green gas bubble
-		db "CHUCK         " ; $91 - Chargin' Chuck
-		db "CHUCK         " ; $92 - Splittin' Chuck
-		db "CHUCK         " ; $93 - Bouncin' Chuck
-		db "CHUCK         " ; $94 - Whistlin' Chuck
-		db "CHUCK         " ; $95 - Clappin' Chuck
-		db "CHUCK         " ; $96 - Chargin' Chuck (unused)
-		db "CHUCK         " ; $97 - Puntin' Chuck
-		db "CHUCK         " ; $98 - Pitchin' Chuck
-		db "VOLCANO LOTUS " ; $99 - Volcano Lotus
-		db "SUMO BROTHER  " ; $9A - Sumo Brother
-		db "HAMMER BRO    " ; $9B - Hammer Bro.
-		db "--------------" ; $9C - Hammer Bro. platform
-		db "--------------" ; $9D - Bubble
-		db "BALL'n'CHAIN  " ; $9E - Ball 'n' Chain
-		db "BANZAI BILL   " ; $9F - Banzai Bill
-		db "--------------" ; $A0 - Bowser
-		db "BOWLING BALL  " ; $A1 - Bowser's bowling ball
-		db "MECHAKOOPA    " ; $A2 - MechaKoopa
-		db "--------------" ; $A3 - Rotating gray platform
-		db "SPIKE BALL    " ; $A4 - Floating spike ball
-		db "--------------" ; $A5 - Sparky/Fuzzy (wall follow) (overide much like koopa kid (sprite $29))
-		db "HOTHEAD       " ; $A6 - Hothead
-		db "BALL          " ; $A7 - Iggy's ball
-		db "BLARGG        " ; $A8 - Blargg
-		db "REZNOR        " ; $A9 - Reznor
-		db "FISHBONE      " ; $AA - Fishbone
-		db "REX           " ; $AB - Rex
-		db "WOODEN SPIKE  " ; $AC - Wooden spike (down)
-		db "WOODEN SPIKE  " ; $AD - Wooden spike (up)
-		db "FISHIN' BOO   " ; $AE - Fishin' Boo
-		db "BOO BLOCK     " ; $AF - Boo Block
-		db "BOO           " ; $B0 - Reflecting stream of Boo Buddies
-		db "--------------" ; $B1 - Creating/eating block
-		db "FALLING SPIKE " ; $B2 - Falling spike
-		db "FIREBALL      " ; $B3 - Bowser statue fireball
-		db "GRINDER       " ; $B4 - Grinder (ground)
-		db "PODOBOO       " ; $B5 - Falling Podoboo (unused)
-		db "PODOBOO       " ; $B6 - Reflecting Podoboo
-		db "--------------" ; $B7 - Carrot Top Lift (up-right)
-		db "--------------" ; $B8 - Carrot Top Lift (up-left)
-		db "--------------" ; $B9 - Info Box
-		db "--------------" ; $BA - Timed Lift
-		db "--------------" ; $BB - Moving castle block
-		db "BOWSER STATUE " ; $BC - Bowser statue
-		db "BLUE KOOPA    " ; $BD - Sliding Blue Koopa
-		db "SWOOPER       " ; $BE - Swooper
-		db "MEGA MOLE     " ; $BF - Mega Mole
-		db "--------------" ; $C0 - Sinking gray platform on lava
-		db "--------------" ; $C1 - Flying gray turnblocks
-		db "BLURP         " ; $C2 - Blurp
-		db "PORCU-PUFFER  " ; $C3 - Porcu-Puffer
-		db "--------------" ; $C4 - Falling gray platform
-		db "BIG BOO       " ; $C5 - Big Boo Boss
-		db "--------------" ; $C6 - Spotlight/disco ball
-		db "--------------" ; $C7 - Invisible mushroom
-		db "--------------" ; $C8 - Light switch
+		if !Setting_SpriteHP_ShowName == 1
+			db "GREEN KOOPA   " ; $00 - Green shell-less Koopa
+			db "RED KOOPA     " ; $01 - Red shell-less Koopa
+			db "BLUE KOOPA    " ; $02 - Blue shell-less Koopa
+			db "YELLOW KOOPA  " ; $03 - Yellow shell-less Koopa
+			db "GREEN KOOPA   " ; $04 - Green Koopa
+			db "RED KOOPA     " ; $05 - Red Koopa
+			db "BLUE KOOPA    " ; $06 - Blue Koopa
+			db "YELLOW KOOPA  " ; $07 - Yellow Koopa
+			db "GREEN KOOPA   " ; $08 - Green winged Koopa, flying
+			db "GREEN KOOPA   " ; $09 - Green winged Koopa, bouncing
+			db "RED KOOPA     " ; $0A - Red winged Koopa, vertical
+			db "RED KOOPA     " ; $0B - Red winged Koopa, horizontal
+			db "YELLOW KOOPA  " ; $0C - Yellow winged Koopa
+			db "BOB-OMB       " ; $0D - Bob-Omb
+			db "--------------" ; $0E - Keyhole
+			db "GALOOMBA      " ; $0F - Goomba
+			db "GALOOMBA      " ; $10 - Winged Goomba
+			db "BUZZY BEETLE  " ; $11 - Buzzy Beetle
+			db "--------------" ; $12 - Unused
+			db "SPINY         " ; $13 - Spiny
+			db "SPINY         " ; $14 - Falling Spiny
+			db "FISH          " ; $15 - Fish, horizontal
+			db "FISH          " ; $16 - Fish, vertical
+			db "FISH          " ; $17 - Fish, flying (spawned by sprite D1)
+			db "FISH          " ; $18 - Fish, jumping
+			db "--------------" ; $19 - Display text from level message 1
+			db "PIRANHA PLANT " ; $1A - Classic Piranha Plant
+			db "FOOTBALL      " ; $1B - Bouncing Football
+			db "BULLET BILL   " ; $1C - Bullet Bill
+			db "HOPPING FLAME " ; $1D - Hopping flame
+			db "LAKITU        " ; $1E - Lakitu
+			db "MAGIKOOPA     " ; $1F - Magikoopa
+			db "MAGIC SPELL   " ; $20 - Magikoopa's magic
+			db "--------------" ; $21 - Moving coin
+			db "GREEN KOOPA   " ; $22 - Green vertical net Koopa
+			db "RED KOOPA     " ; $23 - Red vertical net Koopa
+			db "GREEN KOOPA   " ; $24 - Green horizontal net Koopa
+			db "RED KOOPA     " ; $25 - Red horizontal net Koopa
+			db "THWOMP        " ; $26 - Thwomp
+			db "THWIMP        " ; $27 - Thwimp
+			db "BIG BOO       " ; $28 - Big Boo
+			db "--------------" ; $29 - Koopa Kid (note that there's an override since it's multiple characters in single sprite number)
+			db "PIRANHA PLANT " ; $2A - Upside-down Piranha Plant
+			db "--------------" ; $2B - Sumo Brother's lightning
+			db "--------------" ; $2C - Yoshi egg
+			db "--------------" ; $2D - Baby Yoshi
+			db "SPIKE TOP     " ; $2E - Spike Top
+			db "--------------" ; $2F - Portable springboard
+			db "DRY BONES     " ; $30 - Dry Bones that throws bones
+			db "BONY BEETLE   " ; $31 - Bony Beetle
+			db "DRY BONES     " ; $32 - Dry Bones that stays on ledges
+			db "PODOBOO       " ; $33 - Podoboo/vertical fireball
+			db "FIREBALL      " ; $34 - Boss fireball
+			db "--------------" ; $35 - Yoshi
+			db "--------------" ; $36 - Unused
+			db "BOO           " ; $37 - Boo
+			db "EERIE         " ; $38 - Eerie (straight)
+			db "EERIE         " ; $39 - Eerie (wave)
+			db "URCHIN        " ; $3A - Urchin (fixed distance)
+			db "URCHIN        " ; $3B - Urchin (wall detect)
+			db "URCHIN        " ; $3C - Urchin (wall follow)
+			db "RIP VAN FISH  " ; $3D - Rip Van Fish
+			db "--------------" ; $3E - P-switch
+			db "GALOOMBA      " ; $3F - Para-Goomba
+			db "BOB-OMB       " ; $40 - Para-Bomb
+			db "DOLPHIN       " ; $41 - Dolphin (long jump)
+			db "DOLPHIN       " ; $42 - Dolphin (short jump)
+			db "DOLPHIN       " ; $43 - Dolphin (vertical)
+			db "TORPEDO TED   " ; $44 - Torpedo Ted
+			db "--------------" ; $45 - Directional coins
+			db "CHUCK         " ; $46 - Diggin' Chuck
+			db "FISH          " ; $47 - Swimming/jumping fish
+			db "ROCK          " ; $48 - Diggin' Chuck's rock
+			db "--------------" ; $49 - Growing/shrinking pipe
+			db "--------------" ; $4A - Goal Sphere
+			db "LAKTIU        " ; $4B - Pipe-dwelling Lakitu
+			db "--------------" ; $4C - Exploding block
+			db "MONTY MOLE    " ; $4D - Monty Mole (ground-dwelling)
+			db "MONTY MOLE    " ; $4E - Monty Mole (ledge-dwelling)
+			db "PIRANHA PLANT " ; $4F - Jumping Piranha Plant
+			db "PIRANHA PLANT " ; $50 - Jumping Piranha Plant (fireballs)
+			db "NINJI         " ; $51 - Ninji
+			db "--------------" ; $52 - Moving Ghost House hole (note: changed to $0185B7 in LM v2.53+)
+			db "--------------" ; $53 - Throwblock
+			db "--------------" ; $54 - Revolving door for climbing net
+			db "--------------" ; $55 - Checkerboard platform (horizontal)
+			db "--------------" ; $56 - Flying rock platform (horizontal)
+			db "--------------" ; $57 - Checkerboard platform (vertical)
+			db "--------------" ; $58 - Flying rock platform (vertical)
+			db "--------------" ; $59 - Turnblock bridge (horz/vert)
+			db "--------------" ; $5A - Turnblock bridge (horz only)
+			db "--------------" ; $5B - Floating brown platform
+			db "--------------" ; $5C - Floating checkerboard platform
+			db "--------------" ; $5D - Small orange floating platform
+			db "--------------" ; $5E - Large orange floating platform
+			db "--------------" ; $5F - Swinging brown platform
+			db "--------------" ; $60 - Flat switch palace switch
+			db "--------------" ; $61 - Skull raft
+			db "--------------" ; $62 - Brown line-guided platform
+			db "--------------" ; $63 - Brown/checkered line-guided platform
+			db "--------------" ; $64 - Line-guided rope mechanism
+			db "CHAINSAW      " ; $65 - Chainsaw (line-guided)
+			db "CHAINSAW      " ; $66 - Upside-down chainsaw (line-guided)
+			db "GRINDER       " ; $67 - Grinder (line-guided)
+			db "FUZZY         " ; $68 - Fuzzy (line-guided)
+			db "--------------" ; $69 - Unused
+			db "--------------" ; $6A - Coin game cloud
+			db "--------------" ; $6B - Wall springboard (left wall)
+			db "--------------" ; $6C - Wall springboard (right wall)
+			db "--------------" ; $6D - Invisible solid block
+			db "DINO-RHINO    " ; $6E - Dino-Rhino
+			db "DINO-TORCH    " ; $6F - Dino-Torch
+			db "POKEY         " ; $70 - Pokey
+			db "SUPER KOOPA   " ; $71 - Super Koopa (red cape)
+			db "SUPER KOOPA   " ; $72 - Super Koopa (yellow cape)
+			db "SUPER KOOPA   " ; $73 - Super Koopa (ground/feather)
+			db "--------------" ; $74 - Mushroom
+			db "--------------" ; $75 - Flower
+			db "--------------" ; $76 - Star
+			db "--------------" ; $77 - Feather
+			db "--------------" ; $78 - 1up mushroom
+			db "--------------" ; $79 - Growing vine
+			db "--------------" ; $7A - Firework
+			db "--------------" ; $7B - Goal tape
+			db "--------------" ; $7C - Peach
+			db "--------------" ; $7D - P-Balloon
+			db "--------------" ; $7E - Flying red coin
+			db "--------------" ; $7F - Flying golden mushroom
+			db "--------------" ; $80 - Key
+			db "--------------" ; $81 - Changing item
+			db "--------------" ; $82 - Bonus game sprite
+			db "--------------" ; $83 - Flying question block (left)
+			db "--------------" ; $84 - Flying question block (back and forth)
+			db "--------------" ; $85 - Unused
+			db "WIGGLER       " ; $86 - Wiggler
+			db "--------------" ; $87 - Lakitu's cloud
+			db "--------------" ; $88 - Winged cage
+			db "--------------" ; $89 - Layer 3 Smash
+			db "--------------" ; $8A - Yoshi's House bird
+			db "--------------" ; $8B - Puff of smoke from Yoshi's House
+			db "--------------" ; $8C - Side exit enable
+			db "--------------" ; $8D - Ghost house exit sign and door
+			db "--------------" ; $8E - Invisible "Warp Hole"
+			db "--------------" ; $8F - Scale platforms
+			db "GAS BUBBLE    " ; $90 - Large green gas bubble
+			db "CHUCK         " ; $91 - Chargin' Chuck
+			db "CHUCK         " ; $92 - Splittin' Chuck
+			db "CHUCK         " ; $93 - Bouncin' Chuck
+			db "CHUCK         " ; $94 - Whistlin' Chuck
+			db "CHUCK         " ; $95 - Clappin' Chuck
+			db "CHUCK         " ; $96 - Chargin' Chuck (unused)
+			db "CHUCK         " ; $97 - Puntin' Chuck
+			db "CHUCK         " ; $98 - Pitchin' Chuck
+			db "VOLCANO LOTUS " ; $99 - Volcano Lotus
+			db "SUMO BROTHER  " ; $9A - Sumo Brother
+			db "HAMMER BRO    " ; $9B - Hammer Bro.
+			db "--------------" ; $9C - Hammer Bro. platform
+			db "--------------" ; $9D - Bubble
+			db "BALL'n'CHAIN  " ; $9E - Ball 'n' Chain
+			db "BANZAI BILL   " ; $9F - Banzai Bill
+			db "--------------" ; $A0 - Bowser
+			db "BOWLING BALL  " ; $A1 - Bowser's bowling ball
+			db "MECHAKOOPA    " ; $A2 - MechaKoopa
+			db "--------------" ; $A3 - Rotating gray platform
+			db "SPIKE BALL    " ; $A4 - Floating spike ball
+			db "--------------" ; $A5 - Sparky/Fuzzy (wall follow) (overide much like koopa kid (sprite $29))
+			db "HOTHEAD       " ; $A6 - Hothead
+			db "BALL          " ; $A7 - Iggy's ball
+			db "BLARGG        " ; $A8 - Blargg
+			db "REZNOR        " ; $A9 - Reznor
+			db "FISHBONE      " ; $AA - Fishbone
+			db "REX           " ; $AB - Rex
+			db "WOODEN SPIKE  " ; $AC - Wooden spike (down)
+			db "WOODEN SPIKE  " ; $AD - Wooden spike (up)
+			db "FISHIN' BOO   " ; $AE - Fishin' Boo
+			db "BOO BLOCK     " ; $AF - Boo Block
+			db "BOO           " ; $B0 - Reflecting stream of Boo Buddies
+			db "--------------" ; $B1 - Creating/eating block
+			db "FALLING SPIKE " ; $B2 - Falling spike
+			db "FIREBALL      " ; $B3 - Bowser statue fireball
+			db "GRINDER       " ; $B4 - Grinder (ground)
+			db "PODOBOO       " ; $B5 - Falling Podoboo (unused)
+			db "PODOBOO       " ; $B6 - Reflecting Podoboo
+			db "--------------" ; $B7 - Carrot Top Lift (up-right)
+			db "--------------" ; $B8 - Carrot Top Lift (up-left)
+			db "--------------" ; $B9 - Info Box
+			db "--------------" ; $BA - Timed Lift
+			db "--------------" ; $BB - Moving castle block
+			db "BOWSER STATUE " ; $BC - Bowser statue
+			db "BLUE KOOPA    " ; $BD - Sliding Blue Koopa
+			db "SWOOPER       " ; $BE - Swooper
+			db "MEGA MOLE     " ; $BF - Mega Mole
+			db "--------------" ; $C0 - Sinking gray platform on lava
+			db "--------------" ; $C1 - Flying gray turnblocks
+			db "BLURP         " ; $C2 - Blurp
+			db "PORCU-PUFFER  " ; $C3 - Porcu-Puffer
+			db "--------------" ; $C4 - Falling gray platform
+			db "BIG BOO       " ; $C5 - Big Boo Boss
+			db "--------------" ; $C6 - Spotlight/disco ball
+			db "--------------" ; $C7 - Invisible mushroom
+			db "--------------" ; $C8 - Light switch
+		else
+			db "   GREEN KOOPA" ; $00 - Green shell-less Koopa
+			db "     RED KOOPA" ; $01 - Red shell-less Koopa
+			db "    BLUE KOOPA" ; $02 - Blue shell-less Koopa
+			db "  YELLOW KOOPA" ; $03 - Yellow shell-less Koopa
+			db "   GREEN KOOPA" ; $04 - Green Koopa
+			db "     RED KOOPA" ; $05 - Red Koopa
+			db "    BLUE KOOPA" ; $06 - Blue Koopa
+			db "  YELLOW KOOPA" ; $07 - Yellow Koopa
+			db "   GREEN KOOPA" ; $08 - Green winged Koopa, flying
+			db "   GREEN KOOPA" ; $09 - Green winged Koopa, bouncing
+			db "     RED KOOPA" ; $0A - Red winged Koopa, vertical
+			db "     RED KOOPA" ; $0B - Red winged Koopa, horizontal
+			db "  YELLOW KOOPA" ; $0C - Yellow winged Koopa
+			db "       BOB-OMB" ; $0D - Bob-Omb
+			db "--------------" ; $0E - Keyhole
+			db "      GALOOMBA" ; $0F - Goomba
+			db "      GALOOMBA" ; $10 - Winged Goomba
+			db "BUZZY BEETLE  " ; $11 - Buzzy Beetle
+			db "--------------" ; $12 - Unused
+			db "         SPINY" ; $13 - Spiny
+			db "         SPINY" ; $14 - Falling Spiny
+			db "          FISH" ; $15 - Fish, horizontal
+			db "          FISH" ; $16 - Fish, vertical
+			db "          FISH" ; $17 - Fish, flying (spawned by sprite D1)
+			db "          FISH" ; $18 - Fish, jumping
+			db "--------------" ; $19 - Display text from level message 1
+			db " PIRANHA PLANT" ; $1A - Classic Piranha Plant
+			db "      FOOTBALL" ; $1B - Bouncing Football
+			db "   BULLET BILL" ; $1C - Bullet Bill
+			db " HOPPING FLAME" ; $1D - Hopping flame
+			db "        LAKITU" ; $1E - Lakitu
+			db "     MAGIKOOPA" ; $1F - Magikoopa
+			db "   MAGIC SPELL" ; $20 - Magikoopa's magic
+			db "--------------" ; $21 - Moving coin
+			db "   GREEN KOOPA" ; $22 - Green vertical net Koopa
+			db "     RED KOOPA" ; $23 - Red vertical net Koopa
+			db "   GREEN KOOPA" ; $24 - Green horizontal net Koopa
+			db "     RED KOOPA" ; $25 - Red horizontal net Koopa
+			db "        THWOMP" ; $26 - Thwomp
+			db "        THWIMP" ; $27 - Thwimp
+			db "       BIG BOO" ; $28 - Big Boo
+			db "--------------" ; $29 - Koopa Kid (note that there's an override since it's multiple characters in single sprite number)
+			db " PIRANHA PLANT" ; $2A - Upside-down Piranha Plant
+			db "--------------" ; $2B - Sumo Brother's lightning
+			db "--------------" ; $2C - Yoshi egg
+			db "--------------" ; $2D - Baby Yoshi
+			db "     SPIKE TOP" ; $2E - Spike Top
+			db "--------------" ; $2F - Portable springboard
+			db "     DRY BONES" ; $30 - Dry Bones that throws bones
+			db "   BONY BEETLE" ; $31 - Bony Beetle
+			db "     DRY BONES" ; $32 - Dry Bones that stays on ledges
+			db "       PODOBOO" ; $33 - Podoboo/vertical fireball
+			db "      FIREBALL" ; $34 - Boss fireball
+			db "--------------" ; $35 - Yoshi
+			db "--------------" ; $36 - Unused
+			db "           BOO" ; $37 - Boo
+			db "         EERIE" ; $38 - Eerie (straight)
+			db "         EERIE" ; $39 - Eerie (wave)
+			db "        URCHIN" ; $3A - Urchin (fixed distance)
+			db "        URCHIN" ; $3B - Urchin (wall detect)
+			db "        URCHIN" ; $3C - Urchin (wall follow)
+			db "  RIP VAN FISH" ; $3D - Rip Van Fish
+			db "--------------" ; $3E - P-switch
+			db "      GALOOMBA" ; $3F - Para-Goomba
+			db "       BOB-OMB" ; $40 - Para-Bomb
+			db "       DOLPHIN" ; $41 - Dolphin (long jump)
+			db "       DOLPHIN" ; $42 - Dolphin (short jump)
+			db "       DOLPHIN" ; $43 - Dolphin (vertical)
+			db "   TORPEDO TED" ; $44 - Torpedo Ted
+			db "--------------" ; $45 - Directional coins
+			db "         CHUCK" ; $46 - Diggin' Chuck
+			db "          FISH" ; $47 - Swimming/jumping fish
+			db "          ROCK" ; $48 - Diggin' Chuck's rock
+			db "--------------" ; $49 - Growing/shrinking pipe
+			db "--------------" ; $4A - Goal Sphere
+			db "        LAKTIU" ; $4B - Pipe-dwelling Lakitu
+			db "--------------" ; $4C - Exploding block
+			db "    MONTY MOLE" ; $4D - Monty Mole (ground-dwelling)
+			db "    MONTY MOLE" ; $4E - Monty Mole (ledge-dwelling)
+			db " PIRANHA PLANT" ; $4F - Jumping Piranha Plant
+			db " PIRANHA PLANT" ; $50 - Jumping Piranha Plant (fireballs)
+			db "         NINJI" ; $51 - Ninji
+			db "--------------" ; $52 - Moving Ghost House hole (note: changed to $0185B7 in LM v2.53+)
+			db "--------------" ; $53 - Throwblock
+			db "--------------" ; $54 - Revolving door for climbing net
+			db "--------------" ; $55 - Checkerboard platform (horizontal)
+			db "--------------" ; $56 - Flying rock platform (horizontal)
+			db "--------------" ; $57 - Checkerboard platform (vertical)
+			db "--------------" ; $58 - Flying rock platform (vertical)
+			db "--------------" ; $59 - Turnblock bridge (horz/vert)
+			db "--------------" ; $5A - Turnblock bridge (horz only)
+			db "--------------" ; $5B - Floating brown platform
+			db "--------------" ; $5C - Floating checkerboard platform
+			db "--------------" ; $5D - Small orange floating platform
+			db "--------------" ; $5E - Large orange floating platform
+			db "--------------" ; $5F - Swinging brown platform
+			db "--------------" ; $60 - Flat switch palace switch
+			db "--------------" ; $61 - Skull raft
+			db "--------------" ; $62 - Brown line-guided platform
+			db "--------------" ; $63 - Brown/checkered line-guided platform
+			db "--------------" ; $64 - Line-guided rope mechanism
+			db "      CHAINSAW" ; $65 - Chainsaw (line-guided)
+			db "      CHAINSAW" ; $66 - Upside-down chainsaw (line-guided)
+			db "       GRINDER" ; $67 - Grinder (line-guided)
+			db "         FUZZY" ; $68 - Fuzzy (line-guided)
+			db "--------------" ; $69 - Unused
+			db "--------------" ; $6A - Coin game cloud
+			db "--------------" ; $6B - Wall springboard (left wall)
+			db "--------------" ; $6C - Wall springboard (right wall)
+			db "--------------" ; $6D - Invisible solid block
+			db "    DINO-RHINO" ; $6E - Dino-Rhino
+			db "    DINO-TORCH" ; $6F - Dino-Torch
+			db "         POKEY" ; $70 - Pokey
+			db "   SUPER KOOPA" ; $71 - Super Koopa (red cape)
+			db "   SUPER KOOPA" ; $72 - Super Koopa (yellow cape)
+			db "   SUPER KOOPA" ; $73 - Super Koopa (ground/feather)
+			db "--------------" ; $74 - Mushroom
+			db "--------------" ; $75 - Flower
+			db "--------------" ; $76 - Star
+			db "--------------" ; $77 - Feather
+			db "--------------" ; $78 - 1up mushroom
+			db "--------------" ; $79 - Growing vine
+			db "--------------" ; $7A - Firework
+			db "--------------" ; $7B - Goal tape
+			db "--------------" ; $7C - Peach
+			db "--------------" ; $7D - P-Balloon
+			db "--------------" ; $7E - Flying red coin
+			db "--------------" ; $7F - Flying golden mushroom
+			db "--------------" ; $80 - Key
+			db "--------------" ; $81 - Changing item
+			db "--------------" ; $82 - Bonus game sprite
+			db "--------------" ; $83 - Flying question block (left)
+			db "--------------" ; $84 - Flying question block (back and forth)
+			db "--------------" ; $85 - Unused
+			db "       WIGGLER" ; $86 - Wiggler
+			db "--------------" ; $87 - Lakitu's cloud
+			db "--------------" ; $88 - Winged cage
+			db "--------------" ; $89 - Layer 3 Smash
+			db "--------------" ; $8A - Yoshi's House bird
+			db "--------------" ; $8B - Puff of smoke from Yoshi's House
+			db "--------------" ; $8C - Side exit enable
+			db "--------------" ; $8D - Ghost house exit sign and door
+			db "--------------" ; $8E - Invisible "Warp Hole"
+			db "--------------" ; $8F - Scale platforms
+			db "    GAS BUBBLE" ; $90 - Large green gas bubble
+			db "         CHUCK" ; $91 - Chargin' Chuck
+			db "         CHUCK" ; $92 - Splittin' Chuck
+			db "         CHUCK" ; $93 - Bouncin' Chuck
+			db "         CHUCK" ; $94 - Whistlin' Chuck
+			db "         CHUCK" ; $95 - Clappin' Chuck
+			db "         CHUCK" ; $96 - Chargin' Chuck (unused)
+			db "         CHUCK" ; $97 - Puntin' Chuck
+			db "         CHUCK" ; $98 - Pitchin' Chuck
+			db " VOLCANO LOTUS" ; $99 - Volcano Lotus
+			db "  SUMO BROTHER" ; $9A - Sumo Brother
+			db "    HAMMER BRO" ; $9B - Hammer Bro.
+			db "--------------" ; $9C - Hammer Bro. platform
+			db "--------------" ; $9D - Bubble
+			db "  BALL'n'CHAIN" ; $9E - Ball 'n' Chain
+			db "   BANZAI BILL" ; $9F - Banzai Bill
+			db "--------------" ; $A0 - Bowser
+			db "  BOWLING BALL" ; $A1 - Bowser's bowling ball
+			db "    MECHAKOOPA" ; $A2 - MechaKoopa
+			db "--------------" ; $A3 - Rotating gray platform
+			db "    SPIKE BALL" ; $A4 - Floating spike ball
+			db "--------------" ; $A5 - Sparky/Fuzzy (wall follow) (overide much like koopa kid (sprite $29))
+			db "       HOTHEAD" ; $A6 - Hothead
+			db "          BALL" ; $A7 - Iggy's ball
+			db "        BLARGG" ; $A8 - Blargg
+			db "        REZNOR" ; $A9 - Reznor
+			db "      FISHBONE" ; $AA - Fishbone
+			db "           REX" ; $AB - Rex
+			db "--------------" ; $AC - Wooden spike (down)
+			db "--------------" ; $AD - Wooden spike (up)
+			db "   FISHIN' BOO" ; $AE - Fishin' Boo
+			db "     BOO BLOCK" ; $AF - Boo Block
+			db "           BOO" ; $B0 - Reflecting stream of Boo Buddies
+			db "--------------" ; $B1 - Creating/eating block
+			db " FALLING SPIKE" ; $B2 - Falling spike
+			db "      FIREBALL" ; $B3 - Bowser statue fireball
+			db "       GRINDER" ; $B4 - Grinder (ground)
+			db "       PODOBOO" ; $B5 - Falling Podoboo (unused)
+			db "       PODOBOO" ; $B6 - Reflecting Podoboo
+			db "--------------" ; $B7 - Carrot Top Lift (up-right)
+			db "--------------" ; $B8 - Carrot Top Lift (up-left)
+			db "--------------" ; $B9 - Info Box
+			db "--------------" ; $BA - Timed Lift
+			db "--------------" ; $BB - Moving castle block
+			db " BOWSER STATUE" ; $BC - Bowser statue
+			db "    BLUE KOOPA" ; $BD - Sliding Blue Koopa
+			db "       SWOOPER" ; $BE - Swooper
+			db "     MEGA MOLE" ; $BF - Mega Mole
+			db "--------------" ; $C0 - Sinking gray platform on lava
+			db "--------------" ; $C1 - Flying gray turnblocks
+			db "         BLURP" ; $C2 - Blurp
+			db "  PORCU-PUFFER" ; $C3 - Porcu-Puffer
+			db "--------------" ; $C4 - Falling gray platform
+			db "       BIG BOO" ; $C5 - Big Boo Boss
+			db "--------------" ; $C6 - Spotlight/disco ball
+			db "--------------" ; $C7 - Invisible mushroom
+			db "--------------" ; $C8 - Light switch
+		endif
 	if !Setting_SpriteHP_UsingCustomSprites
 		;Same but for custom sprites. Same rules as above.
 		EnemyNamesTableCustom:

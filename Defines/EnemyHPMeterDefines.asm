@@ -323,13 +323,14 @@
 		;Notes:
 		; - To edit names, see "UberASMTool/level/DisplayEnemyHP.asm" under "Main enemy names table" and
 		;   "Alternative enemy names handler".
-		; - To have right-aligned name, edit the table so that "NAME          " becomes "          NAME".
 		;   Make sure the number of characters between the quotes, or if using hex values, are equal on
 		;   each name entry.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-			!Setting_SpriteHP_ShowName = 1
+			!Setting_SpriteHP_ShowName = 2
 				;^Show enemy names:
-				; - 0 = no, 1 = yes.
+				; - 0 = no
+				; - 1 = yes (left-aligned)
+				; - 2 = yes (right-aligned)
 			;XY position of the LEFTMOST tile of the string (occupies this tile and
 			;!Setting_SpriteHP_EnemyNames_CharLength-1 tiles after).
 				!Setting_SpriteHP_EnemyNames_x = 18
