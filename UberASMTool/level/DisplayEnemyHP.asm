@@ -129,6 +129,12 @@ table "../ascii.txt"
 	endmacro
 ;Enemy names macro
 	macro CalculateEnemyNamePos(Label_SpriteNameTable)
+		;This calculates what address of a name by its index.
+		; NameAddr = Index * !Setting_SpriteHP_EnemyNames_CharLength
+		; - Index = Index of which name to use, can be a vanilla sprite number/ID, custom sprite number/ID
+		;   or sprite state (like how Koopa Kids' RAM $C2 determines which koopa kid).
+		; - NameAddr = 24-bit address, that points to the first character of a name (counting spaces).
+		;
 		;Input:
 		; - A (8-bit): Index/ID of something, used for calculating the address from <Label_SpriteNameTable>.
 		;Output:
@@ -996,19 +1002,23 @@ if !Setting_SpriteHP_ShowName
 				
 			.CustomSpriteNames
 				LDA !7FAB9E,x
+					;Custom sprite alt name list here.
+					;
 					;If you have custom sprites here that have alternative names,
 					;much like SMW's sprite $A5 (Surface-guided Sparky/Fuzzy) or
 					;the sprite $29 (koopa kids), add:
 					;
-					;%PickSprite(SpriteNumber, LabelAltNameHandler)
+					;   %PickSprite(SpriteNumber, LabelAltNameHandler)
 					;
 					;The meanings of words are:
 					; - SpriteNumber is the sprite ID ($xx if you want hex numbers).
 					; - LabelAltNameHandler is a label to a code placed preferably
-					;   under the comment "Alternative enemy names handler".
+					;   under the comment "Alternative enemy names handler" to
+					;   handle special conditions (see how it handles Sparky/Fuzzy
+					;   and Koopa Kids).
 					;And if you have branch-out-of-bounds issues, use this instead:
 					;
-					;%PickSprite_Long(SpriteNumber, LabelAltNameHandler)
+					;   %PickSprite_Long(SpriteNumber, LabelAltNameHandler)
 					
 				;Don't remove anything below here unless you know what you're doing
 					%CalculateEnemyNamePos(EnemyNamesTableCustom)
@@ -1016,7 +1026,7 @@ if !Setting_SpriteHP_ShowName
 		endif
 		.VanillaSpriteNames
 			LDA !9E,x
-				;Vanilla sprite alt names here
+				;Vanilla sprite alt name list here. Same setup as ".CustomSpriteNames".
 					if !Setting_SpriteHP_VanillaSprite_Bosses
 						%PickSprite($29, .KoopaKids)
 					endif
@@ -1030,7 +1040,7 @@ if !Setting_SpriteHP_ShowName
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Alternative enemy names handler
 	;Place alternative sprite name handlers here. Must end with an RTS.
-	;The names it writes here have the same rules as EnemyNamesTableVanilla/EnemyNamesTableCustom
+	;The name table here must follow the same rules as EnemyNamesTableVanilla/EnemyNamesTableCustom
 	;(see comments there).
 	;
 	;The program enters here with X register being the current sprite slot is on, alternatively
@@ -1071,11 +1081,11 @@ if !Setting_SpriteHP_ShowName
 					db "         FUZZY"
 				endif
 			..SparkyName
-			if !Setting_SpriteHP_ShowName == 1
-				db "SPARKY        "
-			else
-				db "        SPARKY"
-			endif
+				if !Setting_SpriteHP_ShowName == 1
+					db "SPARKY        "
+				else
+					db "        SPARKY"
+				endif
 		if !Setting_SpriteHP_VanillaSprite_Bosses
 			.KoopaKids
 				LDA !C2,x

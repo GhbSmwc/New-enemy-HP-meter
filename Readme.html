@@ -1151,18 +1151,17 @@ autoclean JML HideHPMeterIfSpriteDespawns		;
 		To edit the names of enemies shown, open <kbd>UberASMTool/level/DisplayEnemyHP.asm</kbd>, and under &ldquo;<kbd>Obtain enemy names to write on the HUD</kbd>&rdquo;,
 		you'll find several things you can modify:
 		<ul>
-			<li>Under label <kbd>DisplayEnemyNames</kbd> is the main code that displays the enemy names.</li>
 			<li>
-				Under sublabels <kbd>.CustomSpriteNames</kbd> and <kbd>.VanillaSpriteNames</kbd> lists enemies that can have alternative names (multiple &ldquo;characters&rdquo; that share the same
-				sprite number/ID). In vanilla SMW, 2 enemy sprites share their same numbers are:
+				Under sublabels <kbd>.CustomSpriteNames</kbd> and <kbd>.VanillaSpriteNames</kbd> (where the comments explains about alt names) lists enemies that can have
+				alternative names (multiple &ldquo;characters&rdquo; that share the same sprite number/ID). In vanilla SMW, 2 enemy sprites share their same numbers are:
 				<ul>
 					<li>
 						Sprite <kbd>$29</kbd>, which are all 7 koopalings (also known as koopa kids): Morton, Roy, Ludwig, Iggy, Larry, Lemmy and Wendy. Sprite RAM <kbd>$C2</kbd>
 						(initally set based on position) is used to determine which Koopaling to run.
 					</li>
 					<li>
-						Sprite <kbd>$A5</kbd>, which is Sparky and Fuzzy reskins, both follow along floors, walls and ceiling. It alternates its GFX depending on if RAM
-						<kbd><a href="https://www.smwcentral.net/?p=memorymap&game=smw&region=ram&address=7E192B&context=">$192B</a></kbd> (Sprite graphics header)
+						Sprite <kbd>$A5</kbd>, which are Sparky and Fuzzy, both follow along floors, walls and ceiling. Here, this is more of a sprite reskin. It alternates its GFX
+						depending on if RAM	<kbd><a href="https://www.smwcentral.net/?p=memorymap&game=smw&region=ram&address=7E192B&context=">$192B</a></kbd> (Sprite graphics header)
 						holds a value of <kbd>$02</kbd> (mushroom GFX), if so, then draw a Fuzzy, otherwise draw a Sparky.
 					</li>
 				</ul>

@@ -845,7 +845,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		;Return03B8C2:					;			|
 		;	RTS							;$03B8C2	|
 		%SubOffScreenHijacks($03B8AC, SubOffscreenXBnk3PreventHPMeterTransfer, $03B8BF)
-	;Bosses below (only applies to bosses with a HP system, and not bowser)
+	;Bosses below (only applies to bosses with a HP system, and not bowser).
+	;Codes that run every frame here, such as taking the hit counter and converting it to HP, also runs (optionally) the intro-fill
 		;Reznor. Note that when killed, it calls the "InitSpriteTables" subroutine from $039AEE.
 		;Thus resulting in the meter jumping to 0 back to 1. I had to hijack at or after $039AF2 to force it to be zero
 			ReznorHijack:
