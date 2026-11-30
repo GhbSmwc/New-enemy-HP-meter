@@ -167,6 +167,16 @@ table "../ascii.txt"
 		LDA #<Label_SpriteNameTable>>>16
 		STA $02
 	endmacro
+	macro PickLevel(LevelNumber, Label_BranchTo)
+		CMP.w #<LevelNumber>
+		BEQ <Label_BranchTo>
+	endmacro
+	macro PickLevel_Long(LevelNumber, Label_BranchTo)
+		CMP.w #<LevelNumber>
+		BNE ?+
+		JMP <Label_BranchTo>
+		?+
+	endmacro
 	macro WriteEnemyNameToHUD()
 		;Input:
 		; $00-$02: 24-bit address containing a table listing out enemy names (must be fixed number of characters on each)
@@ -176,9 +186,10 @@ table "../ascii.txt"
 		?.Loop
 			LDA [$00],y
 			STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
-			DEY
-			DEX #!StatusbarFormat
-			BPL ?.Loop
+			?..Next
+				DEY
+				DEX #!StatusbarFormat
+				BPL ?.Loop
 	endmacro
 load:
 	;To ASM hackers, when a sprite is placed in a level so that the player entering the level
@@ -993,46 +1004,86 @@ if !Setting_SpriteHP_ShowName
 		JSL !SharedSub_SpriteHPGetSlotIndex
 		LDX !Scratchram_SpriteHP_SpriteSlotToDisplay
 		CMP.b #!sprite_slots
-		BCS .Done
-		if !Setting_SpriteHP_UsingCustomSprites
-			.CheckIfSpriteIsCustom
-				LDA !7FAB10,x
-				AND.b #%00001000
-				BEQ .VanillaSpriteNames
-				
-			.CustomSpriteNames
-				LDA !7FAB9E,x
-					;Custom sprite alt name list here.
-					;
-					;If you have custom sprites here that have alternative names,
-					;much like SMW's sprite $A5 (Surface-guided Sparky/Fuzzy) or
-					;the sprite $29 (koopa kids), add:
-					;
-					;   %PickSprite(SpriteNumber, LabelAltNameHandler)
-					;
-					;The meanings of words are:
-					; - SpriteNumber is the sprite ID ($xx if you want hex numbers).
-					; - LabelAltNameHandler is a label to a code placed preferably
-					;   under the comment "Alternative enemy names handler" to
-					;   handle special conditions (see how it handles Sparky/Fuzzy
-					;   and Koopa Kids).
-					;And if you have branch-out-of-bounds issues, use this instead:
-					;
-					;   %PickSprite_Long(SpriteNumber, LabelAltNameHandler)
-					
-				;Don't remove anything below here unless you know what you're doing
-					%CalculateEnemyNamePos(EnemyNamesTableCustom)
-					BRA .WriteName
+		if !Setting_SpriteHP_TotalHPMode
+			BCC .IndividualSprites
+			.TotalHP
+				;Total HP enemy names handler. This displays a custom name based on what specific level number the level is loaded.
+				if !Setting_SpriteHP_VanillaSprite_Bosses
+					..CheckLevelNumbers
+						;Note that this checks on the LEVEL NUMBER to determine a name to use for total HP.
+						REP #$20
+						LDA $010B|!addr
+						;Insert your list of custom names for total HP here.
+						;Syntax:
+						; - %PickLevel($xxxx, BranchLabelIfMatches)
+						;
+						;Branch out of bounds? Use this instead:
+						; - %PickLevel_Long($xxxx, BranchLabelIfMatches)
+							%PickLevel($00D5, ...ReznorLevel) ;\Reznor levels (not sure why SMW had duplicate levels)
+							%PickLevel($00DF, ...ReznorLevel) ;|If you relocate, delete, or add a reznor level, this
+							%PickLevel($00E2, ...ReznorLevel) ;|list needs to be edited to reflect it.
+							%PickLevel($01DE, ...ReznorLevel) ;/
+						;Don't touch unless you know what you're doing
+							SEP #$20
+							RTS
+						;Insert your custom code to write a custom name here.
+						;NOTE: A is 16-bit here since it needs to check the 16-bit level numbers.
+							...ReznorLevel
+								SEP #$20
+								LDX.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)*!StatusbarFormat
+								LDY.b #!Setting_SpriteHP_EnemyNames_CharLength-1
+								....Loop
+									LDA.w EnemyNamesTableVanilla_ReznorName,y ;>LDA $xxxxxx,y does not exists.
+									STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
+									.....Next
+										DEY
+										DEX #!StatusbarFormat
+										BPL ....Loop
+								RTS
+				endif
+		else
+			BCS .Done
 		endif
-		.VanillaSpriteNames
-			LDA !9E,x
-				;Vanilla sprite alt name list here. Same setup as ".CustomSpriteNames".
-					if !Setting_SpriteHP_VanillaSprite_Bosses
-						%PickSprite($29, .KoopaKids)
-					endif
-					%PickSprite($A5, .SparkyFuzzy)
-				;Don't remove anything below here unless you know what you're doing
-					%CalculateEnemyNamePos(EnemyNamesTableVanilla) ;>Get address of a name for $00-$02
+		.IndividualSprites
+			if !Setting_SpriteHP_UsingCustomSprites
+				.CheckIfSpriteIsCustom
+					LDA !7FAB10,x
+					AND.b #%00001000
+					BEQ .VanillaSpriteNames
+					
+				.CustomSpriteNames
+					LDA !7FAB9E,x
+						;Custom sprite alt name list here.
+						;
+						;If you have custom sprites here that have alternative names,
+						;much like SMW's sprite $A5 (Surface-guided Sparky/Fuzzy) or
+						;the sprite $29 (koopa kids), add:
+						;
+						;   %PickSprite(SpriteNumber, LabelAltNameHandler)
+						;
+						;The meanings of words are:
+						; - SpriteNumber is the sprite ID ($xx if you want hex numbers).
+						; - LabelAltNameHandler is a label to a code placed preferably
+						;   under the comment "Alternative enemy names handler" to
+						;   handle special conditions (see how it handles Sparky/Fuzzy
+						;   and Koopa Kids).
+						;And if you have branch-out-of-bounds issues, use this instead:
+						;
+						;   %PickSprite_Long(SpriteNumber, LabelAltNameHandler)
+						
+					;Don't remove anything below here unless you know what you're doing
+						%CalculateEnemyNamePos(EnemyNamesTableCustom)
+						BRA .WriteName
+			endif
+			.VanillaSpriteNames
+				LDA !9E,x
+					;Vanilla sprite alt name list here. Same setup as ".CustomSpriteNames".
+						if !Setting_SpriteHP_VanillaSprite_Bosses
+							%PickSprite($29, .KoopaKids)
+						endif
+						%PickSprite($A5, .SparkyFuzzy)
+					;Don't remove anything below here unless you know what you're doing
+						%CalculateEnemyNamePos(EnemyNamesTableVanilla) ;>Get address of a name for $00-$02
 		.WriteName
 			%WriteEnemyNameToHUD()
 		.Done
@@ -1303,6 +1354,7 @@ if !Setting_SpriteHP_ShowName
 			db "HOTHEAD       " ; $A6 - Hothead
 			db "BALL          " ; $A7 - Iggy's ball
 			db "BLARGG        " ; $A8 - Blargg
+			.ReznorName ;>This is just a label for handling displaying Reznor's name with total HP
 			db "REZNOR        " ; $A9 - Reznor
 			db "FISHBONE      " ; $AA - Fishbone
 			db "REX           " ; $AB - Rex
@@ -1506,6 +1558,7 @@ if !Setting_SpriteHP_ShowName
 			db "       HOTHEAD" ; $A6 - Hothead
 			db "          BALL" ; $A7 - Iggy's ball
 			db "        BLARGG" ; $A8 - Blargg
+			.ReznorName ;>This is just a label for handling displaying Reznor's name with total HP
 			db "        REZNOR" ; $A9 - Reznor
 			db "      FISHBONE" ; $AA - Fishbone
 			db "           REX" ; $AB - Rex
