@@ -337,7 +337,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	; - Sprites with tweaker $167A's bit 1 (%000000*0) being set (skip interaction with most things).
 	;Because of this, a collision check MUST be performed despite having immunity, thus requiring
 	;re-arranging the code.
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			org $0293BE
 			autoclean JML ShowHPOnCapeImmune
 		else
@@ -345,19 +345,6 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			org $0293BE
 			LDA !166E,x
 			AND.b #%00100000
-		endif
-	;Because of the said hijack, there are some anomolies how Nintendo set up the sprite tweaker settings,
-	;for example, Sprite $7E (red coin, but more importantly, the yoshi wings), have $166E's cape immune set
-	;(bit 5), but $167A's no-interaction-with-everything (skip all interactions (ignore
-	;star/cape/fire/bouncing bricks without collision checks), bit 1) is clear.
-	;
-	;Note to self: $07F4C7 is the default tweaker value table for $167A
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
-			org $07F4C7+$7E
-			db %10000010 ;>This prevents the wings sprite from immidiately dying if spawned from a ? block
-		else
-			org $07F4C7+$7E
-			db %10000000
 		endif
 	;Fireball turns enemy into coin. In normal cases, the meter should disappear since it is no longer an enemy.
 	;However if any of the following are true:
@@ -1190,7 +1177,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 			
 	endif
-	if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+	if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 		ShowHPOnFireImmune: ;>JML from $02A0EE
 			.Restore
 				LDA !166E,x
@@ -1213,7 +1200,17 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		ShowHPOnCapeImmune: ;>JML from $0293BE
 			;Here, the code is re-arranged so that if enemies are "truly" intanagble ($167A's bit 1 set),
 			;will not show the meter, but if they are tangable but takes no hit, then merely switch the HP meter.
-			.Restore
+			;This only applies to sprites that have given a nonzero amount of max HP.
+			LDA !Freeram_SpriteHP_MaxHPLow,x
+			if !Setting_SpriteHP_TwoByte
+				ORA !Freeram_SpriteHP_MaxHPHi,x
+			endif
+			BNE .RestoreModified
+			.RestoreVanilla
+				LDA !166E,x
+				AND.b #%00100000
+				JML $0293C3|!bank
+			.RestoreModified
 				LDA !15D0,x ;>Yoshi tongued
 				ORA !154C,x ;>No contact with player
 				ORA !1FE2,x ;>Invulnerability after being hit by quake effect prior
@@ -1271,14 +1268,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						%JSLRTS($029696|!bank, $028071|!bank) ;Get cape clipping
 						JSL $03B72B|!bank ;>Check contact
 						BCC .NextSlot ;>If hit nothing, no HP meter switch
-						LDA !Freeram_SpriteHP_MaxHPLow,x
-						if !Setting_SpriteHP_TwoByte
-							ORA !Freeram_SpriteHP_MaxHPHi,x
-						endif
-						BEQ ....NoDisplay
 						....Display
 							%DealFixedDamage(0)
-						....NoDisplay
 			.NextSlot
 				JML $0293F7|!bank
 			.QuakeSprite

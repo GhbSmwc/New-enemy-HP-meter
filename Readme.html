@@ -730,7 +730,10 @@ autoclean JML HideHPMeterIfSpriteDespawns		;
 						<th><kbd>!Freeram_SpriteHP_MaxHPLow</kbd></th>
 						<td class="Center">Sprite slots</td>
 						<td class="NoLineBreak Center">!sprite_slots</td>
-						<td>Sprite's maximum HP, low byte.</td>
+						<td>
+							Sprite's maximum HP, low byte. Note: If max HP is set to zero (and the high byte if <kbd>!Setting_SpriteHP_TwoByte == 1</kbd>), the sprite
+							is consitered &ldquo;blacklisted&rdquo; and will not show its HP.
+						</td>
 						<td>Always</td>
 					</tr>
 					<tr class="RedBackground">
@@ -1328,6 +1331,45 @@ MarioFireball:
 	;[...]
 </pre></div><br>
 			Then, at an area of the code where the start of the next phase, simply replay the filling animation (again, should only be called for 1 frame) by calling <kbd>JSL !SharedSub_SpriteHPIntroEffect</kbd>
+		</li>
+		<li>
+			If you patched <kbd>HPSystemForSMWSprites.asm</kbd> with defines <kbd>!Setting_SpriteHP_VanillaSprite_OneShotSprites</kbd> and
+			<kbd>!Setting_SpriteHP_DisplayHPOfSMWSprites</kbd> set to <kbd>1</kbd>, the quake sprite routine is modified (at <kbd>$0293BE</kbd>)
+			so that cape-spinning an enemy that is immune would simply display its HP. The only exception to that is if the sprite should not be
+			contact-able at all, such as the cape spin and the sprite being at opposite scenery layers.<br><br>
+			
+			The modification makes it so that it performs actions in this order:
+			<ol>
+				<li>
+					Check if the sprite have zero max HP (used as an indicator of a blacklisted sprite). If so, run as if unmodified.
+				</li>
+				<li>
+					Check sprite RAMs <kbd><a href="https://smwc.me/m/smw/ram/7E15D0">$15D0</a></kbd>, <kbd><a href="https://smwc.me/m/smw/ram/7E154C">$154C</a></kbd>,
+					and <kbd><a href="https://smwc.me/m/smw/ram/7E1FE2">$1FE2</a></kbd>. If any are nonzero, skip to next sprite slot to process.
+				</li>
+				<li>
+					Check if the sprite is at the same scenery layer as the cape/quake sprite (RAM <kbd><a href="https://smwc.me/m/smw/ram/7E1632">$1632</a></kbd>, and
+					accounting for RAM <kbd><a href="https://smwc.me/m/smw/ram/7E0074">$74</a></kbd>). If opposite layers, skip to next sprite slot to process.
+				</li>
+				<li>
+					Check for specific sprite slots so that HP is shown for special sprites, such as Iggy/Larry, and Wendy/Lemmy if the player hits another sprite then
+					cape-spins the boss sprite.
+				</li>
+				<li>
+					Check RAM <kbd><a href="https://smwc.me/m/smw/ram/7E166E">$166E</a></kbd>. If it is set to be immune to cape spins (bit 5), then exit the patch's freespace code
+					and continue onwards with SMW code at <kbd>$0293CE</kbd>.
+				</li>
+				<li>
+					Check RAM <kbd><a href="https://smwc.me/m/smw/ram/7E167A">$167A</a></kbd>. If it is set to ignore collission entirely with fireballs (lets fireballs
+					pass through rather than making them disappear), capes, and bounce blocks (bit 1), then skip to next sprite slot.
+				</li>
+				<li>
+					With the sprite being &ldquo;tangable but immune&rdquo;, simply show the HP meter if the cape hits the sprite.
+				</li>
+			</ol>
+			Previously, RAM <kbd>$166E</kbd> was checked first, and if the cape-immune flag was set, it would skip processing and proceed to the next sprite slot. It is now
+			modified to second-lastly check and would still process collision just to display the HP meter.
+			
 		</li>
 	</ul>
 	<hr>
