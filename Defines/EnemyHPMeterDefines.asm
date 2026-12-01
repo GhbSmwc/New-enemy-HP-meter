@@ -147,7 +147,7 @@
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;Number display settings
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-				!Setting_SpriteHP_DisplayNumerical = 2
+				!Setting_SpriteHP_DisplayNumerical = 0
 					;^Display HP numerically?
 					; - 0 = Don't display numbers
 					; - 1 = Display only current HP
@@ -169,14 +169,14 @@
 			;   and is right-aligned).
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				!Setting_SpriteHP_NumericalPos_x = 21
-				!Setting_SpriteHP_NumericalPos_y = 0
+				!Setting_SpriteHP_NumericalPos_y = 4
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Position for right-aligned, used when !Setting_SpriteHP_NumericalTextAlignment == 2 AND
 			;!Setting_SpriteHP_DisplayNumerical == 2 (right-aligned and showing both current and max HP). This occupies tiles at
 			;this position, and to the left.
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				!Setting_SpriteHP_NumericalPosRightAligned_x = 31
-				!Setting_SpriteHP_NumericalPosRightAligned_y = 0
+				!Setting_SpriteHP_NumericalPosRightAligned_y = 4
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Tile properties for numbers
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -332,9 +332,10 @@
 				; - 1 = yes (left-aligned)
 				; - 2 = yes (right-aligned)
 			;XY position of the LEFTMOST tile of the string (occupies this tile and
-			;!Setting_SpriteHP_EnemyNames_CharLength-1 tiles after).
+			;!Setting_SpriteHP_EnemyNames_CharLength-1 tiles after). Unlike aligned number display, or bar-extend-left,
+			;this always extends to the right.
 				!Setting_SpriteHP_EnemyNames_x = 18
-				!Setting_SpriteHP_EnemyNames_y = 4
+				!Setting_SpriteHP_EnemyNames_y = 0
 			!Setting_SpriteHP_EnemyNames_CharLength = 14
 				;^Number of tiles/characters the names occupy. Each name must have this amount of characters exactly, too
 				; long or too short can result in garbage tiles, causing the sprite with the incorrect length an all names

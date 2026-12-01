@@ -1024,7 +1024,20 @@ if !Setting_SpriteHP_ShowName
 							%PickLevel($00E2, ...ReznorLevel) ;|list needs to be edited to reflect it.
 							%PickLevel($01DE, ...ReznorLevel) ;/
 						;Don't touch unless you know what you're doing
+						;This is the default name if it's a level not listed
 							SEP #$20
+							...DefaultTotalHPName
+								SEP #$20
+								LDX.b #(!Setting_SpriteHP_EnemyNames_CharLength-1)*!StatusbarFormat
+								LDY.b #!Setting_SpriteHP_EnemyNames_CharLength-1
+								....Loop
+									LDA.w EnemyNamesTableVanilla_AmbushName,y ;>LDA $xxxxxx,y does not exists.
+									STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
+									.....Next
+										DEY
+										DEX #!StatusbarFormat
+										BPL ....Loop
+								RTS
 							RTS
 						;Insert your custom code to write a custom name here.
 						;NOTE: A is 16-bit here since it needs to check the 16-bit level numbers.
@@ -1355,7 +1368,11 @@ if !Setting_SpriteHP_ShowName
 			db "BALL          " ; $A7 - Iggy's ball
 			db "BLARGG        " ; $A8 - Blargg
 			.ReznorName ;>This is just a label for handling displaying Reznor's name with total HP
+		if !Setting_SpriteHP_TotalHPMode == 0
 			db "REZNOR        " ; $A9 - Reznor
+		else
+			db "REZNORS       " ; $A9 - Reznor
+		endif
 			db "FISHBONE      " ; $AA - Fishbone
 			db "REX           " ; $AB - Rex
 			db "WOODEN SPIKE  " ; $AC - Wooden spike (down)
@@ -1387,6 +1404,8 @@ if !Setting_SpriteHP_ShowName
 			db "--------------" ; $C6 - Spotlight/disco ball
 			db "--------------" ; $C7 - Invisible mushroom
 			db "--------------" ; $C8 - Light switch
+			.AmbushName
+			db "BOWSER MINIONS"
 		else
 			;Right-aligned (pad the start of the string to match the length if the name is shorter)
 			db "   GREEN KOOPA" ; $00 - Green shell-less Koopa
@@ -1559,7 +1578,11 @@ if !Setting_SpriteHP_ShowName
 			db "          BALL" ; $A7 - Iggy's ball
 			db "        BLARGG" ; $A8 - Blargg
 			.ReznorName ;>This is just a label for handling displaying Reznor's name with total HP
+		if !Setting_SpriteHP_TotalHPMode == 0
 			db "        REZNOR" ; $A9 - Reznor
+		else
+			db "       REZNORS" ; $A9 - Reznor
+		endif
 			db "      FISHBONE" ; $AA - Fishbone
 			db "           REX" ; $AB - Rex
 			db "--------------" ; $AC - Wooden spike (down)
@@ -1591,6 +1614,8 @@ if !Setting_SpriteHP_ShowName
 			db "--------------" ; $C6 - Spotlight/disco ball
 			db "--------------" ; $C7 - Invisible mushroom
 			db "--------------" ; $C8 - Light switch
+			.AmbushName
+			db "BOWSER MINIONS"
 		endif
 	if !Setting_SpriteHP_UsingCustomSprites
 		;Same but for custom sprites. Same rules as above.
