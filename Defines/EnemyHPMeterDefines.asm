@@ -352,11 +352,15 @@
 		!Setting_SpriteHP_RemoveOrApplyPatch		= 1
 			;^Option to install or remove the patch.
 			; 0 = Remove patch, 1 = Install.
-			; NOTE: If you make hex edits at certain addresses, and you have patch this with this option set to
-			; 0, it will revert your hex edits in the process of restoring the game. This is because of the
-			; restore function assumes you haven't hex edited at those addresses. The hijack locations are
-			; found in "HPSystemForSMWSprites.asm", where org $xxxxxx indicates where to place data on (as well
-			; as the macro calling "HijacksForFallingOffScrn").
+			; NOTES:
+			; - If you make hex edits at certain addresses, and you have patch this with this option set to
+			;   0, it will revert your hex edits in the process of restoring the game. This is because of the
+			;   restore function assumes you haven't hex edited at those addresses. The hijack locations are
+			;   found in "HPSystemForSMWSprites.asm", where org $xxxxxx indicates where to place data on (as well
+			;   as the macro calling "HijacksForFallingOffScrn").
+			; - Modifications note:
+			; -- The sprite table clearing routine (often runs when sprite spawns) so that it spawns with an
+			;    appropriate HP by default.
 			
 		!Setting_SpriteHP_Modify5FireballsSystem = 1
 			;^Make change on how fireballs work with $190F's 3 (%----X---), "takes 5 fireballs to kill":
@@ -431,7 +435,6 @@
 			; of enemies. 0 = No, 1 = Yes.
 			;
 			; Notes:
-			; - This modifies the sprite table clearing routine so that it spawns with an appropriate HP by default.
 			; - This includes enemies that turn into another sprite number when jumped on. Most of these will treat
 			;   them as if they have 2 HP with the first jump transforming the sprite and now have 1 HP:
 			; -- Dino Rhino (sprite $6E).
