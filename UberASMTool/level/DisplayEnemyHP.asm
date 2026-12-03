@@ -1186,14 +1186,22 @@ if !Setting_SpriteHP_ShowName
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Main enemy names table
 	;Rules:
-	; - A number set by define "!Setting_SpriteHP_EnemyNames_CharLength" must match
-	;   the number of bytes or characters in each entry, else garbage tiles will appear,
-	;   which can result in entries starting with the first name having the wrong
-	;   length and all later names to become dis-aligned and show invalid characters.
-	; -- When not using mixed data types (such as hexidecimal values and strings),
-	;    and only using just strings: db "like this     ", you can count the number of
-	;    characters in between the quotes. If you're escaping, then you count the escape
-	;    character and the following character as one character.
+	; - A number set by define "!Setting_SpriteHP_EnemyNames_CharLength" must match the number of bytes
+	;   or characters in each entry, else garbage tiles will appear, which can result in entries starting
+	;   with the first name having the wrong length and all later names to become dis-aligned and show
+	;   invalid characters.
+	; -- When not using mixed data types (such as hexidecimal values and strings), and only using just
+	;    strings: db "like this     ", you can count the number of characters in between the quotes. If
+	;    you're escaping, then you count the escape character and the following character as one
+	;    character.
+	; - Long name trick: You are not limited to a literal 1 character-per-tile, much like how "TIME"
+	;   occupies 3 tiles on the HUD despite having 4 characters. You still however need to make sure the
+	;   number of bytes or tiles must match "!Setting_SpriteHP_EnemyNames_CharLength" though. To use
+	;   tile numbers rather than letters and numbers, do this instead:
+	;
+	;   db $xx,$xx,$xx...$xx
+	;
+	;   where each $xx is a byte, and xx is the tile number to use.
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	EnemyNamesTableVanilla:
 		if !Setting_SpriteHP_ShowName == 1
