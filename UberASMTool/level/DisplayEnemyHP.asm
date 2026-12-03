@@ -1116,15 +1116,15 @@ if !Setting_SpriteHP_ShowName
 			LDA $192B|!addr ;>This is the Sprite GFX setting from the level header.
 			CMP #$01
 				;^NOTE: This uses GFX header (purple poison mushroom in LM) to determine should it say "FUZZY" or "SPARKY"
-				; it correlates to the leftmost number, ranging from $00-$0F at the time of writing this. $01 correlates to
-				; "castle" graphics, which SP3 will use slot $12, which contains the Sparky graphics. $02 correlates to
-				; "mushroom" graphics, which SP4 will use slot $05, which contains the Fuzzy graphics. If you need to use
-				; "Super GFX Bypass", the sprite may use one or the other incorrectly, and you may need to edit this code
-				; so that it doesn't call a Fuzzy a Sparky or vice versa.
+				; it correlates to the leftmost number seen in LM, ranging from $00-$0F at the time of writing this. $01
+				; correlates to "castle" graphics, which SP3 will use slot $12, which contains the Sparky graphics. $02
+				; correlates to "mushroom" graphics, which SP4 will use slot $05, which contains the Fuzzy graphics. If
+				; you need to use "Super GFX Bypass", the sprite may use one or the other incorrectly, and you may need to
+				; edit this code so that it doesn't call a Fuzzy a Sparky or vice versa.
 			BEQ ..Sparky
 			..Fuzzy
 				...Loop
-					LDA ..FuzzyName,y
+					LDA EnemyNamesTableVanilla_FuzzyName,y
 					STA !Setting_SpriteHP_EnemyNames_StatusBarAddrTile,x
 					DEY
 					DEX #!StatusbarFormat
@@ -1138,12 +1138,6 @@ if !Setting_SpriteHP_ShowName
 					DEX #!StatusbarFormat
 					BPL ...Loop
 				RTS
-			..FuzzyName
-				if !Setting_SpriteHP_ShowName == 1
-					db "FUZZY         "
-				else
-					db "         FUZZY"
-				endif
 			..SparkyName
 				if !Setting_SpriteHP_ShowName == 1
 					db "SPARKY        "
@@ -1310,6 +1304,7 @@ if !Setting_SpriteHP_ShowName
 			db "CHAINSAW      " ; $65 - Chainsaw (line-guided)
 			db "CHAINSAW      " ; $66 - Upside-down chainsaw (line-guided)
 			db "GRINDER       " ; $67 - Grinder (line-guided)
+			.FuzzyName
 			db "FUZZY         " ; $68 - Fuzzy (line-guided)
 			db "--------------" ; $69 - Unused
 			db "--------------" ; $6A - Coin game cloud
@@ -1409,9 +1404,9 @@ if !Setting_SpriteHP_ShowName
 			db "PORCU-PUFFER  " ; $C3 - Porcu-Puffer
 			db "--------------" ; $C4 - Falling gray platform
 			db "BIG BOO       " ; $C5 - Big Boo Boss
-			db "--------------" ; $C6 - Spotlight/disco ball
-			db "--------------" ; $C7 - Invisible mushroom
-			db "--------------" ; $C8 - Light switch
+;			db "--------------" ; $C6 - Spotlight/disco ball
+;			db "--------------" ; $C7 - Invisible mushroom
+;			db "--------------" ; $C8 - Light switch
 			.AmbushName
 			db "BOWSER MINIONS"
 		else
@@ -1520,6 +1515,7 @@ if !Setting_SpriteHP_ShowName
 			db "      CHAINSAW" ; $65 - Chainsaw (line-guided)
 			db "      CHAINSAW" ; $66 - Upside-down chainsaw (line-guided)
 			db "       GRINDER" ; $67 - Grinder (line-guided)
+			.FuzzyName
 			db "         FUZZY" ; $68 - Fuzzy (line-guided)
 			db "--------------" ; $69 - Unused
 			db "--------------" ; $6A - Coin game cloud
@@ -1619,14 +1615,20 @@ if !Setting_SpriteHP_ShowName
 			db "  PORCU-PUFFER" ; $C3 - Porcu-Puffer
 			db "--------------" ; $C4 - Falling gray platform
 			db "       BIG BOO" ; $C5 - Big Boo Boss
-			db "--------------" ; $C6 - Spotlight/disco ball
-			db "--------------" ; $C7 - Invisible mushroom
-			db "--------------" ; $C8 - Light switch
+;			db "--------------" ; $C6 - Spotlight/disco ball
+;			db "--------------" ; $C7 - Invisible mushroom
+;			db "--------------" ; $C8 - Light switch
 			.AmbushName
 			db "BOWSER MINIONS"
 		endif
 	if !Setting_SpriteHP_UsingCustomSprites
 		;Same but for custom sprites. Same rules as above.
+		;Protip: If you have no custom sprite inserted
+		;at IDs above your last inserted sprite on the
+		;list, you can comment them out since they're not
+		;used, similarly to SMW's $C6-$C8. I recommend
+		;doing that if that's all for your inserted
+		; sprites to reduce data fragmentation though.
 		EnemyNamesTableCustom:
 			db "--------------" ; $00
 			db "--------------" ; $01
