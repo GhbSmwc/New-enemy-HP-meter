@@ -167,7 +167,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 	endmacro
 	macro HijacksForFallingOffScrn(Addr_Hijack, Label_ToFreespace, String_IndexToUse)
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			org <Addr_Hijack>
 			autoclean JSL <Label_ToFreespace>
 			NOP
@@ -241,7 +241,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;Chucks
 		;Code that runs every frame. Ensures the HP values in the new sprite RAM is in sync (for display).
 		;If !Setting_SpriteHP_VanillaSprite_OneShotSprites == 0, then let modified common vanilla death routines handle it instead.
-			if and(and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
 				org $02C1F8
 				autoclean JML CharginChuckHitCountToHP		;>Had to be JML instead JSL because you cannot PHA : RTL [...] PLA.
 			else
@@ -837,7 +837,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		;Reznor. Note that when killed, it calls the "InitSpriteTables" subroutine from $039AEE.
 		;Thus resulting in the meter jumping to 0 back to 1. I had to hijack at or after $039AF2 to force it to be zero
 			ReznorHijack:
-				if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+				if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 					org $039872
 					autoclean JML ReznorIntroFill
 				else
@@ -849,7 +849,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					org $03987E
 					.NotBaseSprite
 				endif
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $0398E1
 				autoclean JSL ReznorDefeatedClearHPMeter
 				NOP
@@ -859,7 +859,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				LDA #$FF
 				STA $1493|!addr
 			endif
-			if and(and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses), !Setting_SpriteHP_TotalHPMode)
+			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses), !Setting_SpriteHP_TotalHPMode)
 				org $039ABB
 				autoclean JSL ReznorDeadTotalHPUpdate
 				NOP
@@ -873,7 +873,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			;in a falling down the screen state. The original sprite simply just stop drawing its "standing on the platform" sprite.
 			;this is so that the platforms themselves don't get erased. This is hijacked at an address after initializing its sprite table
 			;to ensure it is spawned with 0HP (else the meter would just fill up).
-			if and(and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses), equal(!Setting_SpriteHP_TotalHPMode, 0))
+			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses), equal(!Setting_SpriteHP_TotalHPMode, 0))
 				org $039AF2
 				autoclean JSL ReznorDeadTransferHPToDying
 			else
@@ -1283,7 +1283,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				.NotImmune
 					JML $0293CE|!bank ;>Run vanilla scenery check
 		endif
-	;Modify fireball on how enemies get one-shot kill
+	;Modify fireball on how enemies get one-shot killed
 		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_ModifyFireballKill)
 			TotalHPFireballTurnEnemyIntoCoin: ;>JSL from $02A129
 				if and(and(!Setting_SpriteHP_BarAnimation, !Setting_SpriteHP_BarChangeDelay), !Setting_SpriteHP_TotalHPMode)
@@ -1670,7 +1670,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					RTL
 		endif
 	;Enemies falling down the screen
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			ShowHPForFallingOffScrn:		;>JSL from various
 				.DisplayOneHP
 					JSR ZeroOutHPOfOneShotSprites
@@ -2345,7 +2345,11 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					LDA.b #!SpriteHP_MaxHPAndDamageValue>>8	;|
 					STA $01					;|
 				endif						;|
-				JSL !SharedSub_SpriteHPDamage			;/
+				if !Setting_SpriteHP_DisplayHPOfSMWSprites == 0
+					JSL !SharedSub_SpriteHPDamage			;/
+				else
+					JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter
+				endif
 			.Done
 			RTS
 	;Bosses
