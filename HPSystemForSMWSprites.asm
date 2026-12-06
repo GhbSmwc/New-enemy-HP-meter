@@ -356,7 +356,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;
 	;...would apply the hijack.
 		!Setting_SpriteHP_ModifyFireballKill = or(and(and(!Setting_SpriteHP_BarAnimation, !Setting_SpriteHP_BarChangeDelay), !Setting_SpriteHP_TotalHPMode), !Setting_SpriteHP_ClassicFireball)
-		if !Setting_SpriteHP_ModifyFireballKill
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_ModifyFireballKill)
 			org $02A129
 			autoclean JML TotalHPFireballTurnEnemyIntoCoin
 		else
@@ -1284,7 +1284,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					JML $0293CE|!bank ;>Run vanilla scenery check
 		endif
 	;Modify fireball on how enemies get one-shot kill
-		if !Setting_SpriteHP_ModifyFireballKill
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_ModifyFireballKill)
 			TotalHPFireballTurnEnemyIntoCoin: ;>JSL from $02A129
 				if and(and(!Setting_SpriteHP_BarAnimation, !Setting_SpriteHP_BarChangeDelay), !Setting_SpriteHP_TotalHPMode)
 					;Total HP mode, with bar animation and with delay.
