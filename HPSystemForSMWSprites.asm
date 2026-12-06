@@ -1068,7 +1068,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 ;Freespace code
 	freecode
 	;Chuck modifications
-		if and(and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+		if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
 			CharginChuckHitCountToHP:	;>JML from $02C1F8 (runs every frame)
 				.InstantKillToDisplayHP
 					if !Setting_SpriteHP_DisplayHPOfSMWSprites
@@ -1397,8 +1397,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				endif
 		endif
 	;Spinjump kills
-		if !Setting_ModifySprAndDisplayHPOfSMWSpr
-			if !Setting_SpriteHP_VanillaSprite_OneShotSprites
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 				DeathAnimationSpinJumpKill:	;>JSL from $01A935
 					.CheckSprite
 						JSR IsKoopaShellEmpty
@@ -1420,7 +1419,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					.Done
 						RTL
 			endif
-			if !Setting_SpriteHP_VanillaSprite_Rex
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
 				DeathAnimationSpinJumpKillRex: ;>JSL from $0395EC
 					%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
 					.Restore
@@ -1428,7 +1427,6 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						STA $1DF9|!addr
 						RTL
 			endif
-		endif
 	;Enemies getting flattened
 		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			DeathAnimationFlatten:	;>JSL from $01A9D3
