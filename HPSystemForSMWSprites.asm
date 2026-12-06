@@ -226,7 +226,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	endmacro
 	
 	macro YoshiSwallowDeleteSprites(HijackAddr)
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			org <HijackAddr>
 			autoclean JSL YoshiEatsSprite
 			NOP
@@ -266,7 +266,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				LDA.W !1528,X
 			endif
 		;If player jumps on a chuck while stunned, then just switch the HP meter without damage.
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Chuck)
 				org $02C7E2
 				autoclean JSL ShowHPOnJumpingOnStunnedChucks
 			else
@@ -322,7 +322,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			db 5
 		endif
 	;Fireball hits enemy and is immune (fireball dissapates). Makes HP meter displays for enemies that don't take damage from fireballs (fireball merely dissapates on contact with immuned enemies)
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			org $02A0EE
 			autoclean JML ShowHPOnFireImmune
 		else
@@ -372,7 +372,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;Rex to display HP
 		;This code runs every frame, for this reason: when rex gets insta-killed by, fireballs, quake, etc.
 		;This is similar to Chucks' $02C1F8 hijack.
-			if and(and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Rex), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
 				org $03951A
 				autoclean JSL RexStateToHP
 				NOP
@@ -383,7 +383,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				CMP #$08
 			endif
 		;Handle rex getting stomped
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Rex)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
 				org $0395B3
 				RexStompHijack:
 					if !Setting_SpriteHP_VanillaSprite_Rex == 1
@@ -410,7 +410,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 	;Modify spinjump kills to display HP when spinjump/yoshi stomp killed (Rex, for example, can be non-fatally damaged, or insta-killed)
 		;Most sprites (within general mario-interact-sprites routine - JSR $01A83B)
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 				org $01A935
 				autoclean JSL DeathAnimationSpinJumpKill
 				NOP #3
@@ -421,7 +421,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				JSL $07FC3B|!bank
 			endif
 		;Jump/Spinjumping/riding yoshi on enemy to switch HP meter (and no damage/kill)
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 				org $01A8D8
 				autoclean JSL ShowHPOnJumpOrSpinjump
 				NOP
@@ -433,7 +433,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		;Rex (runs its own spinjump death code, evident in the disassembly and the fact the player is launched upwards from a spinjump,
 		;similar with dry bones and bony beetle).
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Rex)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
 				org $0395EC
 				autoclean JSL DeathAnimationSpinJumpKillRex
 				NOP
@@ -444,7 +444,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				STA $1DF9|!addr
 			endif
 	;Modify the way how enemies are killed via flattening animation (shell-less koopas, Dino Torch, etc.).
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			org $01A9D3
 			autoclean JSL DeathAnimationFlatten
 			NOP
@@ -484,7 +484,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		%YoshiSwallowDeleteSprites($03C032) ;>Baby yoshi double-eat handler (eating a 2nd sprite while his mouth is full).
 	;Optional feature if user wished to have stunned koopas not leave their stunned shells (hit by cape spins, bounce
 	;blocks, and quakes, then some times later, pop out of their shells)
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_Koopas_ClassicBehavior)
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_Koopas_ClassicBehavior)
 			org $0196C5
 			BNE $04
 		else
@@ -511,7 +511,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;A shell-less koopa being seperated from their shell is a seperate sprite spawned in the level. When a shell-less koopa enters an empty shell,
 	;the shell-less just get deleted.
 		;When koopas exit their shells, switch the HP meter to them and not the koopa/shell (now an empty shell) itself
-			if and(and(!Setting_ModifySprAndDisplayHPOfSMWSpr, equal(!Setting_SpriteHP_Koopas_ClassicBehavior, 0)), notequal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, equal(!Setting_SpriteHP_Koopas_ClassicBehavior, 0)), notequal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
 				org $0196F6
 				autoclean JSL TransferHPFromKoopaToShelllessKoopa
 				NOP
@@ -525,7 +525,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		;When shell-less koopas enter their shells, switch the HP meter to the koopa/shell.
 		;Note that this hijack will apply ignoring !Setting_SpriteHP_Koopas_ClassicBehavior because a user could place shell-less koopas and empty
 		;shells directly in the level and in gameplay, could enter empty shells.
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 				org $018AC9
 				autoclean JSL TransferHPFromShelllessKoopaToKoopa
 				NOP #2
@@ -650,7 +650,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		endif
 	;When sprite changes into another sprite (become a different sprite number) when jumped on
 	;e.g. Winged enemies and Dino Rhino.
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 				org $01A99B
 				autoclean JSL TransformWhenStomped
 				NOP
@@ -666,7 +666,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		;Super Koopa (sprite $73). One with feather (flashing cape), becomes a shell-less blue koopa when jumped, thus
 		;having 2 HP, the other dies instantly (1 HP). RAM $1534 is 0 for no feather (1HP), otherwise 1 (2 HP)
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 				org $018531
 				autoclean JSL FeatherSuperKoopaInit
 			else
@@ -680,7 +680,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		;as 1HP and taking no damage when becomming an equivalent enemy. This is because they automatically
 		;turn into the equivalent enemy when touching the ground (if parachute counts as 1 extra HP, they'd
 		;appear to take 1 damage when landing).
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 				org $01A98E
 				autoclean JSL ParachuteEnemies
 				NOP
@@ -724,7 +724,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;   (head) is killed the main pokey sprite disappears ($14C8,x == $00) for 1 frame before spawning a segment
 	;   sprite.
 			PokeyInitHijack:
-				if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, notequal(!Setting_SpriteHP_VanillaSprite_Pokey, 0))
+				if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Pokey)
 					org $018554
 					autoclean JML PokeyInitHP
 				else
@@ -736,7 +736,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					org $01857C
 					.FaceMario
 				endif
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, notequal(!Setting_SpriteHP_VanillaSprite_Pokey, 0))
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Pokey)
 				org $02B80D
 				autoclean JSL PokeyLostSegment
 				NOP
@@ -746,7 +746,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				LDA.w $02B829,y
 				STA $0D
 			endif
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, notequal(!Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundNumber, 0))
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundNumber)
 			org $02B7DB
 			autoclean JSL PokeyThrownSprSfx
 		else
@@ -991,7 +991,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				org $01D3FF
 				db 12						;>Same as above, but fireball.
 			endif
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $01CDAB
 				autoclean JSL LudwigMortonRoyHitCountToHP	;>Convert HP (for display)
 				NOP #2
@@ -1067,414 +1067,666 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 ;Freespace code
 	freecode
-	if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
-		CharginChuckHitCountToHP:	;>JML from $02C1F8 (runs every frame)
-			.InstantKillToDisplayHP
-				if !Setting_SpriteHP_DisplayHPOfSMWSprites
-					LDA !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
-					BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
-					LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
-					CMP #$02							;|
-					BEQ ..Yes							;|
-					CMP #$05							;|
-					BEQ ..Yes							;/
-					BRA ..No
-					
-					..Yes
-						INC !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
-						if !Setting_SpriteHP_Modify5FireballsSystem == 0
-							%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
-						else
-							%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount) ;>Make it show that its HP went to 0.
-						endif
-					..No
-				endif
-			.DeathCheck
-				if !Setting_SpriteHP_Modify5FireballsSystem == 0
-					LDA !14C8,x
-					CMP #$02
-					BCC .Restore		;>Do nothing if $00~$01
-					CMP #$07
-					BCC .ZeroHP		;>No HP on killed states $02~$06
-					CMP #$0C
-					BCC .ConvertHitCountToHP	;>Other non-killed/transformed states, allow HP display
-					BRA .Restore
-					.ZeroHP
-						LDA.b #!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount
-						STA !1528,x
-					.ConvertHitCountToHP
-						%ConvertDamageAmountToHP(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
-				endif
-			.Restore
-				LDA !187B,x
-				PHA
-				JML $02C1FC|!bank		;>Again, PHA : RTL : PLA crashes the game because RTL pulls stack.
-	endif
-	if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
-		StompCharginChuck:	;>JSL/JML from $02C7E8
-			if !Setting_SpriteHP_Modify5FireballsSystem == 0
-				%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_StompDamage, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
-				RTL
-			else
-				%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Chucks_StompDamage)
-				
-				LDA !Freeram_SpriteHP_CurrentHPLow,x
-				if !Setting_SpriteHP_TwoByte
-					ORA !Freeram_SpriteHP_CurrentHPHi,x
-				endif
-				BEQ .SpriteDead
-				.SpriteAlive
-					JML $02C7F6|!bank
-				.SpriteDead
-					JML $02C7F2|!bank
-			endif
-		ShowHPOnJumpingOnStunnedChucks: ;>JSL from $02C7E2
-			.Restore
-				LDA !C2,x
-				CMP #$03
-				BEQ ..Stunned
-				RTL
-				..Stunned
-					PHP
-					%DealFixedDamage(0)
-					PLP
-					RTL
-		PreventHPDisplayTransferChuck: ;>JSL from $02C20C
-			.Restore
-				LDA #$28
-				STA !163E,x
-			.HideDisplay
-				LDA !14C8,x
-				BNE ..NotDead
-				JSL !SharedSub_HideHPMeterIfSpriteDespawns
-				
-				..NotDead
-			RTL
-		FireballEffect:	;>JSL/JML from $02A0FC
-			if !Setting_SpriteHP_Modify5FireballsSystem == 0
-				%IncreaseDamageCounter(!1528, !Setting_SpriteHP_FireballDamageAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
-			else
-				%DealFixedDamage(!Setting_SpriteHP_FireballDamageAmount)
-			endif
-			if !Setting_SpriteHP_VanillaSprite_5FireballsToKill_SoundNumber != $00
-				LDA.b #!Setting_SpriteHP_VanillaSprite_5FireballsToKill_SoundNumber
-				STA !Setting_SpriteHP_VanillaSprite_5FireballsToKill_SoundPort
-			endif
-			if !Setting_SpriteHP_Modify5FireballsSystem == 0
+	;Chuck modifications
+		if and(and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+			CharginChuckHitCountToHP:	;>JML from $02C1F8 (runs every frame)
+				.InstantKillToDisplayHP
+					if !Setting_SpriteHP_DisplayHPOfSMWSprites
+						LDA !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
+						BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
+						LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
+						CMP #$02							;|
+						BEQ ..Yes							;|
+						CMP #$05							;|
+						BEQ ..Yes							;/
+						BRA ..No
+						
+						..Yes
+							INC !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
+							if !Setting_SpriteHP_Modify5FireballsSystem == 0
+								%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
+							else
+								%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount) ;>Make it show that its HP went to 0.
+							endif
+						..No
+					endif
+				.DeathCheck
+					if !Setting_SpriteHP_Modify5FireballsSystem == 0
+						LDA !14C8,x
+						CMP #$02
+						BCC .Restore		;>Do nothing if $00~$01
+						CMP #$07
+						BCC .ZeroHP		;>No HP on killed states $02~$06
+						CMP #$0C
+						BCC .ConvertHitCountToHP	;>Other non-killed/transformed states, allow HP display
+						BRA .Restore
+						.ZeroHP
+							LDA.b #!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount
+							STA !1528,x
+						.ConvertHitCountToHP
+							%ConvertDamageAmountToHP(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
+					endif
 				.Restore
-					LDA !1528,x
+					LDA !187B,x
+					PHA
+					JML $02C1FC|!bank		;>Again, PHA : RTL : PLA crashes the game because RTL pulls stack.
+		endif
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+			StompCharginChuck:	;>JSL/JML from $02C7E8
+				if !Setting_SpriteHP_Modify5FireballsSystem == 0
+					%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_StompDamage, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
 					RTL
-			else
-				LDA !Freeram_SpriteHP_CurrentHPLow,x
-				if !Setting_SpriteHP_TwoByte
-					ORA !Freeram_SpriteHP_CurrentHPHi,x
+				else
+					%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Chucks_StompDamage)
+					
+					LDA !Freeram_SpriteHP_CurrentHPLow,x
+					if !Setting_SpriteHP_TwoByte
+						ORA !Freeram_SpriteHP_CurrentHPHi,x
+					endif
+					BEQ .SpriteDead
+					.SpriteAlive
+						JML $02C7F6|!bank
+					.SpriteDead
+						JML $02C7F2|!bank
 				endif
-				BEQ .SpriteDead
-				.SpriteAlive
-					JML $02A143|!bank
-				.SpriteDead
-					JML $02A106|!bank
+			if !Setting_ModifySprAndDisplayHPOfSMWSpr
+				ShowHPOnJumpingOnStunnedChucks: ;>JSL from $02C7E2
+					.Restore
+						LDA !C2,x
+						CMP #$03
+						BEQ ..Stunned
+						RTL
+						..Stunned
+							PHP
+							%DealFixedDamage(0)
+							PLP
+							RTL
 			endif
-			
-	endif
-	if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
-		ShowHPOnFireImmune: ;>JML from $02A0EE
-			.Restore
-				LDA !166E,x
-				AND.b #%00010000
-				BNE ..Immune ;>After potentially erasing the fireball when it hits a sprite ($02A0EA), is enemy immune?
-				..NotImmune ;>If not immune, allow standard damage apply (chuck fireball and turn-into-coin already handled via hijacks)
-					JML $02A0F5|!bank
-				..Immune ;>Otherwise, if it is immune, just show a HP bar without damage to sprite if it has HP system applied.
-			.CheckIfEnemyShouldHaveHPDisplay
+			PreventHPDisplayTransferChuck: ;>JSL from $02C20C
+				.Restore
+					LDA #$28
+					STA !163E,x
+				.HideDisplay
+					LDA !14C8,x
+					BNE ..NotDead
+					JSL !SharedSub_HideHPMeterIfSpriteDespawns
+					
+					..NotDead
+				RTL
+		endif
+	;Modify sprites using "takes 5 fireballs to kill" to adopt to the health system
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+			FireballEffect:	;>JSL/JML from $02A0FC
+				if !Setting_SpriteHP_Modify5FireballsSystem == 0
+					%IncreaseDamageCounter(!1528, !Setting_SpriteHP_FireballDamageAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
+				else
+					%DealFixedDamage(!Setting_SpriteHP_FireballDamageAmount)
+				endif
+				if !Setting_SpriteHP_VanillaSprite_5FireballsToKill_SoundNumber != $00
+					LDA.b #!Setting_SpriteHP_VanillaSprite_5FireballsToKill_SoundNumber
+					STA !Setting_SpriteHP_VanillaSprite_5FireballsToKill_SoundPort
+				endif
+				if !Setting_SpriteHP_Modify5FireballsSystem == 0
+					.Restore
+						LDA !1528,x
+						RTL
+				else
+					LDA !Freeram_SpriteHP_CurrentHPLow,x
+					if !Setting_SpriteHP_TwoByte
+						ORA !Freeram_SpriteHP_CurrentHPHi,x
+					endif
+					BEQ .SpriteDead
+					.SpriteAlive
+						JML $02A143|!bank
+					.SpriteDead
+						JML $02A106|!bank
+				endif
+		endif
+	;Sprites immune to fireballs and cape spins
+		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			ShowHPOnFireImmune: ;>JML from $02A0EE
+				.Restore
+					LDA !166E,x
+					AND.b #%00010000
+					BNE ..Immune ;>After potentially erasing the fireball when it hits a sprite ($02A0EA), is enemy immune?
+					..NotImmune ;>If not immune, allow standard damage apply (chuck fireball and turn-into-coin already handled via hijacks)
+						JML $02A0F5|!bank
+					..Immune ;>Otherwise, if it is immune, just show a HP bar without damage to sprite if it has HP system applied.
+				.CheckIfEnemyShouldHaveHPDisplay
+					LDA !Freeram_SpriteHP_MaxHPLow,x
+					if !Setting_SpriteHP_TwoByte
+						ORA !Freeram_SpriteHP_MaxHPHi,x
+					endif
+					BEQ ..NoDisplay
+					..Display
+						%DealFixedDamage(0)
+					..NoDisplay
+				.Done
+					JML $02A143|!bank
+			ShowHPOnCapeImmune: ;>JML from $0293BE
+				;Here, the code is re-arranged so that if enemies are "truly" intanagble ($167A's bit 1 set),
+				;will not show the meter, but if they are tangable but takes no hit, then merely switch the HP meter.
+				;This only applies to sprites that have given a nonzero amount of max HP.
 				LDA !Freeram_SpriteHP_MaxHPLow,x
 				if !Setting_SpriteHP_TwoByte
 					ORA !Freeram_SpriteHP_MaxHPHi,x
 				endif
-				BEQ ..NoDisplay
-				..Display
-					%DealFixedDamage(0)
-				..NoDisplay
-			.Done
-				JML $02A143|!bank
-		ShowHPOnCapeImmune: ;>JML from $0293BE
-			;Here, the code is re-arranged so that if enemies are "truly" intanagble ($167A's bit 1 set),
-			;will not show the meter, but if they are tangable but takes no hit, then merely switch the HP meter.
-			;This only applies to sprites that have given a nonzero amount of max HP.
-			LDA !Freeram_SpriteHP_MaxHPLow,x
-			if !Setting_SpriteHP_TwoByte
-				ORA !Freeram_SpriteHP_MaxHPHi,x
-			endif
-			BNE .RestoreModified
-			.RestoreVanilla
-				LDA !166E,x
-				AND.b #%00100000
-				JML $0293C3|!bank
-			.RestoreModified
-				LDA !15D0,x ;>Yoshi tongued
-				ORA !154C,x ;>No contact with player
-				ORA !1FE2,x ;>Invulnerability after being hit by quake effect prior
-				BNE .NextSlot ;If sprite isn't "cape-tangable", skip
-				..SceneryCheck
-					LDA !1632,x
-					PHY
-					LDY $74
-					BEQ ...SkipFlipScenery
-					...FlipScenery
-						EOR #$01
-					...SkipFlipScenery
-					PLY
-					EOR $13F9|!addr
-					BNE .NextSlot ;>...this includes not on matching layer
-			.CapeHitsDoesNothingDisplayHP
-				if !Setting_SpriteHP_VanillaSprite_Bosses
-					..CheckForKoopaKids
-						if !Setting_SpriteHP_UsingCustomSprites
-							LDA !7FAB10,x		;\If sprite custom, ignore
-							AND.b #%00001000	;|
-							BNE ...No			;/
-						endif
-						LDA !9E,x			;\If not Koopa kid, allow default interaction
-						CMP #$29			;|
-						BNE ...No			;/
-						LDA !C2,x			;\Determine which koopa kid
-						CMP #$03			;|
-						BCC ...No			;|
-						CMP #$05			;|
-						BCS ...LemmyWendy	;/
-						...IggyLarry
-							BRA .NextSlot	;
-								;^If the sprite is Iggy/Larry, ignore (this will be handled in-sprite code by a hijack at $01FCBA)
-								; because if allowed, this hitbox would use the position above the visible sprite, since the game
-								; uses XY pos relative to screen border and not level.
-						...LemmyWendy
-							LDA !1528,x		;\Check if its a dummy (most of the sprite table data is just copied from Lemmy/Wendy for the dummy sprite, including its HP)
-							CMP #$08		;/If is a dummy, don't show HP for it.
-							BEQ .NextSlot
-						...No
-				endif
-				LDA !166E,x			;\Get 3rd tweaker C bit (bit 5)
-				AND.b #%00100000	;/
-				BEQ .NotImmune ;>not immune to cape spin killing, let flip-sprite effects hijack handle this.
-				LDA !167A,x			;\If interactions entirely disabled, skip to next slot.
-				AND.b #%00000010	;/
-				BNE .NextSlot ;>If interaction with most things disabled, skip ($167A's "i" (bit 1) is Invincible to star/cape/fire/bouncing bricks)
-				..ImmuneButStillShowHP
-					JSL $03B69F|!bank ;>Get clipping for sprite A
-					LDA $0E ;>$0E: 0 for quake sprite, 1 = capespin/net punch
-					BEQ .QuakeSprite
-					
-					...CapeSpinNetPunch
-						%JSLRTS($029696|!bank, $028071|!bank) ;Get cape clipping
-						JSL $03B72B|!bank ;>Check contact
-						BCC .NextSlot ;>If hit nothing, no HP meter switch
-						....Display
-							%DealFixedDamage(0)
-			.NextSlot
-				JML $0293F7|!bank
-			.QuakeSprite
-				JML $0293EB|!bank ;>Obtain hitbox for collision check
-			.NotImmune
-				JML $0293CE|!bank ;>Run vanilla scenery check
-	endif
-	if !Setting_SpriteHP_ModifyFireballKill
-		TotalHPFireballTurnEnemyIntoCoin: ;>JSL from $02A129
-			if and(and(!Setting_SpriteHP_BarAnimation, !Setting_SpriteHP_BarChangeDelay), !Setting_SpriteHP_TotalHPMode)
-				;Total HP mode, with bar animation and with delay.
-				LDA !Freeram_SpriteHP_MeterState
-				CMP.b #!sprite_slots*2
-				BEQ .BarAnimationForTotalHP
-				CMP.b #(!sprite_slots*2)+1
-				BEQ .BarAnimationForTotalHP
-				BRA .Restore
-				
-				.BarAnimationForTotalHP
-					LDA.b #!Setting_SpriteHP_BarChangeDelay
-					STA !Freeram_SpriteHP_BarAnimationTimer
-			endif
-			.Restore
-				if !Setting_SpriteHP_ClassicFireball == 0
-					LDA #$21
-					if !sa1
-						STA (!sprite_num_pointer)
-					else
-						STA $9E,x
-					endif
-					JML $02A12D|!bank
-				else
-					..ClassicFireballEffect
-						;Yes, unlike Alcaro's classic fireball standalone patch,
-						;the code must be rearranged so stuff like this is in the
-						;freespace in case the user patches this with
-						;!Setting_SpriteHP_ClassicFireball being changed to avoid
-						;potential freespace leaks.
-						LDA #$02
-						STA !14C8,x
-						LDY $185E|!addr
-						LDA $1747|!addr,y
-						BMI ...Left
-						
-						...Right
-							LDA.b #!Setting_SpriteHP_ClassicFireball_Speed
-							BRA ...SetSpeed
-						...Left
-							LDA.b #(!Setting_SpriteHP_ClassicFireball_Speed^$FF)+$01
-						...SetSpeed
-							STA !B6,x
-						...Score
-							if !Setting_SpriteHP_ClassicFireball_Score
-								LDA.b #!Setting_SpriteHP_ClassicFireball_Score
-								JSL $02ACEF|!bank
+				BNE .RestoreModified
+				.RestoreVanilla
+					LDA !166E,x
+					AND.b #%00100000
+					JML $0293C3|!bank
+				.RestoreModified
+					LDA !15D0,x ;>Yoshi tongued
+					ORA !154C,x ;>No contact with player
+					ORA !1FE2,x ;>Invulnerability after being hit by quake effect prior
+					BNE .NextSlot ;If sprite isn't "cape-tangable", skip
+					..SceneryCheck
+						LDA !1632,x
+						PHY
+						LDY $74
+						BEQ ...SkipFlipScenery
+						...FlipScenery
+							EOR #$01
+						...SkipFlipScenery
+						PLY
+						EOR $13F9|!addr
+						BNE .NextSlot ;>...this includes not on matching layer
+				.CapeHitsDoesNothingDisplayHP
+					if !Setting_SpriteHP_VanillaSprite_Bosses
+						..CheckForKoopaKids
+							if !Setting_SpriteHP_UsingCustomSprites
+								LDA !7FAB10,x		;\If sprite custom, ignore
+								AND.b #%00001000	;|
+								BNE ...No			;/
 							endif
-						...SwitchMeter
-							%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
-						...Done
-							LDA #$D0
-							STA !AA,x
-							JML $02A143|!bank
-				endif
-			RTL
-	endif
-	if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Rex)
-		RexStateToHP: ;>JSL from $03951A
-			.InstantKillToDisplayHP
-				LDA !Ram_SpriteTable_Rex_InstaKillHaveDisplayedHP,x
-				BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
-				LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
-				CMP #$08
-				BCC ..Yes
-				CMP #$09
-				BCS ..Yes
-				BRA ..No
-				
-				..Yes
-					INC !Ram_SpriteTable_Rex_InstaKillHaveDisplayedHP,x
-					if !Setting_SpriteHP_VanillaSprite_Rex == 1
-						%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)				
-					else
-						%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
+							LDA !9E,x			;\If not Koopa kid, allow default interaction
+							CMP #$29			;|
+							BNE ...No			;/
+							LDA !C2,x			;\Determine which koopa kid
+							CMP #$03			;|
+							BCC ...No			;|
+							CMP #$05			;|
+							BCS ...LemmyWendy	;/
+							...IggyLarry
+								BRA .NextSlot	;
+									;^If the sprite is Iggy/Larry, ignore (this will be handled in-sprite code by a hijack at $01FCBA)
+									; because if allowed, this hitbox would use the position above the visible sprite, since the game
+									; uses XY pos relative to screen border and not level.
+							...LemmyWendy
+								LDA !1528,x		;\Check if its a dummy (most of the sprite table data is just copied from Lemmy/Wendy for the dummy sprite, including its HP)
+								CMP #$08		;/If is a dummy, don't show HP for it.
+								BEQ .NextSlot
+							...No
 					endif
-				..No
-			.SyncToHP
-				if !Setting_SpriteHP_VanillaSprite_Rex == 1
-					LDA.b #!Setting_SpriteHP_VanillaSprite_Rex_HPAmount
-					STA !Freeram_SpriteHP_MaxHPLow,x
-					%ConvertDamageAmountToHP(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
+					LDA !166E,x			;\Get 3rd tweaker C bit (bit 5)
+					AND.b #%00100000	;/
+					BEQ .NotImmune ;>not immune to cape spin killing, let flip-sprite effects hijack handle this.
+					LDA !167A,x			;\If interactions entirely disabled, skip to next slot.
+					AND.b #%00000010	;/
+					BNE .NextSlot ;>If interaction with most things disabled, skip ($167A's "i" (bit 1) is Invincible to star/cape/fire/bouncing bricks)
+					..ImmuneButStillShowHP
+						JSL $03B69F|!bank ;>Get clipping for sprite A
+						LDA $0E ;>$0E: 0 for quake sprite, 1 = capespin/net punch
+						BEQ .QuakeSprite
+						
+						...CapeSpinNetPunch
+							%JSLRTS($029696|!bank, $028071|!bank) ;Get cape clipping
+							JSL $03B72B|!bank ;>Check contact
+							BCC .NextSlot ;>If hit nothing, no HP meter switch
+							....Display
+								%DealFixedDamage(0)
+				.NextSlot
+					JML $0293F7|!bank
+				.QuakeSprite
+					JML $0293EB|!bank ;>Obtain hitbox for collision check
+				.NotImmune
+					JML $0293CE|!bank ;>Run vanilla scenery check
+		endif
+	;Modify fireball on how enemies get one-shot kill
+		if !Setting_SpriteHP_ModifyFireballKill
+			TotalHPFireballTurnEnemyIntoCoin: ;>JSL from $02A129
+				if and(and(!Setting_SpriteHP_BarAnimation, !Setting_SpriteHP_BarChangeDelay), !Setting_SpriteHP_TotalHPMode)
+					;Total HP mode, with bar animation and with delay.
+					LDA !Freeram_SpriteHP_MeterState
+					CMP.b #!sprite_slots*2
+					BEQ .BarAnimationForTotalHP
+					CMP.b #(!sprite_slots*2)+1
+					BEQ .BarAnimationForTotalHP
+					BRA .Restore
+					
+					.BarAnimationForTotalHP
+						LDA.b #!Setting_SpriteHP_BarChangeDelay
+						STA !Freeram_SpriteHP_BarAnimationTimer
 				endif
-			.Restore
-				LDA !14C8,x
-				CMP #$08
-				RTL
-		StompRex: ;>JSL from $0395B3
-			if !Setting_SpriteHP_VanillaSprite_Rex == 1
-				%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_StompDamage, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
 				.Restore
-					;INC !C2,x ;>This already incremented by "IncreaseDamageCounter"
-					LDA !C2,x
+					if !Setting_SpriteHP_ClassicFireball == 0
+						LDA #$21
+						if !sa1
+							STA (!sprite_num_pointer)
+						else
+							STA $9E,x
+						endif
+						JML $02A12D|!bank
+					else
+						..ClassicFireballEffect
+							;Yes, unlike Alcaro's classic fireball standalone patch,
+							;the code must be rearranged so stuff like this is in the
+							;freespace in case the user patches this with
+							;!Setting_SpriteHP_ClassicFireball being changed to avoid
+							;potential freespace leaks.
+							LDA #$02
+							STA !14C8,x
+							LDY $185E|!addr
+							LDA $1747|!addr,y
+							BMI ...Left
+							
+							...Right
+								LDA.b #!Setting_SpriteHP_ClassicFireball_Speed
+								BRA ...SetSpeed
+							...Left
+								LDA.b #(!Setting_SpriteHP_ClassicFireball_Speed^$FF)+$01
+							...SetSpeed
+								STA !B6,x
+							...Score
+								if !Setting_SpriteHP_ClassicFireball_Score
+									LDA.b #!Setting_SpriteHP_ClassicFireball_Score
+									JSL $02ACEF|!bank
+								endif
+							...SwitchMeter
+								%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
+							...Done
+								LDA #$D0
+								STA !AA,x
+								JML $02A143|!bank
+					endif
+				RTL
+		endif
+	;Rex modifications
+		if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+			RexStateToHP: ;>JSL from $03951A
+				.InstantKillToDisplayHP
+					LDA !Ram_SpriteTable_Rex_InstaKillHaveDisplayedHP,x
+					BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
+					LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
+					CMP #$08
+					BCC ..Yes
+					CMP #$09
+					BCS ..Yes
+					BRA ..No
+					
+					..Yes
+						INC !Ram_SpriteTable_Rex_InstaKillHaveDisplayedHP,x
+						if !Setting_SpriteHP_VanillaSprite_Rex == 1
+							%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)				
+						else
+							%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
+						endif
+					..No
+				.SyncToHP
+					if !Setting_SpriteHP_VanillaSprite_Rex == 1
+						LDA.b #!Setting_SpriteHP_VanillaSprite_Rex_HPAmount
+						STA !Freeram_SpriteHP_MaxHPLow,x
+						%ConvertDamageAmountToHP(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
+					endif
+				.Restore
+					LDA !14C8,x
+					CMP #$08
 					RTL
-			else
-				;When !Setting_SpriteHP_VanillaSprite_Rex == 2 -> Using the HP data directly.
-				%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Rex_StompDamage)
-				INC !C2,x	;>Advance the Rex state
-				LDA !Freeram_SpriteHP_CurrentHPLow,x
-				if !Setting_SpriteHP_TwoByte
-					ORA !Freeram_SpriteHP_CurrentHPHi,x
+		endif
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
+			StompRex: ;>JSL from $0395B3
+				if !Setting_SpriteHP_VanillaSprite_Rex == 1
+					%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_StompDamage, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
+					.Restore
+						;INC !C2,x ;>This already incremented by "IncreaseDamageCounter"
+						LDA !C2,x
+						RTL
+				else
+					;When !Setting_SpriteHP_VanillaSprite_Rex == 2 -> Using the HP data directly.
+					%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Rex_StompDamage)
+					INC !C2,x	;>Advance the Rex state
+					LDA !Freeram_SpriteHP_CurrentHPLow,x
+					if !Setting_SpriteHP_TwoByte
+						ORA !Freeram_SpriteHP_CurrentHPHi,x
+					endif
+					BNE .Smushed
+					JML $0395BB|!bank
+					.Smushed
+						JML $0395C1|!bank
 				endif
-				BNE .Smushed
-				JML $0395BB|!bank
-				.Smushed
-					JML $0395C1|!bank
+		endif
+	;Spinjump kills
+		if !Setting_ModifySprAndDisplayHPOfSMWSpr
+			if !Setting_SpriteHP_VanillaSprite_OneShotSprites
+				DeathAnimationSpinJumpKill:	;>JSL from $01A935
+					.CheckSprite
+						JSR IsKoopaShellEmpty
+						BCS .Restore
+						JSR ZeroOutHPOfOneShotSprites
+					.Restore
+						%JSLRTS($019ACB|!bank, $01A7E3|!bank)
+						JSL $07FC3B|!bank
+						RTL
+				ShowHPOnJumpOrSpinjump: ;>JSL from $01A8D8
+					.Restore
+						LDA #$02
+						STA $1DF9|!addr
+					.CheckSprite
+						JSR IsKoopaShellEmpty
+						BCS .Done ;>If player jumps on a kicked shell, don't switch HP meter.
+					.ShowHP
+						%DealFixedDamage(0)
+					.Done
+						RTL
 			endif
-	endif
-	if !Setting_ModifySprAndDisplayHPOfSMWSpr
-		if !Setting_SpriteHP_VanillaSprite_OneShotSprites
-			DeathAnimationSpinJumpKill:	;>JSL from $01A935
-				.CheckSprite
-					JSR IsKoopaShellEmpty
-					BCS .Restore
+			if !Setting_SpriteHP_VanillaSprite_Rex
+				DeathAnimationSpinJumpKillRex: ;>JSL from $0395EC
+					%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
+					.Restore
+						LDA #$08
+						STA $1DF9|!addr
+						RTL
+			endif
+		endif
+	;Enemies getting flattened
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			DeathAnimationFlatten:	;>JSL from $01A9D3
+				.DisplayOneHP
 					JSR ZeroOutHPOfOneShotSprites
 				.Restore
-					%JSLRTS($019ACB|!bank, $01A7E3|!bank)
-					JSL $07FC3B|!bank
-					RTL
-			ShowHPOnJumpOrSpinjump: ;>JSL from $01A8D8
-				.Restore
-					LDA #$02
-					STA $1DF9|!addr
-				.CheckSprite
-					JSR IsKoopaShellEmpty
-					BCS .Done ;>If player jumps on a kicked shell, don't switch HP meter.
-				.ShowHP
+					LDA #$03
+					STA !14C8,x
+				RTL
+		endif
+	;Showing HP when enemies is currently stunned, gets jumped, and takes no damage.
+		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			StunnedKoopaShowHP: ;>JSL from $01AA14
+				LDA !14C8,x			;\If enemy is stunned or already dying, don't force HP bar to this enemy.
+				CMP #$08			;|
+				BNE .Restore			;/
+				.Display
 					%DealFixedDamage(0)
+				.Restore
+					;We need the value of Y after this is done.
+					if !Setting_SpriteHP_Koopas_ClassicBehavior != 0
+						LDA #$FF
+					else
+						LDA #$02
+					endif
+					if !sa1 == 0
+						LDY $9E,x
+					else
+						LDY !sprite_num_cache
+					endif
+					RTL
+		endif
+	;Sprites eaten by yoshi (called via %YoshiSwallowDeleteSprites(HijackAddr))
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			YoshiEatsSprite: ;>JSL from $01A28B, $01F1B5, $01F373 and $03C032
+				.Restore
+					LDA #$00
+					STA !14C8,y
+				.HideMeterPreventTransfer
+					PHX
+					TYX
+					JSL !SharedSub_HideHPMeterIfSpriteDespawns
+					PLX
+				.HandleTotalModeAnimation
+					if and(and(notequal(!Setting_SpriteHP_TotalHPMode, 0), notequal(!Setting_SpriteHP_BarAnimation, 0)), notequal(!Setting_SpriteHP_BarChangeDelay, 0))
+						LDA !Freeram_SpriteHP_MeterState
+						CMP.b #!sprite_slots*2
+						BCC ..No
+						CMP.b #(!sprite_slots*2)+2
+						BCS ..No
+						LDA.b #!Setting_SpriteHP_BarChangeDelay
+						STA !Freeram_SpriteHP_BarAnimationTimer
+						
+						..No
+					endif
+				RTL
+		endif
+	;Shell and shell-less koopa HP switcher
+		if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, equal(!Setting_SpriteHP_Koopas_ClassicBehavior, 0)), notequal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+			TransferHPFromKoopaToShelllessKoopa: ;>JSL from $0196F6
+				;$15E9 = The index of the in-shell koopa/empty shell. $15E9 is also at this value.
+				;X and Y = The index of newly spawned sprite - shell-less koopa
+				.Restore
+					JSL $07F7D2|!bank
+					LDX $15E9|!addr
+				.CheckIfMeterIsOnKoopa
+					JSL !SharedSub_SpriteHPGetSlotIndex
+					TXA
+					CMP !Scratchram_SpriteHP_SpriteSlotToDisplay
+					BNE .TransferHPValues						;>If HP meter isn't on the enemy that the player just jumped on or is stunned in their shells and unstun themselves, skip meter switch.
+				.SwitchMeter
+					TYA											;\Switch meter to the shell-less koopa (note that since these enemies have 1HP, we don't need bar animation)
+					STA !Freeram_SpriteHP_MeterState			;/
+				.TransferHPValues
+					;This prevents an issue where if the player jumps on a winged koopa, then jumped on the now-transformed koopa, it wouldn't have its max HP reduced, causing the bar
+					;to go from 50% to 100% because it went from 1/2HP to 1/1HP. This is done by transfering HP from the shell to the spawned shell-less koopa and making the shell to have 1/1HP
+					;(will bug out if somehow you jump on a green paratroopa (sprite $09) to spawn a green shell-less koopa without transforming into a regular green koopa (sprite $04))
+					JSR TransferHPBetweenKoopaAndShell
 				.Done
 					RTL
 		endif
-		if !Setting_SpriteHP_VanillaSprite_Rex
-			DeathAnimationSpinJumpKillRex: ;>JSL from $0395EC
-				%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			TransferHPFromShelllessKoopaToKoopa: ;>JSL from $018AC9
+				;X = Index of the shell-less koopa entering an empty shell. $15E9 is also at this value.
+				;Y = Index of the shell the koopa is entering
+				.CheckIfMeterIsOnShelllessKoopa
+					JSL !SharedSub_SpriteHPGetSlotIndex
+					LDY !1594,x
+					TXA
+					CMP !Scratchram_SpriteHP_SpriteSlotToDisplay
+					BNE .NoSwitchMeter			;>If the HP meter isn't on the shell-less koopa, skip (just transfer HP values)
+				.SwitchMeter
+					TYA												;\Switch meter to the shell (which will turn into a regular koopa)
+					STA !Freeram_SpriteHP_MeterState				;/
+					if and(!SharedSubUseFlag_UsingGraphicalBarRoutines, !SharedSubUseFlag_SpriteHPRemoveRecordEffect)
+						JSR .HealthTransfer ;>Transfer HP first so the subroutine SharedSub_SpriteHPRemoveRecordEffect gets the proper HP amount.
+						PHY
+						JSL !SharedSub_SpriteHPRemoveRecordEffect ;>This prevents an issue where if player guides a 1/2HP shell-less koopa into sprite $DF ($09 stunned).
+						PLY
+						BRA .Restore
+					endif
+				.NoSwitchMeter
+					JSR .HealthTransfer
 				.Restore
-					LDA #$08
-					STA $1DF9|!addr
+					%JSLRTS($01AC80|!bank, $01AD06|!bank)
+						;^OffScrEraseSprite, the subroutine called to erase the shell-less koopa without permanently erasing it.
+						; Must be called AFTER transfering HP meter display to the koopa/shell sprite (because it is hijacked
+						; at $01AC91 to prevent potential HP transfer should a sprite despawns and a new sprite spawns on the
+						; same slot at the same frame). If this is called earlier, then the HP meter would disappear instead
+						; of switching.
+					LDY !1594,x
+					RTL
+	
+				.HealthTransfer
+					..CheckIfGreenParatroopaShell
+						;This code handles a situation where a 1 HP shell-less koopa enters a koopa shell that
+						;ignores special world completion, Lunar magic Sprite $DF (it's actually sprite $09,
+						;the Green Bouncing Paratroopa, in its carrable state).
+						;
+						;Without this, if a koopa enters this shell, his HP will not be "updated" to having 2/2 HP,
+						;resulting in having 1/1 HP and showing 0/1 HP (without dying) when removed from its shell.
+						if !Setting_SpriteHP_UsingCustomSprites
+							if !sa1 == 0
+								PHX
+								TYX
+								LDA !7FAB10,x ;>In LoROM, a 24-bit address representing the sprite extra bit is being used, and opcodes using long-addressing index Y (LDA $xxxxxx,y) does not exist.
+								PLX
+							else
+								LDA !7FAB10,y
+							endif
+							AND.b #%00001000			;\If it's not the shell that is a green paratroopa, allow HP transfer
+							BNE ..TransferHPValues		;|
+						endif
+						if !sa1
+							LDA !9E,y					;|
+						else
+							LDA $009E,y
+						endif
+						CMP #$09					;|
+						BNE ..TransferHPValues		;/
+					..ShellLessBecommingGreenParatroopa ;\Switch the HP display from 1/1 HP to 2/2.
+						BRA ..Done
+					..TransferHPValues
+						JSR TransferHPBetweenKoopaAndShell
+					..Done
+						RTS
+		endif
+		if !Setting_SpriteHP_RemoveOrApplyPatch
+			TransferHPBetweenKoopaAndShell:
+				;Input:
+				; - X: Sprite slot that the current sprite to transer HP from (will use $00 to store due to Y-indexed long-addressing not existing).
+				; - Y: Sprite slot that the current sprite is interacting with or a newly spawned sprite to transfer HP to.
+				LDA !Freeram_SpriteHP_CurrentHPLow,x
+				TYX
+				STA !Freeram_SpriteHP_CurrentHPLow,x
+				LDX $15E9|!addr
+				LDA !Freeram_SpriteHP_MaxHPLow,x
+				TYX
+				STA !Freeram_SpriteHP_MaxHPLow,x
+				if !Setting_SpriteHP_TwoByte
+					LDX $15E9|!addr
+					LDA !Freeram_SpriteHP_CurrentHPHi,x
+					TYX
+					STA !Freeram_SpriteHP_CurrentHPHi,x
+					LDX $15E9|!addr
+					LDA !Freeram_SpriteHP_MaxHPHi,x
+					TYX
+					STA !Freeram_SpriteHP_MaxHPHi,x
+				endif
+				LDX $15E9|!addr
+				RTS
+		endif
+	;Vertical despawn hijacks
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			DeleteIfBelowLvl: ;JSL from $01BCD3 (magikoopa), $019017 (Bullet Bill), $02BDA7 (Spike Tops)
+				LDA $5B
+				LSR
+				BCC .HorizontalLevel
+				.VerticalLevel
+					LDA #$E0            ;\ $00 (16 bit) = bottom of vertical level
+					STA $00             ;|
+					LDA $5F             ;|
+					DEC                 ;|
+					STA $01             ;/
+					BRA .CheckPosition
+				.HorizontalLevel
+					if !EXLEVEL == 0
+						; LM <= 2.53
+						LDA #$E0            ;\ $00 (16 bit) = bottom of horizontal level
+						STA $00             ;|
+						LDA #$01            ;|
+						STA $01             ;/
+					else
+						; LM >= 3.00
+						REP #$20            ;\ $00 (16 bit) = bottom of horizontal level
+						LDA $13D7|!addr     ;|
+						SEC                 ;|
+						SBC #$0010          ;|
+						STA $00             ;/
+						SEP #$20
+					endif
+				.CheckPosition
+					LDA !14D4,x         ;\ Sprite Y position
+					XBA                 ;|
+					LDA !D8,x           ;/
+					REP #$20
+					STA $02             ;> $02 (16 bit) = Sprite's Y pos
+					CMP $00             ;> Bottom of vertical level
+					BPL .Delete         ;> Delete if below the bottom of vertical level (or past the top).
+					SEP #$20
+				.CheckSprite
+					LDA !9E,x
+					CMP #$20            ;\ Magikoopa magic
+					BEQ ..Magic         ;/
+					CMP #$1C            ;\ Bullet Bill (if upwards one goes above vertical level)
+					BEQ ..BulletBill    ;/
+					;CMP #$xx            ;\ If any more smw sprites are to be found that were bugged.
+					;BEQ ..Sprite1       ;|
+					;CMP #$xx            ;|
+					;BEQ ..Sprite2       ;/
+					RTL
+	
+					..Magic
+					..BulletBill
+						REP #$20
+						LDA $02             ;\ Y pos onscreen
+						SEC                 ;|
+						SBC $1C             ;/
+						CMP #$FF80
+						BMI .Delete
+						SEP #$20
+						RTL
+	
+				.Delete
+					SEP #$20
+					STZ !14C8,x         ;> Delete if below level.
+					JSL !SharedSub_HideHPMeterIfSpriteDespawns ;>And prevent potential HP meter transfer if a new sprite spawns on this slot at the same frame.
+				.NoDelete
 					RTL
 		endif
-	endif
-	if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
-		ShowHPForFallingOffScrn:		;>JSL from various
-			.DisplayOneHP
-				JSR ZeroOutHPOfOneShotSprites
-			.Restore
-				LDA #$02
-				STA !14C8,x
-			RTL
-		ShowHPForFallingOffScrnCapeSpinQuakeNetPunch: ;>JSL from $02945B
-			JSR IsKoopaShellEmpty
-			BCS .Done
-			.DisplayOneHPIfNotACarryableSpr
-				LDA !1662,x
-				AND.b #%10000000
-				BNE ..NonCarryable ;>Falls straight down when killed
-				LDA !1656,x
-				AND.b #%00010000
-				BEQ ..NonCarryable ;>Can't be jumped on
-				LDA !1656,x
-				AND.b #%00100000 ;>Dies when jumped on
-				BNE ..NonCarryable
-				..Carryable ;Sprite is carryable, when hit by quake/cape spin/net punch, the sprite (such as a shell) doesn't get killed
-				
-				..HandleSpritesGettingStunnedAndLosingWings
-					;Note: This does not check $7FAB10 and $7FAB9E since this is a general code for most sprites that is meant to only
-					;check the "act-as" (RAM $9E) for custom sprites. Thus if you have a custom sprite that intententionally uses the
-					;vanilla death, it should work (checking $7FAB10 and $7FAB9E could break custom sprite's vanilla behavor).
-					LDA !9E,x
-					CMP #$10
-					BEQ ...Yes
-					CMP #$08
-					BCC ...No
-					CMP.b #$0C+1
-					BCS ...No
-					...Yes
-						%DealFixedDamage(1)	;>Winged enemies to lose their wings when cape-spinned counts as 1 damage
-						BRA .Done
-					...No
-				%DealFixedDamage(0)	;>Display HP (no damage) of flipped but not killed sprites
-				BRA .Done
-				..NonCarryable
+	;Enemies falling down the screen
+		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			ShowHPForFallingOffScrn:		;>JSL from various
+				.DisplayOneHP
 					JSR ZeroOutHPOfOneShotSprites
-			.Done
-			.Restore
-				LDA #$02
-				STA !14C8,x
+				.Restore
+					LDA #$02
+					STA !14C8,x
 				RTL
-		ShowHPForFallingOffScrnYregister:
-			.DisplayOneHP
-				PHX
-				TYX
-				JSR ZeroOutHPOfOneShotSprites
-				PLX
-			.Restore
-				LDA #$02
-				STA !14C8,y
-			RTL
+			ShowHPForFallingOffScrnCapeSpinQuakeNetPunch: ;>JSL from $02945B
+				JSR IsKoopaShellEmpty
+				BCS .Done
+				.DisplayOneHPIfNotACarryableSpr
+					LDA !1662,x
+					AND.b #%10000000
+					BNE ..NonCarryable ;>Falls straight down when killed
+					LDA !1656,x
+					AND.b #%00010000
+					BEQ ..NonCarryable ;>Can't be jumped on
+					LDA !1656,x
+					AND.b #%00100000 ;>Dies when jumped on
+					BNE ..NonCarryable
+					..Carryable ;Sprite is carryable, when hit by quake/cape spin/net punch, the sprite (such as a shell) doesn't get killed
+					
+					..HandleSpritesGettingStunnedAndLosingWings
+						;Note: This does not check $7FAB10 and $7FAB9E since this is a general code for most sprites that is meant to only
+						;check the "act-as" (RAM $9E) for custom sprites. Thus if you have a custom sprite that intententionally uses the
+						;vanilla death, it should work (checking $7FAB10 and $7FAB9E could break custom sprite's vanilla behavor).
+						LDA !9E,x
+						CMP #$10
+						BEQ ...Yes
+						CMP #$08
+						BCC ...No
+						CMP.b #$0C+1
+						BCS ...No
+						...Yes
+							%DealFixedDamage(1)	;>Winged enemies to lose their wings when cape-spinned counts as 1 damage
+							BRA .Done
+						...No
+					%DealFixedDamage(0)	;>Display HP (no damage) of flipped but not killed sprites
+					BRA .Done
+					..NonCarryable
+						JSR ZeroOutHPOfOneShotSprites
+				.Done
+				.Restore
+					LDA #$02
+					STA !14C8,x
+					RTL
+			ShowHPForFallingOffScrnYregister:
+				.DisplayOneHP
+					PHX
+					TYX
+					JSR ZeroOutHPOfOneShotSprites
+					PLX
+				.Restore
+					LDA #$02
+					STA !14C8,y
+				RTL
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;Checks if the sprite is an empty shell.
 		;Output:
@@ -1532,358 +1784,505 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					CLC	;>Not an empty shell
 					RTS
 	endif
-	if !Setting_SpriteHP_RemoveOrApplyPatch
-		DefaultHPOnSpawn:	;>JSL from $07F779
-			;This code makes the routine that clears the sprite table during a spawn to set their HP values by
-			;default.
-			;
-			;Note that this is also used during an enemy spawn ambush system, each newly spawned enemy
-			;must deduct the amount of HP in a RAM defined "!Freeram_SpriteHP_TotalHPOfUnloadedSprites" so it
-			;can track how much total HP left properly. Should the meter increases or decreases when they spawn,
-			;that means their spawn HP isn't set up correctly. Note that it will break for enemies that spawn
-			;with configurable amount of HP (thus editing the ambush system or the spawning indicator is needed).
-			;
-			;The good news is that when a sprite is spawned, its sprite number ($9E/$7FAB9E) are set before
-			;calling $07F722
-			.Restore
-				STZ.w !160E,x
-				STZ.w !1594,x
-			.SetDefault1HP
-				PHP
-				;^Here, we need to preserve the carry flag, as pixi hijacks the sprite table clearing and
-				;loading sprite routine, and then later checks the carry flag. After this routine ends,
-				;we need to PLP before any RTLs here.
-				PHB
-				PHK
-				PLB
-				PHY
-				if !Setting_SpriteHP_UsingCustomSprites
-					..CheckIfSpriteIsCustom
-						LDA !7FAB10,x
-						AND.b #%00001000
-						BEQ ..SetVanillaSpriteDefaultHP
-						
-					..SetCustomSpriteDefaultHP
-						LDA !7FAB9E,x
-						BRA ..SetHP
-				endif
-				..SetVanillaSpriteDefaultHP
-					LDA !9E,x
-				..SetHP
-					if !Setting_SpriteHP_TwoByte
-						REP #$30 ;>We need 16-bit indexing because when doubling, values $80+ will exceed $FF, and sprite numbers goes all the way to $C8 or $BF.
-						AND #$00FF
-						ASL
+	;Default HP on spawn
+		if !Setting_SpriteHP_RemoveOrApplyPatch
+			DefaultHPOnSpawn:	;>JSL from $07F779
+				;This code makes the routine that clears the sprite table during a spawn to set their HP values by
+				;default.
+				;
+				;Note that this is also used during an enemy spawn ambush system, each newly spawned enemy
+				;must deduct the amount of HP in a RAM defined "!Freeram_SpriteHP_TotalHPOfUnloadedSprites" so it
+				;can track how much total HP left properly. Should the meter increases or decreases when they spawn,
+				;that means their spawn HP isn't set up correctly. Note that it will break for enemies that spawn
+				;with configurable amount of HP (thus editing the ambush system or the spawning indicator is needed).
+				;
+				;The good news is that when a sprite is spawned, its sprite number ($9E/$7FAB9E) are set before
+				;calling $07F722
+				.Restore
+					STZ.w !160E,x
+					STZ.w !1594,x
+				.SetDefault1HP
+					PHP
+					;^Here, we need to preserve the carry flag, as pixi hijacks the sprite table clearing and
+					;loading sprite routine, and then later checks the carry flag. After this routine ends,
+					;we need to PLP before any RTLs here.
+					PHB
+					PHK
+					PLB
+					PHY
+					if !Setting_SpriteHP_UsingCustomSprites
+						..CheckIfSpriteIsCustom
+							LDA !7FAB10,x
+							AND.b #%00001000
+							BEQ ..SetVanillaSpriteDefaultHP
+							
+						..SetCustomSpriteDefaultHP
+							LDA !7FAB9E,x
+							BRA ..SetHP
 					endif
-					TAY
-					LDA .DefaultSMWSprHP,y
-					if !Setting_SpriteHP_TwoByte
-						SEP #$30
+					..SetVanillaSpriteDefaultHP
+						LDA !9E,x
+					..SetHP
+						if !Setting_SpriteHP_TwoByte
+							REP #$30 ;>We need 16-bit indexing because when doubling, values $80+ will exceed $FF, and sprite numbers goes all the way to $C8 or $BF.
+							AND #$00FF
+							ASL
+						endif
+						TAY
+						LDA .DefaultSMWSprHP,y
+						if !Setting_SpriteHP_TwoByte
+							SEP #$30
+						endif
+						STA !Freeram_SpriteHP_CurrentHPLow,x
+						STA !Freeram_SpriteHP_MaxHPLow,x
+						if !Setting_SpriteHP_TwoByte
+							XBA
+							STA !Freeram_SpriteHP_CurrentHPHi,x
+							STA !Freeram_SpriteHP_MaxHPHi,x
+						endif
+				.Done
+					PLY
+					PLB
+					PLP
+					RTL
+				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+				;Default HP values for sprites and custom sprites. These are values that their current and max HP are set when they first spawn
+				;(before their init code executes).
+				;
+				;Notes:
+				; - Each number here is for each sprite ID number.
+				; - Define "!DefaultHPTableSize" is just a substitute to either use "db" or "dw", which tells asar the number of bytes the
+				;   value occupies, depending on if "!Setting_SpriteHP_TwoByte" is set to 0 or 1.
+				; - Any sprite with a max HP of 0 are consitered "blacklisted" and the meter will not display HP for that.
+				; -- For conditionally blacklisted sprites (where a specific state should not have HP, such as a bob-omb), see
+				;    "UberASMTool/level/DisplayEnemyHP.asm" under ".CheckForBlacklistedSprites"
+				; - If !Setting_SpriteHP_TwoByte == 0, then only enter values 0-255, else 0-65535 is allowed. Values at or above 256 or 65536
+				;   will be modulo'ed by those values. A value without a prefix ("%" = binary, "$" = hex) means decimal.
+				;
+				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+				
+					;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+					;These are default HP table values for vanilla SMW sprites, for sprite numbers $00-$C8.
+					;
+					;Note to self:
+					; - $C8 = 200. That means 0-200 is the valid index for sprites (including unused sprites) exists. Because 0 is included, that
+					;   makes 201 vanilla sprites that exists. Some sprites share the same number, such as the Koopa Kid, the other simply reskin
+					;   the sprite, such as a wall-following Fuzzy/Sparky (sprite $A5)
+					; -- 6 of them are unused.
+					; -- Assuming the values in the table are modified to not be 0 or zero values There are 82 sprites that should not have HP
+					;    (projectile sprites except bullet bills, platforms, sprite blocks, invincible sprites, etc.). 119 Of them should have HP
+					;    (which are generally enemies).
+					;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+						.DefaultSMWSprHP
+							!DefaultHPTableSize 00001 ; <- $00 - Green shell-less Koopa
+							!DefaultHPTableSize 00001 ; <- $01 - Red shell-less Koopa
+							!DefaultHPTableSize 00001 ; <- $02 - Blue shell-less Koopa
+							!DefaultHPTableSize 00001 ; <- $03 - Yellow shell-less Koopa
+							!DefaultHPTableSize 00001 ; <- $04 - Green Koopa (including the shell)
+							!DefaultHPTableSize 00001 ; <- $05 - Red Koopa (including the shell)
+							!DefaultHPTableSize 00001 ; <- $06 - Blue Koopa (including the shell)
+							!DefaultHPTableSize 00001 ; <- $07 - Yellow Koopa (including the shell)
+							!DefaultHPTableSize 00002 ; <- $08 - Green winged Koopa, flying
+							!DefaultHPTableSize 00002 ; <- $09 - Green winged Koopa, bouncing
+							!DefaultHPTableSize 00002 ; <- $0A - Red winged Koopa, vertical
+							!DefaultHPTableSize 00002 ; <- $0B - Red winged Koopa, horizontal
+							!DefaultHPTableSize 00002 ; <- $0C - Yellow winged Koopa
+							!DefaultHPTableSize 00001 ; <- $0D - Bob-Omb
+							!DefaultHPTableSize 00001 ; <- $0E - Keyhole
+							!DefaultHPTableSize 00001 ; <- $0F - Goomba
+							!DefaultHPTableSize 00002 ; <- $10 - Winged Goomba
+							!DefaultHPTableSize 00001 ; <- $11 - Buzzy Beetle
+							!DefaultHPTableSize 00001 ; <- $12 - Unused
+							!DefaultHPTableSize 00001 ; <- $13 - Spiny
+							!DefaultHPTableSize 00001 ; <- $14 - Falling Spiny
+							!DefaultHPTableSize 00001 ; <- $15 - Fish, horizontal
+							!DefaultHPTableSize 00001 ; <- $16 - Fish, vertical
+							!DefaultHPTableSize 00001 ; <- $17 - Fish, flying (spawned by sprite D1)
+							!DefaultHPTableSize 00001 ; <- $18 - Fish, jumping
+							!DefaultHPTableSize 00001 ; <- $19 - Display text from level message 1
+							!DefaultHPTableSize 00001 ; <- $1A - Classic Piranha Plant
+							!DefaultHPTableSize 00001 ; <- $1B - Bouncing Football
+							!DefaultHPTableSize 00001 ; <- $1C - Bullet Bill
+							!DefaultHPTableSize 00001 ; <- $1D - Hopping flame
+							!DefaultHPTableSize 00001 ; <- $1E - Lakitu
+							!DefaultHPTableSize 00001 ; <- $1F - Magikoopa
+							!DefaultHPTableSize 00000 ; <- $20 - Magikoopa's magic
+							!DefaultHPTableSize 00000 ; <- $21 - Moving coin
+							!DefaultHPTableSize 00001 ; <- $22 - Green vertical net Koopa
+							!DefaultHPTableSize 00001 ; <- $23 - Red vertical net Koopa
+							!DefaultHPTableSize 00001 ; <- $24 - Green horizontal net Koopa
+							!DefaultHPTableSize 00001 ; <- $25 - Red horizontal net Koopa
+							!DefaultHPTableSize 00001 ; <- $26 - Thwomp
+							!DefaultHPTableSize 00001 ; <- $27 - Thwimp
+							!DefaultHPTableSize 00001 ; <- $28 - Big Boo
+							!DefaultHPTableSize 00001 ; <- $29 - Koopa Kid (note that Ludwig, Morton, Roy, Wendy and Lemmy overrides this.)
+							!DefaultHPTableSize 00001 ; <- $2A - Upside-down Piranha Plant
+							!DefaultHPTableSize 00000 ; <- $2B - Sumo Brother's lightning
+							!DefaultHPTableSize 00000 ; <- $2C - Yoshi egg
+							!DefaultHPTableSize 00000 ; <- $2D - Baby Yoshi
+							!DefaultHPTableSize 00001 ; <- $2E - Spike Top
+							!DefaultHPTableSize 00000 ; <- $2F - Portable springboard
+							!DefaultHPTableSize 00001 ; <- $30 - Dry Bones that throws bones
+							!DefaultHPTableSize 00001 ; <- $31 - Bony Beetle
+							!DefaultHPTableSize 00001 ; <- $32 - Dry Bones that stays on ledges
+							!DefaultHPTableSize 00001 ; <- $33 - Podoboo/vertical fireball
+							!DefaultHPTableSize 00000 ; <- $34 - Boss fireball
+							!DefaultHPTableSize 00000 ; <- $35 - Yoshi
+							!DefaultHPTableSize 00000 ; <- $36 - Unused
+							!DefaultHPTableSize 00001 ; <- $37 - Boo
+							!DefaultHPTableSize 00001 ; <- $38 - Eerie (straight)
+							!DefaultHPTableSize 00001 ; <- $39 - Eerie (wave)
+							!DefaultHPTableSize 00001 ; <- $3A - Urchin (fixed distance)
+							!DefaultHPTableSize 00001 ; <- $3B - Urchin (wall detect)
+							!DefaultHPTableSize 00001 ; <- $3C - Urchin (wall follow)
+							!DefaultHPTableSize 00001 ; <- $3D - Rip Van Fish
+							!DefaultHPTableSize 00000 ; <- $3E - P-switch
+							!DefaultHPTableSize 00001 ; <- $3F - Para-Goomba
+							!DefaultHPTableSize 00001 ; <- $40 - Para-Bomb
+							!DefaultHPTableSize 00000 ; <- $41 - Dolphin (long jump)
+							!DefaultHPTableSize 00000 ; <- $42 - Dolphin (short jump)
+							!DefaultHPTableSize 00000 ; <- $43 - Dolphin (vertical)
+							!DefaultHPTableSize 00001 ; <- $44 - Torpedo Ted
+							!DefaultHPTableSize 00000 ; <- $45 - Directional coins
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $46 - Diggin' Chuck
+							!DefaultHPTableSize 00001 ; <- $47 - Swimming/jumping fish
+							!DefaultHPTableSize 00001 ; <- $48 - Diggin' Chuck's rock
+							!DefaultHPTableSize 00001 ; <- $49 - Growing/shrinking pipe
+							!DefaultHPTableSize 00000 ; <- $4A - Goal Sphere
+							!DefaultHPTableSize 00001 ; <- $4B - Pipe-dwelling Lakitu
+							!DefaultHPTableSize 00001 ; <- $4C - Exploding block
+							!DefaultHPTableSize 00001 ; <- $4D - Monty Mole (ground-dwelling)
+							!DefaultHPTableSize 00001 ; <- $4E - Monty Mole (ledge-dwelling)
+							!DefaultHPTableSize 00001 ; <- $4F - Jumping Piranha Plant
+							!DefaultHPTableSize 00001 ; <- $50 - Jumping Piranha Plant (fireballs)
+							!DefaultHPTableSize 00001 ; <- $51 - Ninji
+							!DefaultHPTableSize 00000 ; <- $52 - Moving Ghost House hole (note: changed to $0185B7 in LM v2.53+)
+							!DefaultHPTableSize 00000 ; <- $53 - Throwblock
+							!DefaultHPTableSize 00000 ; <- $54 - Revolving door for climbing net
+							!DefaultHPTableSize 00000 ; <- $55 - Checkerboard platform (horizontal)
+							!DefaultHPTableSize 00000 ; <- $56 - Flying rock platform (horizontal)
+							!DefaultHPTableSize 00000 ; <- $57 - Checkerboard platform (vertical)
+							!DefaultHPTableSize 00000 ; <- $58 - Flying rock platform (vertical)
+							!DefaultHPTableSize 00000 ; <- $59 - Turnblock bridge (horz/vert)
+							!DefaultHPTableSize 00000 ; <- $5A - Turnblock bridge (horz only)
+							!DefaultHPTableSize 00000 ; <- $5B - Floating brown platform
+							!DefaultHPTableSize 00000 ; <- $5C - Floating checkerboard platform
+							!DefaultHPTableSize 00000 ; <- $5D - Small orange floating platform
+							!DefaultHPTableSize 00000 ; <- $5E - Large orange floating platform
+							!DefaultHPTableSize 00000 ; <- $5F - Swinging brown platform
+							!DefaultHPTableSize 00000 ; <- $60 - Flat switch palace switch
+							!DefaultHPTableSize 00000 ; <- $61 - Skull raft
+							!DefaultHPTableSize 00000 ; <- $62 - Brown line-guided platform
+							!DefaultHPTableSize 00000 ; <- $63 - Brown/checkered line-guided platform
+							!DefaultHPTableSize 00000 ; <- $64 - Line-guided rope mechanism
+							!DefaultHPTableSize 00001 ; <- $65 - Chainsaw (line-guided)
+							!DefaultHPTableSize 00001 ; <- $66 - Upside-down chainsaw (line-guided)
+							!DefaultHPTableSize 00001 ; <- $67 - Grinder (line-guided)
+							!DefaultHPTableSize 00001 ; <- $68 - Fuzzy (line-guided)
+							!DefaultHPTableSize 00001 ; <- $69 - Unused
+							!DefaultHPTableSize 00000 ; <- $6A - Coin game cloud
+							!DefaultHPTableSize 00000 ; <- $6B - Wall springboard (left wall)
+							!DefaultHPTableSize 00000 ; <- $6C - Wall springboard (right wall)
+							!DefaultHPTableSize 00000 ; <- $6D - Invisible solid block
+							!DefaultHPTableSize 00002 ; <- $6E - Dino-Rhino
+							!DefaultHPTableSize 00001 ; <- $6F - Dino-Torch
+							!DefaultHPTableSize 00001 ; <- $70 - Pokey (<-Note that this sprite's HP depends on how many segments, including its head, based on if riding yoshi during spawn, thus this will be overridden at init), don't use this for ambush.
+							!DefaultHPTableSize 00001 ; <- $71 - Super Koopa (red cape)
+							!DefaultHPTableSize 00001 ; <- $72 - Super Koopa (yellow cape)
+							!DefaultHPTableSize 00001 ; <- $73 - Super Koopa (ground/feather)
+							!DefaultHPTableSize 00000 ; <- $74 - Mushroom
+							!DefaultHPTableSize 00000 ; <- $75 - Flower
+							!DefaultHPTableSize 00000 ; <- $76 - Star
+							!DefaultHPTableSize 00000 ; <- $77 - Feather
+							!DefaultHPTableSize 00000 ; <- $78 - 1up mushroom
+							!DefaultHPTableSize 00000 ; <- $79 - Growing vine
+							!DefaultHPTableSize 00000 ; <- $7A - Firework
+							!DefaultHPTableSize 00000 ; <- $7B - Goal tape
+							!DefaultHPTableSize 00000 ; <- $7C - Peach
+							!DefaultHPTableSize 00000 ; <- $7D - P-Balloon
+							!DefaultHPTableSize 00000 ; <- $7E - Flying red coin
+							!DefaultHPTableSize 00000 ; <- $7F - Flying golden mushroom
+							!DefaultHPTableSize 00000 ; <- $80 - Key
+							!DefaultHPTableSize 00000 ; <- $81 - Changing item
+							!DefaultHPTableSize 00000 ; <- $82 - Bonus game sprite
+							!DefaultHPTableSize 00000 ; <- $83 - Flying question block (left)
+							!DefaultHPTableSize 00000 ; <- $84 - Flying question block (back and forth)
+							!DefaultHPTableSize 00001 ; <- $85 - Unused
+							!DefaultHPTableSize 00001 ; <- $86 - Wiggler
+							!DefaultHPTableSize 00000 ; <- $87 - Lakitu's cloud
+							!DefaultHPTableSize 00000 ; <- $88 - Winged cage
+							!DefaultHPTableSize 00000 ; <- $89 - Layer 3 Smash
+							!DefaultHPTableSize 00000 ; <- $8A - Yoshi's House bird
+							!DefaultHPTableSize 00000 ; <- $8B - Puff of smoke from Yoshi's House
+							!DefaultHPTableSize 00000 ; <- $8C - Side exit enable
+							!DefaultHPTableSize 00000 ; <- $8D - Ghost house exit sign and door
+							!DefaultHPTableSize 00000 ; <- $8E - Invisible "Warp Hole"
+							!DefaultHPTableSize 00000 ; <- $8F - Scale platforms
+							!DefaultHPTableSize 00001 ; <- $90 - Large green gas bubble
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $91 - Chargin' Chuck
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $92 - Splittin' Chuck
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $93 - Bouncin' Chuck
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $94 - Whistlin' Chuck
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $95 - Clappin' Chuck
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $96 - Chargin' Chuck (unused)
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $97 - Puntin' Chuck
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $98 - Pitchin' Chuck
+							!DefaultHPTableSize 00001 ; <- $99 - Volcano Lotus
+							!DefaultHPTableSize 00001 ; <- $9A - Sumo Brother
+							!DefaultHPTableSize 00001 ; <- $9B - Hammer Bro.
+							!DefaultHPTableSize 00000 ; <- $9C - Hammer Bro. platform
+							!DefaultHPTableSize 00000 ; <- $9D - Bubble
+							!DefaultHPTableSize 00000 ; <- $9E - Ball 'n' Chain
+							!DefaultHPTableSize 00001 ; <- $9F - Banzai Bill
+							!DefaultHPTableSize 00001 ; <- $A0 - Bowser
+							!DefaultHPTableSize 00001 ; <- $A1 - Bowser's bowling ball
+							!DefaultHPTableSize 00001 ; <- $A2 - MechaKoopa
+							!DefaultHPTableSize 00000 ; <- $A3 - Rotating gray platform
+							!DefaultHPTableSize 00001 ; <- $A4 - Floating spike ball
+							!DefaultHPTableSize 00001 ; <- $A5 - Sparky/Fuzzy (wall follow)
+							!DefaultHPTableSize 00001 ; <- $A6 - Hothead
+							!DefaultHPTableSize 00001 ; <- $A7 - Iggy's ball
+							!DefaultHPTableSize 00001 ; <- $A8 - Blargg
+							!DefaultHPTableSize 00001 ; <- $A9 - Reznor
+							!DefaultHPTableSize 00001 ; <- $AA - Fishbone
+							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Rex_HPAmount ; <- $AB - Rex
+							!DefaultHPTableSize 00000 ; <- $AC - Wooden spike (down)
+							!DefaultHPTableSize 00000 ; <- $AD - Wooden spike (up)
+							!DefaultHPTableSize 00001 ; <- $AE - Fishin' Boo
+							!DefaultHPTableSize 00001 ; <- $AF - Boo Block
+							!DefaultHPTableSize 00001 ; <- $B0 - Reflecting stream of Boo Buddies
+							!DefaultHPTableSize 00000 ; <- $B1 - Creating/eating block
+							!DefaultHPTableSize 00001 ; <- $B2 - Falling spike
+							!DefaultHPTableSize 00000 ; <- $B3 - Bowser statue fireball
+							!DefaultHPTableSize 00001 ; <- $B4 - Grinder (ground)
+							!DefaultHPTableSize 00001 ; <- $B5 - Falling Podoboo (unused)
+							!DefaultHPTableSize 00001 ; <- $B6 - Reflecting Podoboo
+							!DefaultHPTableSize 00000 ; <- $B7 - Carrot Top Lift (up-right)
+							!DefaultHPTableSize 00000 ; <- $B8 - Carrot Top Lift (up-left)
+							!DefaultHPTableSize 00000 ; <- $B9 - Info Box
+							!DefaultHPTableSize 00000 ; <- $BA - Timed Lift
+							!DefaultHPTableSize 00000 ; <- $BB - Moving castle block
+							!DefaultHPTableSize 00001 ; <- $BC - Bowser statue
+							!DefaultHPTableSize 00001 ; <- $BD - Sliding Blue Koopa
+							!DefaultHPTableSize 00001 ; <- $BE - Swooper
+							!DefaultHPTableSize 00001 ; <- $BF - Mega Mole
+							!DefaultHPTableSize 00000 ; <- $C0 - Sinking gray platform on lava
+							!DefaultHPTableSize 00000 ; <- $C1 - Flying gray turnblocks
+							!DefaultHPTableSize 00001 ; <- $C2 - Blurp
+							!DefaultHPTableSize 00001 ; <- $C3 - Porcu-Puffer
+							!DefaultHPTableSize 00000 ; <- $C4 - Falling gray platform
+							!DefaultHPTableSize 00003 ; <- $C5 - Big Boo Boss
+							!DefaultHPTableSize 00000 ; <- $C6 - Spotlight/disco ball
+							!DefaultHPTableSize 00000 ; <- $C7 - Invisible mushroom
+							!DefaultHPTableSize 00000 ; <- $C8 - Light switch
+					;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+					;These are default HP table values for custom sprites. Here, valid custom sprite numbers are $00-$BF (according to pixi's
+					;documentation). Same rules as above.
+					;
+					;Note that this alone does not support sprites whose starting HP differs based on its extra bits/bytes. Which means you need to
+					;edit its init code to set its HP values accordingly rather than just relying on the default values here.
+					;
+					;If total HP mode is being used, along with the aformentioned conditional HP, the uberasm tool code or the spawning indicator
+					;also needs to be modified to deduct how much HP for sprites yet to spawn to properly account for its conditional health.
+					;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+						if !Setting_SpriteHP_UsingCustomSprites
+							.DefaultCustSprHP
+							;                    +$00   +$01   +$02   +$03   +$04   +$05   +$06   +$07   +$08   +$09   +$0A   +$0B   +$0C   +$0E   +$0E   +$0F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $00-$0F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $10-$1F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $20-$2F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $30-$3F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $40-$4F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $50-$5F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $60-$6F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $70-$7F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $80-$8F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $90-$9F
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $A0-$AF
+							!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $B0-$BF
+						endif
+		endif
+	;Transform when stomped
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			TransformWhenStomped: 	;>JSL from $01A99B
+				;For Winged Koopas at $08-$0C and a winged Galoomba $10
+				;This also executes when Dino Rhino turns into Dino Torch
+				.ShowHP
+					PHA
+					%DealFixedDamage(1)
+					PLA
+				.Restore
+					;Restore has to be done towards end due to A being needed.
+					if !sa1 == 0
+						STA $9E,x
+					else
+						STA.b (!sprite_num_pointer)
 					endif
+					LDA !15F6,x
+					RTL
+			FeatherSuperKoopaInit: ;>JSL from $018531
+				.Default1HP
+					LDA #$01
 					STA !Freeram_SpriteHP_CurrentHPLow,x
 					STA !Freeram_SpriteHP_MaxHPLow,x
 					if !Setting_SpriteHP_TwoByte
-						XBA
+						LDA #$00
 						STA !Freeram_SpriteHP_CurrentHPHi,x
 						STA !Freeram_SpriteHP_MaxHPHi,x
 					endif
-			.Done
-				PLY
-				PLB
-				PLP
-				RTL
-			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-			;Default HP values for sprites and custom sprites. These are values that their current and max HP are set when they first spawn
-			;(before their init code executes).
-			;
-			;Notes:
-			; - Each number here is for each sprite ID number.
-			; - Define "!DefaultHPTableSize" is just a substitute to either use "db" or "dw", which tells asar the number of bytes the
-			;   value occupies, depending on if "!Setting_SpriteHP_TwoByte" is set to 0 or 1.
-			; - Any sprite with a max HP of 0 are consitered "blacklisted" and the meter will not display HP for that.
-			; -- For conditionally blacklisted sprites (where a specific state should not have HP, such as a bob-omb), see
-			;    "UberASMTool/level/DisplayEnemyHP.asm" under ".CheckForBlacklistedSprites"
-			; - If !Setting_SpriteHP_TwoByte == 0, then only enter values 0-255, else 0-65535 is allowed. Values at or above 256 or 65536
-			;   will be modulo'ed by those values. A value without a prefix ("%" = binary, "$" = hex) means decimal.
-			;
-			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-			
-				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-				;These are default HP table values for vanilla SMW sprites, for sprite numbers $00-$C8.
-				;
-				;Note to self:
-				; - $C8 = 200. That means 0-200 is the valid index for sprites (including unused sprites) exists. Because 0 is included, that
-				;   makes 201 vanilla sprites that exists. Some sprites share the same number, such as the Koopa Kid, the other simply reskin
-				;   the sprite, such as a wall-following Fuzzy/Sparky (sprite $A5)
-				; -- 6 of them are unused.
-				; -- Assuming the values in the table are modified to not be 0 or zero values There are 82 sprites that should not have HP
-				;    (projectile sprites except bullet bills, platforms, sprite blocks, invincible sprites, etc.). 119 Of them should have HP
-				;    (which are generally enemies).
-				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-					.DefaultSMWSprHP
-						!DefaultHPTableSize 00001 ; <- $00 - Green shell-less Koopa
-						!DefaultHPTableSize 00001 ; <- $01 - Red shell-less Koopa
-						!DefaultHPTableSize 00001 ; <- $02 - Blue shell-less Koopa
-						!DefaultHPTableSize 00001 ; <- $03 - Yellow shell-less Koopa
-						!DefaultHPTableSize 00001 ; <- $04 - Green Koopa (including the shell)
-						!DefaultHPTableSize 00001 ; <- $05 - Red Koopa (including the shell)
-						!DefaultHPTableSize 00001 ; <- $06 - Blue Koopa (including the shell)
-						!DefaultHPTableSize 00001 ; <- $07 - Yellow Koopa (including the shell)
-						!DefaultHPTableSize 00002 ; <- $08 - Green winged Koopa, flying
-						!DefaultHPTableSize 00002 ; <- $09 - Green winged Koopa, bouncing
-						!DefaultHPTableSize 00002 ; <- $0A - Red winged Koopa, vertical
-						!DefaultHPTableSize 00002 ; <- $0B - Red winged Koopa, horizontal
-						!DefaultHPTableSize 00002 ; <- $0C - Yellow winged Koopa
-						!DefaultHPTableSize 00001 ; <- $0D - Bob-Omb
-						!DefaultHPTableSize 00001 ; <- $0E - Keyhole
-						!DefaultHPTableSize 00001 ; <- $0F - Goomba
-						!DefaultHPTableSize 00002 ; <- $10 - Winged Goomba
-						!DefaultHPTableSize 00001 ; <- $11 - Buzzy Beetle
-						!DefaultHPTableSize 00001 ; <- $12 - Unused
-						!DefaultHPTableSize 00001 ; <- $13 - Spiny
-						!DefaultHPTableSize 00001 ; <- $14 - Falling Spiny
-						!DefaultHPTableSize 00001 ; <- $15 - Fish, horizontal
-						!DefaultHPTableSize 00001 ; <- $16 - Fish, vertical
-						!DefaultHPTableSize 00001 ; <- $17 - Fish, flying (spawned by sprite D1)
-						!DefaultHPTableSize 00001 ; <- $18 - Fish, jumping
-						!DefaultHPTableSize 00001 ; <- $19 - Display text from level message 1
-						!DefaultHPTableSize 00001 ; <- $1A - Classic Piranha Plant
-						!DefaultHPTableSize 00001 ; <- $1B - Bouncing Football
-						!DefaultHPTableSize 00001 ; <- $1C - Bullet Bill
-						!DefaultHPTableSize 00001 ; <- $1D - Hopping flame
-						!DefaultHPTableSize 00001 ; <- $1E - Lakitu
-						!DefaultHPTableSize 00001 ; <- $1F - Magikoopa
-						!DefaultHPTableSize 00000 ; <- $20 - Magikoopa's magic
-						!DefaultHPTableSize 00000 ; <- $21 - Moving coin
-						!DefaultHPTableSize 00001 ; <- $22 - Green vertical net Koopa
-						!DefaultHPTableSize 00001 ; <- $23 - Red vertical net Koopa
-						!DefaultHPTableSize 00001 ; <- $24 - Green horizontal net Koopa
-						!DefaultHPTableSize 00001 ; <- $25 - Red horizontal net Koopa
-						!DefaultHPTableSize 00001 ; <- $26 - Thwomp
-						!DefaultHPTableSize 00001 ; <- $27 - Thwimp
-						!DefaultHPTableSize 00001 ; <- $28 - Big Boo
-						!DefaultHPTableSize 00001 ; <- $29 - Koopa Kid (note that Ludwig, Morton, Roy, Wendy and Lemmy overrides this.)
-						!DefaultHPTableSize 00001 ; <- $2A - Upside-down Piranha Plant
-						!DefaultHPTableSize 00000 ; <- $2B - Sumo Brother's lightning
-						!DefaultHPTableSize 00000 ; <- $2C - Yoshi egg
-						!DefaultHPTableSize 00000 ; <- $2D - Baby Yoshi
-						!DefaultHPTableSize 00001 ; <- $2E - Spike Top
-						!DefaultHPTableSize 00000 ; <- $2F - Portable springboard
-						!DefaultHPTableSize 00001 ; <- $30 - Dry Bones that throws bones
-						!DefaultHPTableSize 00001 ; <- $31 - Bony Beetle
-						!DefaultHPTableSize 00001 ; <- $32 - Dry Bones that stays on ledges
-						!DefaultHPTableSize 00001 ; <- $33 - Podoboo/vertical fireball
-						!DefaultHPTableSize 00000 ; <- $34 - Boss fireball
-						!DefaultHPTableSize 00000 ; <- $35 - Yoshi
-						!DefaultHPTableSize 00000 ; <- $36 - Unused
-						!DefaultHPTableSize 00001 ; <- $37 - Boo
-						!DefaultHPTableSize 00001 ; <- $38 - Eerie (straight)
-						!DefaultHPTableSize 00001 ; <- $39 - Eerie (wave)
-						!DefaultHPTableSize 00001 ; <- $3A - Urchin (fixed distance)
-						!DefaultHPTableSize 00001 ; <- $3B - Urchin (wall detect)
-						!DefaultHPTableSize 00001 ; <- $3C - Urchin (wall follow)
-						!DefaultHPTableSize 00001 ; <- $3D - Rip Van Fish
-						!DefaultHPTableSize 00000 ; <- $3E - P-switch
-						!DefaultHPTableSize 00001 ; <- $3F - Para-Goomba
-						!DefaultHPTableSize 00001 ; <- $40 - Para-Bomb
-						!DefaultHPTableSize 00000 ; <- $41 - Dolphin (long jump)
-						!DefaultHPTableSize 00000 ; <- $42 - Dolphin (short jump)
-						!DefaultHPTableSize 00000 ; <- $43 - Dolphin (vertical)
-						!DefaultHPTableSize 00001 ; <- $44 - Torpedo Ted
-						!DefaultHPTableSize 00000 ; <- $45 - Directional coins
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $46 - Diggin' Chuck
-						!DefaultHPTableSize 00001 ; <- $47 - Swimming/jumping fish
-						!DefaultHPTableSize 00001 ; <- $48 - Diggin' Chuck's rock
-						!DefaultHPTableSize 00001 ; <- $49 - Growing/shrinking pipe
-						!DefaultHPTableSize 00000 ; <- $4A - Goal Sphere
-						!DefaultHPTableSize 00001 ; <- $4B - Pipe-dwelling Lakitu
-						!DefaultHPTableSize 00001 ; <- $4C - Exploding block
-						!DefaultHPTableSize 00001 ; <- $4D - Monty Mole (ground-dwelling)
-						!DefaultHPTableSize 00001 ; <- $4E - Monty Mole (ledge-dwelling)
-						!DefaultHPTableSize 00001 ; <- $4F - Jumping Piranha Plant
-						!DefaultHPTableSize 00001 ; <- $50 - Jumping Piranha Plant (fireballs)
-						!DefaultHPTableSize 00001 ; <- $51 - Ninji
-						!DefaultHPTableSize 00000 ; <- $52 - Moving Ghost House hole (note: changed to $0185B7 in LM v2.53+)
-						!DefaultHPTableSize 00000 ; <- $53 - Throwblock
-						!DefaultHPTableSize 00000 ; <- $54 - Revolving door for climbing net
-						!DefaultHPTableSize 00000 ; <- $55 - Checkerboard platform (horizontal)
-						!DefaultHPTableSize 00000 ; <- $56 - Flying rock platform (horizontal)
-						!DefaultHPTableSize 00000 ; <- $57 - Checkerboard platform (vertical)
-						!DefaultHPTableSize 00000 ; <- $58 - Flying rock platform (vertical)
-						!DefaultHPTableSize 00000 ; <- $59 - Turnblock bridge (horz/vert)
-						!DefaultHPTableSize 00000 ; <- $5A - Turnblock bridge (horz only)
-						!DefaultHPTableSize 00000 ; <- $5B - Floating brown platform
-						!DefaultHPTableSize 00000 ; <- $5C - Floating checkerboard platform
-						!DefaultHPTableSize 00000 ; <- $5D - Small orange floating platform
-						!DefaultHPTableSize 00000 ; <- $5E - Large orange floating platform
-						!DefaultHPTableSize 00000 ; <- $5F - Swinging brown platform
-						!DefaultHPTableSize 00000 ; <- $60 - Flat switch palace switch
-						!DefaultHPTableSize 00000 ; <- $61 - Skull raft
-						!DefaultHPTableSize 00000 ; <- $62 - Brown line-guided platform
-						!DefaultHPTableSize 00000 ; <- $63 - Brown/checkered line-guided platform
-						!DefaultHPTableSize 00000 ; <- $64 - Line-guided rope mechanism
-						!DefaultHPTableSize 00001 ; <- $65 - Chainsaw (line-guided)
-						!DefaultHPTableSize 00001 ; <- $66 - Upside-down chainsaw (line-guided)
-						!DefaultHPTableSize 00001 ; <- $67 - Grinder (line-guided)
-						!DefaultHPTableSize 00001 ; <- $68 - Fuzzy (line-guided)
-						!DefaultHPTableSize 00001 ; <- $69 - Unused
-						!DefaultHPTableSize 00000 ; <- $6A - Coin game cloud
-						!DefaultHPTableSize 00000 ; <- $6B - Wall springboard (left wall)
-						!DefaultHPTableSize 00000 ; <- $6C - Wall springboard (right wall)
-						!DefaultHPTableSize 00000 ; <- $6D - Invisible solid block
-						!DefaultHPTableSize 00002 ; <- $6E - Dino-Rhino
-						!DefaultHPTableSize 00001 ; <- $6F - Dino-Torch
-						!DefaultHPTableSize 00001 ; <- $70 - Pokey (<-Note that this sprite's HP depends on how many segments, including its head, based on if riding yoshi during spawn, thus this will be overridden at init), don't use this for ambush.
-						!DefaultHPTableSize 00001 ; <- $71 - Super Koopa (red cape)
-						!DefaultHPTableSize 00001 ; <- $72 - Super Koopa (yellow cape)
-						!DefaultHPTableSize 00001 ; <- $73 - Super Koopa (ground/feather)
-						!DefaultHPTableSize 00000 ; <- $74 - Mushroom
-						!DefaultHPTableSize 00000 ; <- $75 - Flower
-						!DefaultHPTableSize 00000 ; <- $76 - Star
-						!DefaultHPTableSize 00000 ; <- $77 - Feather
-						!DefaultHPTableSize 00000 ; <- $78 - 1up mushroom
-						!DefaultHPTableSize 00000 ; <- $79 - Growing vine
-						!DefaultHPTableSize 00000 ; <- $7A - Firework
-						!DefaultHPTableSize 00000 ; <- $7B - Goal tape
-						!DefaultHPTableSize 00000 ; <- $7C - Peach
-						!DefaultHPTableSize 00000 ; <- $7D - P-Balloon
-						!DefaultHPTableSize 00000 ; <- $7E - Flying red coin
-						!DefaultHPTableSize 00000 ; <- $7F - Flying golden mushroom
-						!DefaultHPTableSize 00000 ; <- $80 - Key
-						!DefaultHPTableSize 00000 ; <- $81 - Changing item
-						!DefaultHPTableSize 00000 ; <- $82 - Bonus game sprite
-						!DefaultHPTableSize 00000 ; <- $83 - Flying question block (left)
-						!DefaultHPTableSize 00000 ; <- $84 - Flying question block (back and forth)
-						!DefaultHPTableSize 00001 ; <- $85 - Unused
-						!DefaultHPTableSize 00001 ; <- $86 - Wiggler
-						!DefaultHPTableSize 00000 ; <- $87 - Lakitu's cloud
-						!DefaultHPTableSize 00000 ; <- $88 - Winged cage
-						!DefaultHPTableSize 00000 ; <- $89 - Layer 3 Smash
-						!DefaultHPTableSize 00000 ; <- $8A - Yoshi's House bird
-						!DefaultHPTableSize 00000 ; <- $8B - Puff of smoke from Yoshi's House
-						!DefaultHPTableSize 00000 ; <- $8C - Side exit enable
-						!DefaultHPTableSize 00000 ; <- $8D - Ghost house exit sign and door
-						!DefaultHPTableSize 00000 ; <- $8E - Invisible "Warp Hole"
-						!DefaultHPTableSize 00000 ; <- $8F - Scale platforms
-						!DefaultHPTableSize 00001 ; <- $90 - Large green gas bubble
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $91 - Chargin' Chuck
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $92 - Splittin' Chuck
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $93 - Bouncin' Chuck
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $94 - Whistlin' Chuck
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $95 - Clappin' Chuck
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $96 - Chargin' Chuck (unused)
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $97 - Puntin' Chuck
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $98 - Pitchin' Chuck
-						!DefaultHPTableSize 00001 ; <- $99 - Volcano Lotus
-						!DefaultHPTableSize 00001 ; <- $9A - Sumo Brother
-						!DefaultHPTableSize 00001 ; <- $9B - Hammer Bro.
-						!DefaultHPTableSize 00000 ; <- $9C - Hammer Bro. platform
-						!DefaultHPTableSize 00000 ; <- $9D - Bubble
-						!DefaultHPTableSize 00000 ; <- $9E - Ball 'n' Chain
-						!DefaultHPTableSize 00001 ; <- $9F - Banzai Bill
-						!DefaultHPTableSize 00001 ; <- $A0 - Bowser
-						!DefaultHPTableSize 00001 ; <- $A1 - Bowser's bowling ball
-						!DefaultHPTableSize 00001 ; <- $A2 - MechaKoopa
-						!DefaultHPTableSize 00000 ; <- $A3 - Rotating gray platform
-						!DefaultHPTableSize 00001 ; <- $A4 - Floating spike ball
-						!DefaultHPTableSize 00001 ; <- $A5 - Sparky/Fuzzy (wall follow)
-						!DefaultHPTableSize 00001 ; <- $A6 - Hothead
-						!DefaultHPTableSize 00001 ; <- $A7 - Iggy's ball
-						!DefaultHPTableSize 00001 ; <- $A8 - Blargg
-						!DefaultHPTableSize 00001 ; <- $A9 - Reznor
-						!DefaultHPTableSize 00001 ; <- $AA - Fishbone
-						!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Rex_HPAmount ; <- $AB - Rex
-						!DefaultHPTableSize 00000 ; <- $AC - Wooden spike (down)
-						!DefaultHPTableSize 00000 ; <- $AD - Wooden spike (up)
-						!DefaultHPTableSize 00001 ; <- $AE - Fishin' Boo
-						!DefaultHPTableSize 00001 ; <- $AF - Boo Block
-						!DefaultHPTableSize 00001 ; <- $B0 - Reflecting stream of Boo Buddies
-						!DefaultHPTableSize 00000 ; <- $B1 - Creating/eating block
-						!DefaultHPTableSize 00001 ; <- $B2 - Falling spike
-						!DefaultHPTableSize 00000 ; <- $B3 - Bowser statue fireball
-						!DefaultHPTableSize 00001 ; <- $B4 - Grinder (ground)
-						!DefaultHPTableSize 00001 ; <- $B5 - Falling Podoboo (unused)
-						!DefaultHPTableSize 00001 ; <- $B6 - Reflecting Podoboo
-						!DefaultHPTableSize 00000 ; <- $B7 - Carrot Top Lift (up-right)
-						!DefaultHPTableSize 00000 ; <- $B8 - Carrot Top Lift (up-left)
-						!DefaultHPTableSize 00000 ; <- $B9 - Info Box
-						!DefaultHPTableSize 00000 ; <- $BA - Timed Lift
-						!DefaultHPTableSize 00000 ; <- $BB - Moving castle block
-						!DefaultHPTableSize 00001 ; <- $BC - Bowser statue
-						!DefaultHPTableSize 00001 ; <- $BD - Sliding Blue Koopa
-						!DefaultHPTableSize 00001 ; <- $BE - Swooper
-						!DefaultHPTableSize 00001 ; <- $BF - Mega Mole
-						!DefaultHPTableSize 00000 ; <- $C0 - Sinking gray platform on lava
-						!DefaultHPTableSize 00000 ; <- $C1 - Flying gray turnblocks
-						!DefaultHPTableSize 00001 ; <- $C2 - Blurp
-						!DefaultHPTableSize 00001 ; <- $C3 - Porcu-Puffer
-						!DefaultHPTableSize 00000 ; <- $C4 - Falling gray platform
-						!DefaultHPTableSize 00003 ; <- $C5 - Big Boo Boss
-						!DefaultHPTableSize 00000 ; <- $C6 - Spotlight/disco ball
-						!DefaultHPTableSize 00000 ; <- $C7 - Invisible mushroom
-						!DefaultHPTableSize 00000 ; <- $C8 - Light switch
-				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-				;These are default HP table values for custom sprites. Here, valid custom sprite numbers are $00-$BF (according to pixi's
-				;documentation). Same rules as above.
-				;
-				;Note that this alone does not support sprites whose starting HP differs based on its extra bits/bytes. Which means you need to
-				;edit its init code to set its HP values accordingly rather than just relying on the default values here.
-				;
-				;If total HP mode is being used, along with the aformentioned conditional HP, the uberasm tool code or the spawning indicator
-				;also needs to be modified to deduct how much HP for sprites yet to spawn to properly account for its conditional health.
-				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-					if !Setting_SpriteHP_UsingCustomSprites
-						.DefaultCustSprHP
-						;                    +$00   +$01   +$02   +$03   +$04   +$05   +$06   +$07   +$08   +$09   +$0A   +$0B   +$0C   +$0E   +$0E   +$0F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $00-$0F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $10-$1F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $20-$2F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $30-$3F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $40-$4F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $50-$5F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $60-$6F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $70-$7F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $80-$8F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $90-$9F
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $A0-$AF
-						!DefaultHPTableSize 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001, 00001 ; <- Custom sprite numbers $B0-$BF
+				.Restore
+					LDA !E4,x	;\Restore code
+					AND.b #$10	;/(Even block X position = Feather, and 2 HP)
+				.SetHP
+					BNE ..NonFeathered
+					
+					..Feathered
+						PHA
+						LDA #$02
+						STA !Freeram_SpriteHP_CurrentHPLow,x
+						STA !Freeram_SpriteHP_MaxHPLow,x
+						PLA
+					..NonFeathered
+					RTL
+			ParachuteEnemies: ;>JSL from $01A98E
+				.Restore
+					LDA #$80
+					STA !1540,x
+				.ShowHP
+					BRA DealNoDamage
+		endif
+	;Enemies that don't get killed at all by stomps, but get changes state. The meter will just simply display
+	;without damage
+		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			StompWigglerShowHP: ;>JSL from $02F26B
+				.Restore
+					LDA #$03
+					STA $1DF9|!addr
+				.ShowHP
+					BRA DealNoDamage	;>Wiggler takes no damage, but still display HP.
+			StompDryBonesBonyBeetle: ;>JSL from $01E5FE
+				.Restore
+					LDA #$FF
+					STA !1540,x
+					;They crumble, but it's better to assume no damage, much like Super Paper Mario
+			DealNoDamage:
+				%DealFixedDamage(0)
+					RTL
+		endif
+	;Pokey
+		if !Setting_ModifySprAndDisplayHPOfSMWSpr
+			PokeyInitHP_YoshiHPTable:
+				db $03, $05, $05		;>HP amounts based on riding yoshi. Indexed by $187A.
+			PokeyInitHP: ;>JML from $018554
+				.Restore ;>Y = Riding yoshi flag (for indexing) - #$00 = No, #$01-#$02 = Yes
+					STA !C2,x
+				.IndexHPBasedOnRidingYoshi
+					PHB ;\We are indexing via Y, which cannot have a base address of 24-bits (LDA $xxxxxx,y does not exists)
+					PHK ;|Thus we need to adjust the data bank so it reads the table at the correct address.
+					PLB ;/
+					LDA PokeyInitHP_YoshiHPTable,y
+					STA !Freeram_SpriteHP_CurrentHPLow,x
+					STA !Freeram_SpriteHP_MaxHPLow,x
+					if !Setting_SpriteHP_TwoByte
+						LDA #$00
+						STA !Freeram_SpriteHP_CurrentHPHi,x
+						STA !Freeram_SpriteHP_MaxHPHi,x
 					endif
-		SpriteDeadSmushed: ;>JML from $019AEB
-			BNE .ShowSmushedGfx
-			.Erase
-				STZ !14C8,x
-				JSL !SharedSub_HideHPMeterIfSpriteDespawns ;>Hide the HP meter immidiately.
-				JML $019AF0|!bank
-			.ShowSmushedGfx
-				JML $019AF1|!bank
-		ZeroHPForLava: ;>JML from $019330
-			LDA !14C8,x
-			CMP #$05
-			BEQ .Done		;>Already sinking in lava? Done (it runs every frame while a sprite is sinking, and I cannot allow running this every frame).
-			.ZeroHP ;Zero out the HP only on the first frame $14C8 goes from a non-$05 to a $05.
-				if !Setting_SpriteHP_TwoByte == 0
-					LDA.b #!SpriteHP_MaxHPAndDamageValue
-					STA $00
-				else
-					REP #$20
-					LDA.w #!SpriteHP_MaxHPAndDamageValue
-					STA $00
-					SEP #$20
+					PLB ;>Restore data bank.
+				.BackToSMW
+					JML $01857C|!bank
+			PokeyLostSegment: ;>JSL from $02B80D
+				PHY
+				REP #$20
+				LDA $00 ;>Prevent sprite flickering bug
+				PHA
+				SEP #$20
+				%DealFixedDamage(0)
+				;We are just calling the subroutine for simply switching the meter (dealing 0 damage
+				;would skip the animation like attacking an enemy when immune to). We then adjust the
+				;HP based on the value of $C2, which tracks the pokey segments. Like I said, because of
+				;a bug that causes pokey to not lose a segment but still spawn a segment sprite when a
+				;thrown sprite hits the very top of the sprite, this would've caused a desync between
+				;HP (HP decreases) and number of segments remaining (no segment lost).
+				if and(!Setting_SpriteHP_BarAnimation, !Setting_SpriteHP_BarChangeDelay)
+					LDA.b #!Setting_SpriteHP_BarChangeDelay		;\Freeze damage indicator (this makes the bar animation hangs before decreasing towards current HP fill amount)
+					STA !Freeram_SpriteHP_BarAnimationTimer		;/
 				endif
-				JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter ;>Enemies are just PRONE to falling in lava, even without the player's input. If they're suiciding, no need for HP meter display unless already damaged by player.
-				if !Setting_SpriteHP_VanillaSprite_LavaSink_SoundNumber
-					LDA.b #!Setting_SpriteHP_VanillaSprite_LavaSink_SoundNumber
-					STA !Setting_SpriteHP_VanillaSprite_LavaSink_SoundPort
-				endif
-			.Restore
-				LDA #$05
-				STA !14C8,x
-			.Done
-				RTL
-				
-			%VanillaSubOffScrnFreespaceCode(SubOffscreenXBnk1PreventHPMeterTransfer, $01ACA4) ;>JML from $01AC91
-			%VanillaSubOffScrnFreespaceCode(SubOffscreenXBnk2PreventHPMeterTransfer, $02D090) ;>JML from $02D07D
-			%VanillaSubOffScrnFreespaceCode(SubOffscreenXBnk3PreventHPMeterTransfer, $03B8C2) ;>JML from $03B8AF
+				.CountSegmentBits
+					LDY #$00
+					LDA !C2,x
+					..Loop
+						LSR
+						BCC ...Next
+						INY
+						...Next
+							CMP #$00		;>We compare A, not Y, thus CMP #$00 isn't redundant
+							BNE ..Loop
+					TYA
+					STA !Freeram_SpriteHP_CurrentHPLow,x
+				REP #$20
+				PLA
+				STA $00
+				SEP #$20
+				PLY
+				.Restore
+					LDA.w $02B829,y
+					STA $0D
+					RTL
+		endif
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, notequal(!Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundNumber, 0))
+			PokeyThrownSprSfx: ;JSL from $02B7DB
+				LDA.b #!Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundNumber
+				STA !Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundPort
+				.Restore
+					LDA.w !D8,y
+					SEC
+					RTL
+		endif
+	;Failsafe measures to prevent a potential glitch where the HP meter transfers if a sprite the meter is on becomes a
+	;free slot ($14C8,x == $00), then a newly spawned sprite spawns on the same sprite slot, at the same frame when
+	;smushed.
+		if !Setting_SpriteHP_RemoveOrApplyPatch
+			SpriteDeadSmushed: ;>JML from $019AEB
+				BNE .ShowSmushedGfx
+				.Erase
+					STZ !14C8,x
+					JSL !SharedSub_HideHPMeterIfSpriteDespawns ;>Hide the HP meter immidiately.
+					JML $019AF0|!bank
+				.ShowSmushedGfx
+					JML $019AF1|!bank
+		endif
+	;Sprite sinking in lava
+		if !Setting_SpriteHP_RemoveOrApplyPatch
+			ZeroHPForLava: ;>JML from $019330
+				LDA !14C8,x
+				CMP #$05
+				BEQ .Done		;>Already sinking in lava? Done (it runs every frame while a sprite is sinking, and I cannot allow running this every frame).
+				.ZeroHP ;Zero out the HP only on the first frame $14C8 goes from a non-$05 to a $05.
+					if !Setting_SpriteHP_TwoByte == 0
+						LDA.b #!SpriteHP_MaxHPAndDamageValue
+						STA $00
+					else
+						REP #$20
+						LDA.w #!SpriteHP_MaxHPAndDamageValue
+						STA $00
+						SEP #$20
+					endif
+					JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter ;>Enemies are just PRONE to falling in lava, even without the player's input. If they're suiciding, no need for HP meter display unless already damaged by player.
+					if !Setting_SpriteHP_VanillaSprite_LavaSink_SoundNumber
+						LDA.b #!Setting_SpriteHP_VanillaSprite_LavaSink_SoundNumber
+						STA !Setting_SpriteHP_VanillaSprite_LavaSink_SoundPort
+					endif
+				.Restore
+					LDA #$05
+					STA !14C8,x
+				.Done
+					RTL
+		endif
+	;SubOffScreen modifications
+		%VanillaSubOffScrnFreespaceCode(SubOffscreenXBnk1PreventHPMeterTransfer, $01ACA4) ;>JML from $01AC91
+		%VanillaSubOffScrnFreespaceCode(SubOffscreenXBnk2PreventHPMeterTransfer, $02D090) ;>JML from $02D07D
+		%VanillaSubOffScrnFreespaceCode(SubOffscreenXBnk3PreventHPMeterTransfer, $03B8C2) ;>JML from $03B8AF
 		SubOffScrnHandleHPMeter:
 			.HandleTotalHPAnimation
 				;Plays the bar animation for total HP when enemies despawn via falling off the level
@@ -1926,76 +2325,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			.HideHPMeterImmidiately
 				JSL !SharedSub_HideHPMeterIfSpriteDespawns
 				RTS
-	endif
-	if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
-		DeathAnimationFlatten:	;>JSL from $01A9D3
-			.DisplayOneHP
-				JSR ZeroOutHPOfOneShotSprites
-			.Restore
-				LDA #$03
-				STA !14C8,x
-			RTL
-		TransformWhenStomped: 	;>JSL from $01A99B
-			;For Winged Koopas at $08-$0C and a winged Galoomba $10
-			;This also executes when Dino Rhino turns into Dino Torch
-			.ShowHP
-				PHA
-				%DealFixedDamage(1)
-				PLA
-			.Restore
-				;Restore has to be done towards end due to A being needed.
-				if !sa1 == 0
-					STA $9E,x
-				else
-					STA.b (!sprite_num_pointer)
-				endif
-				LDA !15F6,x
-				RTL
-		FeatherSuperKoopaInit: ;>JSL from $018531
-			.Default1HP
-				LDA #$01
-				STA !Freeram_SpriteHP_CurrentHPLow,x
-				STA !Freeram_SpriteHP_MaxHPLow,x
-				if !Setting_SpriteHP_TwoByte
-					LDA #$00
-					STA !Freeram_SpriteHP_CurrentHPHi,x
-					STA !Freeram_SpriteHP_MaxHPHi,x
-				endif
-			.Restore
-				LDA !E4,x	;\Restore code
-				AND.b #$10	;/(Even block X position = Feather, and 2 HP)
-			.SetHP
-				BNE ..NonFeathered
-				
-				..Feathered
-					PHA
-					LDA #$02
-					STA !Freeram_SpriteHP_CurrentHPLow,x
-					STA !Freeram_SpriteHP_MaxHPLow,x
-					PLA
-				..NonFeathered
-				RTL
-		ParachuteEnemies: ;>JSL from $01A98E
-			.Restore
-				LDA #$80
-				STA !1540,x
-			.ShowHP
-				BRA DealNoDamage
-			
-		StompWigglerShowHP: ;>JSL from $02F26B
-			.Restore
-				LDA #$03
-				STA $1DF9|!addr
-			.ShowHP
-				BRA DealNoDamage	;>Wiggler takes no damage, but still display HP.
-		StompDryBonesBonyBeetle: ;>JSL from $01E5FE
-			.Restore
-				LDA #$FF
-				STA !1540,x
-				;They crumble, but it's better to assume no damage, much like Super Paper Mario
-		DealNoDamage:
-			%DealFixedDamage(0)
-				RTL
+	;Subroutine used by most of the hijacks here
 		ZeroOutHPOfOneShotSprites:
 			;For sprites that should not have HP (blacklisted), simply check if max HP == 0.
 			;This code runs when sprites are instantly-killed via vanilla routines.
@@ -2018,504 +2348,209 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				JSL !SharedSub_SpriteHPDamage			;/
 			.Done
 			RTS
-		StunnedKoopaShowHP: ;>JSL from $01AA14
-			LDA !14C8,x			;\If enemy is stunned or already dying, don't force HP bar to this enemy.
-			CMP #$08			;|
-			BNE .Restore			;/
-			.Display
-				%DealFixedDamage(0)
-			.Restore
-				;We need the value of Y after this is done.
-				if !Setting_SpriteHP_Koopas_ClassicBehavior != 0
-					LDA #$FF
-				else
-					LDA #$02
-				endif
-				if !sa1 == 0
-					LDY $9E,x
-				else
-					LDY !sprite_num_cache
-				endif
-				RTL
-		YoshiEatsSprite: ;>JSL from $01A28B and $03C032
-			.Restore
-				LDA #$00
-				STA !14C8,y
-			.HideMeterPreventTransfer
-				PHX
-				TYX
-				JSL !SharedSub_HideHPMeterIfSpriteDespawns
-				PLX
-			.HandleTotalModeAnimation
-				if and(and(notequal(!Setting_SpriteHP_TotalHPMode, 0), notequal(!Setting_SpriteHP_BarAnimation, 0)), notequal(!Setting_SpriteHP_BarChangeDelay, 0))
-					LDA !Freeram_SpriteHP_MeterState
-					CMP.b #!sprite_slots*2
-					BCC ..No
-					CMP.b #(!sprite_slots*2)+2
-					BCS ..No
-					LDA.b #!Setting_SpriteHP_BarChangeDelay
-					STA !Freeram_SpriteHP_BarAnimationTimer
-					
-					..No
-				endif
-			RTL
-		if !Setting_SpriteHP_Koopas_ClassicBehavior == 0
-			TransferHPFromKoopaToShelllessKoopa: ;>JSL from $0196F6
-				;$15E9 = The index of the in-shell koopa/empty shell. $15E9 is also at this value.
-				;X and Y = The index of newly spawned sprite - shell-less koopa
-				.Restore
-					JSL $07F7D2|!bank
-					LDX $15E9|!addr
-				.CheckIfMeterIsOnKoopa
-					JSL !SharedSub_SpriteHPGetSlotIndex
-					TXA
-					CMP !Scratchram_SpriteHP_SpriteSlotToDisplay
-					BNE .TransferHPValues						;>If HP meter isn't on the enemy that the player just jumped on or is stunned in their shells and unstun themselves, skip meter switch.
-				.SwitchMeter
-					TYA											;\Switch meter to the shell-less koopa (note that since these enemies have 1HP, we don't need bar animation)
-					STA !Freeram_SpriteHP_MeterState			;/
-				.TransferHPValues
-					;This prevents an issue where if the player jumps on a winged koopa, then jumped on the now-transformed koopa, it wouldn't have its max HP reduced, causing the bar
-					;to go from 50% to 100% because it went from 1/2HP to 1/1HP. This is done by transfering HP from the shell to the spawned shell-less koopa and making the shell to have 1/1HP
-					;(will bug out if somehow you jump on a green paratroopa (sprite $09) to spawn a green shell-less koopa without transforming into a regular green koopa (sprite $04))
-					JSR TransferHPBetweenKoopaAndShell
-				.Done
-					RTL
-		endif
-		TransferHPFromShelllessKoopaToKoopa: ;>JSL from $018AC9
-			;X = Index of the shell-less koopa entering an empty shell. $15E9 is also at this value.
-			;Y = Index of the shell the koopa is entering
-			.CheckIfMeterIsOnShelllessKoopa
-				JSL !SharedSub_SpriteHPGetSlotIndex
-				LDY !1594,x
-				TXA
-				CMP !Scratchram_SpriteHP_SpriteSlotToDisplay
-				BNE .NoSwitchMeter			;>If the HP meter isn't on the shell-less koopa, skip (just transfer HP values)
-			.SwitchMeter
-				TYA												;\Switch meter to the shell (which will turn into a regular koopa)
-				STA !Freeram_SpriteHP_MeterState				;/
-				if and(!SharedSubUseFlag_UsingGraphicalBarRoutines, !SharedSubUseFlag_SpriteHPRemoveRecordEffect)
-					JSR .HealthTransfer ;>Transfer HP first so the subroutine SharedSub_SpriteHPRemoveRecordEffect gets the proper HP amount.
-					PHY
-					JSL !SharedSub_SpriteHPRemoveRecordEffect ;>This prevents an issue where if player guides a 1/2HP shell-less koopa into sprite $DF ($09 stunned).
-					PLY
-					BRA .Restore
-				endif
-			.NoSwitchMeter
-				JSR .HealthTransfer
-			.Restore
-				%JSLRTS($01AC80|!bank, $01AD06|!bank)
-					;^OffScrEraseSprite, the subroutine called to erase the shell-less koopa without permanently erasing it.
-					; Must be called AFTER transfering HP meter display to the koopa/shell sprite (because it is hijacked
-					; at $01AC91 to prevent potential HP transfer should a sprite despawns and a new sprite spawns on the
-					; same slot at the same frame). If this is called earlier, then the HP meter would disappear instead
-					; of switching.
-				LDY !1594,x
-				RTL
-
-			.HealthTransfer
-				..CheckIfGreenParatroopaShell
-					;This code handles a situation where a 1 HP shell-less koopa enters a koopa shell that
-					;ignores special world completion, Lunar magic Sprite $DF (it's actually sprite $09,
-					;the Green Bouncing Paratroopa, in its carrable state).
-					;
-					;Without this, if a koopa enters this shell, his HP will not be "updated" to having 2/2 HP,
-					;resulting in having 1/1 HP and showing 0/1 HP (without dying) when removed from its shell.
-					if !Setting_SpriteHP_UsingCustomSprites
-						if !sa1 == 0
-							PHX
-							TYX
-							LDA !7FAB10,x ;>In LoROM, a 24-bit address representing the sprite extra bit is being used, and opcodes using long-addressing index Y (LDA $xxxxxx,y) does not exist.
-							PLX
-						else
-							LDA !7FAB10,y
-						endif
-						AND.b #%00001000			;\If it's not the shell that is a green paratroopa, allow HP transfer
-						BNE ..TransferHPValues		;|
-					endif
-					if !sa1
-						LDA !9E,y					;|
+	;Bosses
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
+			ReznorIntroFill: ;>JML from $039872
+				.IntroFill
+					if !Setting_SpriteHP_TotalHPMode == 0
+						JSL !SharedSub_SpriteHPIntroEffect
 					else
-						LDA $009E,y
+						JSL !SharedSub_SpritesTotalHPIntroEffect
 					endif
-					CMP #$09					;|
-					BNE ..TransferHPValues		;/
-				..ShellLessBecommingGreenParatroopa ;\Switch the HP display from 1/1 HP to 2/2.
-					BRA ..Done
-				..TransferHPValues
-					JSR TransferHPBetweenKoopaAndShell
-				..Done
-					RTS
-		TransferHPBetweenKoopaAndShell:
-			;Input:
-			; - X: Sprite slot that the current sprite to transer HP from (will use $00 to store due to Y-indexed long-addressing not existing).
-			; - Y: Sprite slot that the current sprite is interacting with or a newly spawned sprite to transfer HP to.
-			LDA !Freeram_SpriteHP_CurrentHPLow,x
-			TYX
-			STA !Freeram_SpriteHP_CurrentHPLow,x
-			LDX $15E9|!addr
-			LDA !Freeram_SpriteHP_MaxHPLow,x
-			TYX
-			STA !Freeram_SpriteHP_MaxHPLow,x
-			if !Setting_SpriteHP_TwoByte
-				LDX $15E9|!addr
-				LDA !Freeram_SpriteHP_CurrentHPHi,x
-				TYX
-				STA !Freeram_SpriteHP_CurrentHPHi,x
-				LDX $15E9|!addr
-				LDA !Freeram_SpriteHP_MaxHPHi,x
-				TYX
-				STA !Freeram_SpriteHP_MaxHPHi,x
-			endif
-			LDX $15E9|!addr
-;			LDA #$01	;>These scrapped to prevent fill animation from being set to 100% when a shell-less koopa, removed from paratroopa, enters a shell
-;			STA !Freeram_SpriteHP_CurrentHPLow,x
-;			STA !Freeram_SpriteHP_MaxHPLow,x
-;			if !Setting_SpriteHP_TwoByte
-;				LDA #$00
-;				STA !Freeram_SpriteHP_CurrentHPHi,x
-;				STA !Freeram_SpriteHP_MaxHPHi,x
-;			endif
-			RTS
-	endif
-	if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
-		DeleteIfBelowLvl:
-			LDA $5B
-			LSR
-			BCC .HorizontalLevel
-			.VerticalLevel
-				LDA #$E0            ;\ $00 (16 bit) = bottom of vertical level
-				STA $00             ;|
-				LDA $5F             ;|
-				DEC                 ;|
-				STA $01             ;/
-				BRA .CheckPosition
-			.HorizontalLevel
-				if !EXLEVEL == 0
-					; LM <= 2.53
-					LDA #$E0            ;\ $00 (16 bit) = bottom of horizontal level
-					STA $00             ;|
-					LDA #$01            ;|
-					STA $01             ;/
-				else
-					; LM >= 3.00
-					REP #$20            ;\ $00 (16 bit) = bottom of horizontal level
-					LDA $13D7|!addr     ;|
-					SEC                 ;|
-					SBC #$0010          ;|
-					STA $00             ;/
-					SEP #$20
-				endif
-			.CheckPosition
-				LDA !14D4,x         ;\ Sprite Y position
-				XBA                 ;|
-				LDA !D8,x           ;/
-				REP #$20
-				STA $02             ;> $02 (16 bit) = Sprite's Y pos
-				CMP $00             ;> Bottom of vertical level
-				BPL .Delete         ;> Delete if below the bottom of vertical level (or past the top).
-				SEP #$20
-			.CheckSprite
-				LDA !9E,x
-				CMP #$20            ;\ Magikoopa magic
-				BEQ ..Magic         ;/
-				CMP #$1C            ;\ Bullet Bill (if upwards one goes above vertical level)
-				BEQ ..BulletBill    ;/
-				;CMP #$xx            ;\ If any more smw sprites are to be found that were bugged.
-				;BEQ ..Sprite1       ;|
-				;CMP #$xx            ;|
-				;BEQ ..Sprite2       ;/
-				RTL
-
-				..Magic
-				..BulletBill
-					REP #$20
-					LDA $02             ;\ Y pos onscreen
-					SEC                 ;|
-					SBC $1C             ;/
-					CMP #$FF80
-					BMI .Delete
-					SEP #$20
-					RTL
-
-			.Delete
-				SEP #$20
-				STZ !14C8,x         ;> Delete if below level.
-				JSL !SharedSub_HideHPMeterIfSpriteDespawns ;>And prevent potential HP meter transfer if a new sprite spawns on this slot at the same frame.
-			.NoDelete
-				RTL
-	endif
-	if !Setting_ModifySprAndDisplayHPOfSMWSpr
-		PokeyInitHP_YoshiHPTable:
-			db $03, $05, $05		;>HP amounts based on riding yoshi. Indexed by $187A.
-		PokeyInitHP: ;>JML from $018554
-			.Restore ;>Y = Riding yoshi flag (for indexing) - #$00 = No, #$01-#$02 = Yes
-				STA !C2,x
-			.IndexHPBasedOnRidingYoshi
-				PHB ;\We are indexing via Y, which cannot have a base address of 24-bits (LDA $xxxxxx,y does not exists)
-				PHK ;|Thus we need to adjust the data bank so it reads the table at the correct address.
-				PLB ;/
-				LDA PokeyInitHP_YoshiHPTable,y
-				STA !Freeram_SpriteHP_CurrentHPLow,x
-				STA !Freeram_SpriteHP_MaxHPLow,x
-				if !Setting_SpriteHP_TwoByte
-					LDA #$00
-					STA !Freeram_SpriteHP_CurrentHPHi,x
-					STA !Freeram_SpriteHP_MaxHPHi,x
-				endif
-				PLB ;>Restore data bank.
-			.BackToSMW
-				JML $01857C|!bank
-		PokeyLostSegment: ;>JSL from $02B80D
-			PHY
-			REP #$20
-			LDA $00 ;>Prevent sprite flickering bug
-			PHA
-			SEP #$20
-			%DealFixedDamage(0)
-			;We are just calling the subroutine for simply switching the meter (dealing 0 damage
-			;would skip the animation like attacking an enemy when immune to). We then adjust the
-			;HP based on the value of $C2, which tracks the pokey segments. Like I said, because of
-			;a bug that causes pokey to not lose a segment but still spawn a segment sprite when a
-			;thrown sprite hits the very top of the sprite, this would've caused a desync between
-			;HP (HP decreases) and number of segments remaining (no segment lost).
-			if and(!Setting_SpriteHP_BarAnimation, !Setting_SpriteHP_BarChangeDelay)
-				LDA.b #!Setting_SpriteHP_BarChangeDelay		;\Freeze damage indicator (this makes the bar animation hangs before decreasing towards current HP fill amount)
-				STA !Freeram_SpriteHP_BarAnimationTimer		;/
-			endif
-			.CountSegmentBits
-				LDY #$00
-				LDA !C2,x
-				..Loop
-					LSR
-					BCC ...Next
-					INY
-					...Next
-						CMP #$00		;>We compare A, not Y, thus CMP #$00 isn't redundant
-						BNE ..Loop
-				TYA
-				STA !Freeram_SpriteHP_CurrentHPLow,x
-			REP #$20
-			PLA
-			STA $00
-			SEP #$20
-			PLY
-			.Restore
-				LDA.w $02B829,y
-				STA $0D
-				RTL
-	endif
-	if and(!Setting_SpriteHP_RemoveOrApplyPatch, notequal(!Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundNumber, 0))
-		PokeyThrownSprSfx: ;JSL from $02B7DB
-			LDA.b #!Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundNumber
-			STA !Setting_SpriteHP_VanillaSprite_Pokey_Damage_SoundPort
-			.Restore
-				LDA.w !D8,y
-				SEC
-				RTL
-	endif
-	if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
-		DamageBigBooBoss: ;>JSL from $038233
-			%IncreaseDamageCounter(!1534, !Setting_SpriteHP_VanillaSprite_BigBooBoss_ThrownItemDamage, !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount)
-			.Restore
-				LDA #$28
-				STA $1DFC|!addr
-				RTL
-		BigBooBossHitCountToHP: ;>JML from $0380A2
-			%ConvertDamageAmountToHP(!1534, !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount)
-			%IntroFill(!1594)
-			.Restore
-				LDA !14C8,x
-				CMP #$08
-				BNE ..Return0380D4
-				JML $0380A6|!bank
-				..Return0380D4
-					JML $0380D4|!bank
-		DamageWendyLemmy: ;>JSL from $03CECB
-			%IncreaseDamageCounter(!1534, !Setting_SpriteHP_VanillaSprite_WendyLemmy_StompDamage, !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount)
-			.Restore
-				LDA #$28
-				STA $1DFC|!addr
-				RTL
-		WendyLemmyHitCountToHP: ;>JSL from $03CC14
-			%ConvertDamageAmountToHP(!1534, !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount)
-			.HandleIntroFill
-				if !Setting_SpriteHP_BarAnimation
-					LDA !Ram_WendyLemmyIntroFlag
-					CMP #$25
-					BNE ..NoIntroFill
-					LDA #$00
-					STA !Ram_WendyLemmyIntroFlag
-					TXA
-					CLC
-					ADC.b #!sprite_slots
-					STA !Freeram_SpriteHP_MeterState
-					LDA #$00
-					STA !Freeram_SpriteHP_BarAnimationFill
-					if !Setting_SpriteHP_BarChangeDelay
-						STA !Freeram_SpriteHP_BarAnimationTimer
-					endif
-					..NoIntroFill
-				else
-					LDA !Ram_WendyLemmyIntroFlag
-					CMP #$25
-					BNE ..NoIntroFill
-					LDA #$00
-					STA !Ram_WendyLemmyIntroFlag
-					TXA
-					STA !Freeram_SpriteHP_MeterState
-					
-					..NoIntroFill
-				endif
-			.Restore
-				PHK				;\JSL-RTS trick.
-				PER $0006
-				PEA $827E
-				JML $03D484|!bank		;>Graphics routines, had to do the JSL-RTS trick because freespace code may be in different banks.
-				LDA !14C8,x
-			RTL
-		FireballDamageLudwigMortonRoy: ;>JSL from $01D3F3
-			;Thankfully, there is no delay damage for fireball damage, since the developers
-			;programmed damage that makes the boss "flinch" or "stun" would apply damage AFTER
-			;the boss "un-stun" itself.
-			%IncreaseDamageCounter(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_FireballDamage, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
-			if !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_Damage_SoundNumber != $00
-				LDA.b #!Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_Damage_SoundNumber	;\SFX
-				STA !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_Damage_SoundPort		;/
-			endif
-			RTL
-		LudwigMortonRoyHitCountToHP: ;>JSL from $01CDAB
-			%ConvertDamageAmountToHP(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
-			%IntroFill(!1510)
-			.Restore
-				STZ $13FB|!addr
-				LDA !1602,x
-				RTL
-		StompDamageLudwigMortonRoy: ;>JSL from $01D3AB
-			%IncreaseDamageCounter(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_StompDamage, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
-			.Restore
-				LDA #$28
-				STA $1DFC|!addr
-				RTL
-		ReznorIntroFill: ;>JML from $039872
-			.IntroFill
-				if !Setting_SpriteHP_TotalHPMode == 0
-					JSL !SharedSub_SpriteHPIntroEffect
-				else
-					JSL !SharedSub_SpritesTotalHPIntroEffect
-				endif
-			.NoUnloadedSprites
-				if !Setting_SpriteHP_TotalHPMode
-					LDA #$00
-					if !Setting_SpriteHP_TotalHPMode == 2
-						STA !Freeram_SpriteHP_TotalHPOfUnloadedSprites ;>There is never additional enemies during a Reznor fight yet to spawn.
-					endif
-					if !Setting_SpriteHP_TwoByte
+				.NoUnloadedSprites
+					if !Setting_SpriteHP_TotalHPMode
+						LDA #$00
 						if !Setting_SpriteHP_TotalHPMode == 2
-							STA !Freeram_SpriteHP_TotalHPOfUnloadedSprites+1 ;\Rid high bytes
+							STA !Freeram_SpriteHP_TotalHPOfUnloadedSprites ;>There is never additional enemies during a Reznor fight yet to spawn.
 						endif
-						STA !Freeram_SpriteHP_TotalMaxHP+1               ;/
+						if !Setting_SpriteHP_TwoByte
+							if !Setting_SpriteHP_TotalHPMode == 2
+								STA !Freeram_SpriteHP_TotalHPOfUnloadedSprites+1 ;\Rid high bytes
+							endif
+							STA !Freeram_SpriteHP_TotalMaxHP+1               ;/
+						endif
+						LDA #$04
+						STA !Freeram_SpriteHP_TotalMaxHP
 					endif
-					LDA #$04
-					STA !Freeram_SpriteHP_TotalMaxHP
-				endif
-			.Restore
-				CPX #$07
-				BNE ..CODE_03987E
-				JML $039876|!bank
-				..CODE_03987E
-					JML $03987E|!bank
-		if !Setting_SpriteHP_TotalHPMode
-			ReznorDeadTotalHPUpdate: ;>JSL from $039ABB
-				PHX
-				%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
-				PLX
 				.Restore
-					LDA #$03
-					STA $1DF9|!addr
-					RTL
-		endif
-		if !Setting_SpriteHP_TotalHPMode == 0
-			ReznorDeadTransferHPToDying: ;>JSL from $039AF2
-				%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
-				.Restore
-					LDA #$C0
-					STA !AA,x
-					RTL
-		endif
-		ReznorDefeatedClearHPMeter: ;>JSL from $0398E1
-			LDA #$FF
-			STA !Freeram_SpriteHP_MeterState
-			.Restore
+					CPX #$07
+					BNE ..CODE_03987E
+					JML $039876|!bank
+					..CODE_03987E
+						JML $03987E|!bank
+			if !Setting_SpriteHP_TotalHPMode
+				ReznorDeadTotalHPUpdate: ;>JSL from $039ABB
+					PHX
+					%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
+					PLX
+					.Restore
+						LDA #$03
+						STA $1DF9|!addr
+						RTL
+			endif
+			if !Setting_SpriteHP_TotalHPMode == 0
+				ReznorDeadTransferHPToDying: ;>JSL from $039AF2
+					%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
+					.Restore
+						LDA #$C0
+						STA !AA,x
+						RTL
+			endif
+			ReznorDefeatedClearHPMeter: ;>JSL from $0398E1
 				LDA #$FF
-				STA $1493|!addr
+				STA !Freeram_SpriteHP_MeterState
+				.Restore
+					LDA #$FF
+					STA $1493|!addr
+					RTL
+			DamageBigBooBoss: ;>JSL from $038233
+				%IncreaseDamageCounter(!1534, !Setting_SpriteHP_VanillaSprite_BigBooBoss_ThrownItemDamage, !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount)
+				.Restore
+					LDA #$28
+					STA $1DFC|!addr
+					RTL
+			BigBooBossHitCountToHP: ;>JML from $0380A2
+				%ConvertDamageAmountToHP(!1534, !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount)
+				%IntroFill(!1594)
+				.Restore
+					LDA !14C8,x
+					CMP #$08
+					BNE ..Return0380D4
+					JML $0380A6|!bank
+					..Return0380D4
+						JML $0380D4|!bank
+			DamageWendyLemmy: ;>JSL from $03CECB
+				%IncreaseDamageCounter(!1534, !Setting_SpriteHP_VanillaSprite_WendyLemmy_StompDamage, !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount)
+				.Restore
+					LDA #$28
+					STA $1DFC|!addr
+					RTL
+			WendyLemmyHitCountToHP: ;>JSL from $03CC14
+				%ConvertDamageAmountToHP(!1534, !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount)
+				.HandleIntroFill
+					if !Setting_SpriteHP_BarAnimation
+						LDA !Ram_WendyLemmyIntroFlag
+						CMP #$25
+						BNE ..NoIntroFill
+						LDA #$00
+						STA !Ram_WendyLemmyIntroFlag
+						TXA
+						CLC
+						ADC.b #!sprite_slots
+						STA !Freeram_SpriteHP_MeterState
+						LDA #$00
+						STA !Freeram_SpriteHP_BarAnimationFill
+						if !Setting_SpriteHP_BarChangeDelay
+							STA !Freeram_SpriteHP_BarAnimationTimer
+						endif
+						..NoIntroFill
+					else
+						LDA !Ram_WendyLemmyIntroFlag
+						CMP #$25
+						BNE ..NoIntroFill
+						LDA #$00
+						STA !Ram_WendyLemmyIntroFlag
+						TXA
+						STA !Freeram_SpriteHP_MeterState
+						
+						..NoIntroFill
+					endif
+				.Restore
+					PHK				;\JSL-RTS trick.
+					PER $0006
+					PEA $827E
+					JML $03D484|!bank		;>Graphics routines, had to do the JSL-RTS trick because freespace code may be in different banks.
+					LDA !14C8,x
 				RTL
-		IggyLarryIntroFill: ;>JSL from $01CD56
-			JSL !SharedSub_SpriteHPIntroEffect
-			.Restore
-				JSL $00FCF5|!bank
+			FireballDamageLudwigMortonRoy: ;>JSL from $01D3F3
+				;Thankfully, there is no delay damage for fireball damage, since the developers
+				;programmed damage that makes the boss "flinch" or "stun" would apply damage AFTER
+				;the boss "un-stun" itself.
+				%IncreaseDamageCounter(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_FireballDamage, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
+				if !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_Damage_SoundNumber != $00
+					LDA.b #!Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_Damage_SoundNumber	;\SFX
+					STA !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_Damage_SoundPort		;/
+				endif
 				RTL
-		IggyLarryDeath: ;>JSL from $01FB60
-			%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
-			.Restore
-				LDA #$20
-				STA $1DFC|!addr
-				RTL
-		IggyLarryJumped: ;>JSL from $01FCCE
-			%DealFixedDamage(0) ;>Make it so when a boss is bounced on, merely show its HP.
-			.Restore
-				LDA #$28
-				STA $1DFC|!addr
-				RTL
-		IggyLarryHitByFireball: ;>JSL from $01FD40
-			%DealFixedDamage(0) ;>Make it so when a boss is hit by fireball, merely show its HP.
-			.Restore
-				LDA.b #!Setting_SpriteHP_VanillaSprite_IggyLarry_Push_SoundNumber
-				STA !Setting_SpriteHP_VanillaSprite_IggyLarry_Push_SoundPort
-				RTL
-		IggyLarryHitByCape: ;>JML from $01FCBA
-			.Restore
-				JSL $03B72B|!bank ;>Check for contact between Boss and Mario...
-				BCC ..HandleFireball ;>If not, handle fireball and the newly added cape interaction (but this only handles switching the HP meter)
-				JML $01FCC0|!bank ;>Return as normal
-				
-				..HandleFireball
-					%JSLRTS($01FD0A|!bank, $018021|!bank)
-			.HandleCape
-				;Note to self: Iggy/Larry hitbox clipping info is hitbox B.
-				;
-				;We need the cape hitbox in A (which is custom-written due to $029696 lacking a vertical displacement)
-				;The cape hitbox, unlike to most other sprites, is just a ~48x8 px dimension centered on the player.
-				;Also note that the player, fireball, and cape hitboxes must be using XY pos relative to the screen,
-				;not their level-absolute XY pos.
-				LDA $19				;\Not cape, then return
-				CMP #$02			;|
-				BNE ..Done			;/
-				LDA $140D|!addr		;\Needs a Cape + either a spin jump or a cape spin
-				ORA $14A6|!addr		;|
-				BEQ ..Done			;/
-				LDA $7E				;\X position
-				SEC					;|
-				SBC #$10			;|
-				STA $04				;|
-				LDA $7F				;|
-				SBC #$00			;|
-				STA $0A				;/
-				LDA $80				;\Y position
-				CLC					;|
-				ADC #$10			;|
-				STA $05				;|
-				LDA $81				;|
-				ADC #$00			;|
-				STA $0B				;/
-				LDA #$30			;\Width
-				STA $06				;/
-				LDA #$08			;\Height
-				STA $07				;/
-				JSL $03B72B|!bank	;>Check Contact
-				BCC ..Done
-				..ShowHP
-					%DealFixedDamage(0)
-				..Done
-					JML $01FD4F|!bank
-	endif
+			LudwigMortonRoyHitCountToHP: ;>JSL from $01CDAB
+				%ConvertDamageAmountToHP(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
+				%IntroFill(!1510)
+				.Restore
+					STZ $13FB|!addr
+					LDA !1602,x
+					RTL
+			StompDamageLudwigMortonRoy: ;>JSL from $01D3AB
+				%IncreaseDamageCounter(!1626, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_StompDamage, !Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_HPAmount)
+				.Restore
+					LDA #$28
+					STA $1DFC|!addr
+					RTL
+			IggyLarryIntroFill: ;>JSL from $01CD56
+				JSL !SharedSub_SpriteHPIntroEffect
+				.Restore
+					JSL $00FCF5|!bank
+					RTL
+			IggyLarryDeath: ;>JSL from $01FB60
+				%DealFixedDamage(!SpriteHP_MaxHPAndDamageValue)
+				.Restore
+					LDA #$20
+					STA $1DFC|!addr
+					RTL
+			IggyLarryJumped: ;>JSL from $01FCCE
+				%DealFixedDamage(0) ;>Make it so when a boss is bounced on, merely show its HP.
+				.Restore
+					LDA #$28
+					STA $1DFC|!addr
+					RTL
+			IggyLarryHitByFireball: ;>JSL from $01FD40
+				%DealFixedDamage(0) ;>Make it so when a boss is hit by fireball, merely show its HP.
+				.Restore
+					LDA.b #!Setting_SpriteHP_VanillaSprite_IggyLarry_Push_SoundNumber
+					STA !Setting_SpriteHP_VanillaSprite_IggyLarry_Push_SoundPort
+					RTL
+			IggyLarryHitByCape: ;>JML from $01FCBA
+				.Restore
+					JSL $03B72B|!bank ;>Check for contact between Boss and Mario...
+					BCC ..HandleFireball ;>If not, handle fireball and the newly added cape interaction (but this only handles switching the HP meter)
+					JML $01FCC0|!bank ;>Return as normal
+					
+					..HandleFireball
+						%JSLRTS($01FD0A|!bank, $018021|!bank)
+				.HandleCape
+					;Note to self: Iggy/Larry hitbox clipping info is hitbox B.
+					;
+					;We need the cape hitbox in A (which is custom-written due to $029696 lacking a vertical displacement)
+					;The cape hitbox, unlike to most other sprites, is just a ~48x8 px dimension centered on the player.
+					;Also note that the player, fireball, and cape hitboxes must be using XY pos relative to the screen,
+					;not their level-absolute XY pos.
+					LDA $19				;\Not cape, then return
+					CMP #$02			;|
+					BNE ..Done			;/
+					LDA $140D|!addr		;\Needs a Cape + either a spin jump or a cape spin
+					ORA $14A6|!addr		;|
+					BEQ ..Done			;/
+					LDA $7E				;\X position
+					SEC					;|
+					SBC #$10			;|
+					STA $04				;|
+					LDA $7F				;|
+					SBC #$00			;|
+					STA $0A				;/
+					LDA $80				;\Y position
+					CLC					;|
+					ADC #$10			;|
+					STA $05				;|
+					LDA $81				;|
+					ADC #$00			;|
+					STA $0B				;/
+					LDA #$30			;\Width
+					STA $06				;/
+					LDA #$08			;\Height
+					STA $07				;/
+					JSL $03B72B|!bank	;>Check Contact
+					BCC ..Done
+					..ShowHP
+						%DealFixedDamage(0)
+					..Done
+						JML $01FD4F|!bank
+		endif

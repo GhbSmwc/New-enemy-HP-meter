@@ -3,8 +3,12 @@ Number of items on main folder: 9
 Version history (finally, ordered from recent to oldest, version numbers are subversion and not decimal-
 fraction based (8.9, then 8.10 rather than 9.0)):
 ---------------------------------------------------------------------------------------------------------------
+12/06/2026 3.0.1
+ - Did some re-arrangements on the freespace code to be the same order as the autoclean hijacks.
+ - Fixed several issues when having define "!Setting_SpriteHP_DisplayHPOfSMWSprites" set to 0
+   and define "!Setting_SpriteHP_RemoveOrApplyPatch" set to 1 may cause issues.
 
-06/14/2026 3.0.0
+06/14/2026 to 12/05/2026 3.0.0
  - Features added:
  -- Most sprites now have default HP values during spawn (calling subroutine "ZeroSpriteTables", which is
     $07F722), rather than init. This also optionally supports custom sprites (which you no longer need to have
@@ -35,9 +39,12 @@ fraction based (8.9, then 8.10 rather than 9.0)):
  --- Added HP display for Iggy and Larry (have 1HP, only 0HP when fallen into lava), thus all 7 Koopalings are
      now complete.
  --- Added optional sound effect for when sprites sink in lava.
+ ---- Added a subroutine varient of "SpriteHPDamage", "SpriteHPDamageNoAutoSwitchMeter", which does the same
+      thing but does not automatically show the enemy's HP if it haven't already. This is useful if an enemy
+      takes damage not caused by the player, such as the aforementioned enemies falling into lava.
  --- Added variable-length graphical bar, based on maximum HP thresholds or for certain sprite numbers. This is
-     useful if you wanted health bars that vary in length depending on if its a regular enemy, miniboss, or main
-     boss.
+     useful if you wanted health bars that vary in length depending on if its a regular enemy, miniboss, or
+     main boss.
  --- Added names for enemies (both regular and total HP mode).
  - Readme instruction on adding incsrc to include defines now lets user easily adjust how many subfolders deep.
  - Fixes

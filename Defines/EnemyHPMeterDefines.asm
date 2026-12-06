@@ -395,101 +395,108 @@
 		;Use only mentioned values, unless stated otherwise. Having these turned off will COMPLETELY revert back
 		;to original format including the fireball and stomp damage jank (see readme under "...from a damage counter").
 		;This also reverts the amount of HP a sprite has.
+		;
+		;Note that if the following sprites below are disabled (set to 0) and are used in a level with the total HP
+		;system being active, may not count their HP correctly. Thus I recommend having these turned on if they are
+		;used in a level with total HP running during an ambush system running.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-			!Setting_SpriteHP_VanillaSprite_Chuck		= 1
-				;^Apply HP system for all chucks. Will at least fix the jank of stomp and fireball damage.
+			;Enemy class settings
+				!Setting_SpriteHP_DisplayHPOfSMWSprites			= 1
+					;^Simply *display* the HP of smw sprites?
+					; - 0 = will not display HP.
+					; - 1 = Will display the HP (requires !Setting_SpriteHP_RemoveOrApplyPatch == 1, and this also applies the jankfix).
+					
+				!Setting_SpriteHP_VanillaSprite_OneShotSprites			= 1
+					;^Apply HP for all one-shot enemies. Modifies various vanilla kill routines used by the vast majority
+					; of enemies. 0 = No, 1 = Yes.
+					;
+					; Notes:
+					; - This includes enemies that turn into another sprite number when jumped on. Most of these will treat
+					;   them as if they have 2 HP with the first jump transforming the sprite and now have 1 HP:
+					; -- Dino Rhino (sprite $6E).
+					; -- Winged enemies like Koopas and Galoomba (sprites $08-$0C, and $10).
+					; -- It does not include parachute enemies (Galoomba and Bob-omb, sprite $3F and $40), because when
+					;    they land, it would've shown that they taken damage by themselves (will be treated as having 1 HP).
+					; -- A variant of Super Koopa that start running from the ground (sprite $73) that have a flashing cape
+					;    (placed at even X position in Lunar Magic).
+					; - Other enemies listed below will show the health meter in unique ways:
+					; -- Enemies that don't get killed at all by stomps but instead simply change states will show no damage
+					;    but will still display the meter: Wiggler ($86), Dry Bones ($30, $32), Bony Beetle ($31).
+					; -- When regular Koopas Troopas ($04-$07) seperated from their shells, the HP meter will switch to the
+					;    sprite slot of the spawned shell-kess koopa ($00-$03, with the exception that you do not wish
+					;    koopas get forced out of shells, see !Setting_SpriteHP_Koopas_ClassicBehavior). This is because the
+					;    regular Koopa Troopas and the shell (wheather it's empty or stunned inside their shell with eyes
+					;    showing) are the same sprite, just with a different state. When a shell-less koopa is launched out
+					;    of the shell, that is a new sprite being spawned, and when they enter a shell, the shell-less koopa
+					;    despawns and the shell becomes a koopa troopa.
+					; --- That, along with the glitch of immidiately kicking the shell that the shell-less koopa just entered
+					;     makes the shell an empty shell is a reason I can't have the meter not be on an empty shell.
+					; - If there are enemies/sprites that shouldn't have HP meter display for them when killed, see under the
+					;   label "ZeroOutHPOfOneShotSprites" in HPSystemForSMWSprites.asm. This runs once per sprite gets
+					;   insta-killed.
+					; - For enemies that are switching states or changing sprite number from a thing that should have an HP
+					;   meter and currently displayed for, into another thing that should make its HP meter disappear, see
+					;   "UberASMTool/level/DisplayEnemyHP.asm" under label ".CheckForBlacklistedSprites" (without the JSR
+					;   in front of it). Note that this runs EVERY FRAME while the meter is active.
+					;
+					;   Alternatively, for custom sprites, you can simply make it hide the meter like so in its sprite code:
+					;    ;[...]
+					;    ;Assuming X is the current sprite slot processed
+					;    JSL !SharedSub_SpriteHPGetSlotIndex
+					;    TXA
+					;    CMP !Scratchram_SpriteHP_SpriteSlotToDisplay ;>CPX $xxxxxx does not exists, 
+					;    BNE .DontHideMeter ;>If meter is on other sprite and not this, don't suppress it.
+					;    .HideHPMeter
+					;     LDA #$FF
+					;     STA !Freeram_SpriteHP_MeterState
+					;    .DontHideHPMeter
+					; - If you are using custom sprites with their own stun/death handler for one-shots (either within sprite
+					;   code or pixi routine), you'll need to modify it if you wished to also make the HP meter switch to that
+					;   enemy. This can be done like so:
+					;    JSL !SharedSub_SpriteHPDamage
+					;   If it's another sprite it interacts with, and uses the Y register for that other sprite, then do this
+					;   instead:
+					;    PHX
+					;    TYX
+					;    JSL !SharedSub_SpriteHPDamage
+					;    PLX
+					; - This does not include Reznor, however it is catagorized as "bosses" instead.
+					; - With this set to 1, this also makes the HP meter switch/show when hit by an attack they're immune to:
+					; -- Getting hit by fireballs (both via fire Mario/Luigi and yoshi), if $167A bit 1 is clear.
+					; -- Capespins
+					; -- Spinjumping or jumping while on yoshi, on enemies when they're immune to such attacks and would
+					;    simply bounce the player (e.g Spiny, Boo)
+					; - This also covers enemies that are normally invincible, thus functioning like a Gordo in KatAM.
+					
+				!Setting_SpriteHP_VanillaSprite_Bosses			= 1
+					;^Same with bosses. It includes:
+					; - Big boo boss
+					; - Wendy and Lemmy (share most of the same code)
+					; - Ludwig, Morton, and Roy (same as above). NOTE: Like the Chuck enemies, they also have fireball/stomp
+					;   jank that needs to be fixed for a proper HP system (and to display it).
+					; - Iggy and Larry (will have 1 HP and only dies by falling in the lava)
+					; - Reznor (each of them). Note that this is catagorized as bosses rather than one-shot sprites. Also
+					;   note that if !Setting_SpriteHP_TotalHPMode is nonzero, the meter will calculate the total HP of each
+					;   Reznor.
+
+			;Specific sprites to apply
+				!Setting_SpriteHP_VanillaSprite_Chuck		= 1
+					;^Apply HP system for all chucks. Will at least fix the jank of stomp and fireball damage.
+					
+				!Setting_SpriteHP_VanillaSprite_Rex			= 1
+					;^This will display HP of Rex:
+					; - 0 = No
+					; - 1 = Yes (handled via RAM $C2 as vanilla, transfers to HP RAMs used by here,
+					;   cannot be over 255 even with !Setting_SpriteHP_TwoByte == 1)
+					; - 2 = Yes (uses the new HP RAM directly, which allows more than 255 HP if
+					;   !Setting_SpriteHP_TwoByte == 1). $C2 is now a state handler to determine if
+					;   the sprite is normal, or half-squished. Note that spin jumps are always
+					;   insta-kill.
 				
-			!Setting_SpriteHP_VanillaSprite_Rex			= 1
-				;^This will display HP of Rex:
-				; - 0 = No
-				; - 1 = Yes (handled via RAM $C2 as vanilla, transfers to HP RAMs used by here,
-				;   cannot be over 255 even with !Setting_SpriteHP_TwoByte == 1)
-				; - 2 = Yes (uses the new HP RAM directly, which allows more than 255 HP if
-				;   !Setting_SpriteHP_TwoByte == 1). $C2 is now a state handler to determine if
-				;   the sprite is normal, or half-squished. Note that spin jumps are always
-				;   insta-kill.
-			
-			!Setting_SpriteHP_VanillaSprite_Pokey		= 1
-				;^Show HP of Pokey (HP = how many segments, including the head)
-				; - 0 = No
-				; - 1 = Yes
-				
-			!Setting_SpriteHP_VanillaSprite_Bosses			= 1
-				;^Same with bosses. It includes:
-				; - Big boo boss
-				; - Wendy and Lemmy (share most of the same code)
-				; - Ludwig, Morton, and Roy (same as above). NOTE: Like the Chuck enemies, they also have fireball/stomp
-				;   jank that needs to be fixed for a proper HP system (and to display it).
-				; - Iggy and Larry (will have 1 HP and only dies by falling in the lava)
-				; - Reznor (each of them). Note that this is catagorized as bosses rather than one-shot sprites. Also
-				;   note that if !Setting_SpriteHP_TotalHPMode is nonzero, the meter will calculate the total HP of each
-				;   Reznor.
-				
-			!Setting_SpriteHP_DisplayHPOfSMWSprites			= 1
-				;^Simply *display* the HP of smw sprites?
-				; - 0 = will not display HP.
-				; - 1 = Will display the HP (requires !Setting_SpriteHP_RemoveOrApplyPatch == 1, and this also applies the jankfix).
-				
-		!Setting_SpriteHP_VanillaSprite_OneShotSprites			= 1
-			;^Display HP for all one-shot enemies. Modifies various vanilla kill routines used by the vast majority
-			; of enemies. 0 = No, 1 = Yes.
-			;
-			; Notes:
-			; - This includes enemies that turn into another sprite number when jumped on. Most of these will treat
-			;   them as if they have 2 HP with the first jump transforming the sprite and now have 1 HP:
-			; -- Dino Rhino (sprite $6E).
-			; -- Winged enemies like Koopas and Galoomba (sprites $08-$0C, and $10).
-			; -- It does not include parachute enemies (Galoomba and Bob-omb, sprite $3F and $40), because when
-			;    they land, it would've shown that they taken damage by themselves (will be treated as having 1 HP).
-			; -- A variant of Super Koopa that start running from the ground (sprite $73) that have a flashing cape
-			;    (placed at even X position in Lunar Magic).
-			; - Other enemies listed below will show the health meter in unique ways:
-			; -- Enemies that don't get killed at all by stomps but instead simply change states will show no damage
-			;    but will still display the meter: Wiggler ($86), Dry Bones ($30, $32), Bony Beetle ($31).
-			; -- When regular Koopas Troopas ($04-$07) seperated from their shells, the HP meter will switch to the
-			;    sprite slot of the spawned shell-kess koopa ($00-$03, with the exception that you do not wish
-			;    koopas get forced out of shells, see !Setting_SpriteHP_Koopas_ClassicBehavior). This is because the
-			;    regular Koopa Troopas and the shell (wheather it's empty or stunned inside their shell with eyes
-			;    showing) are the same sprite, just with a different state. When a shell-less koopa is launched out
-			;    of the shell, that is a new sprite being spawned, and when they enter a shell, the shell-less koopa
-			;    despawns and the shell becomes a koopa troopa.
-			; --- That, along with the glitch of immidiately kicking the shell that the shell-less koopa just entered
-			;     makes the shell an empty shell is a reason I can't have the meter not be on an empty shell.
-			; - If there are enemies/sprites that shouldn't have HP meter display for them when killed, see under the
-			;   label "ZeroOutHPOfOneShotSprites" in HPSystemForSMWSprites.asm. This runs once per sprite gets
-			;   insta-killed.
-			; - For enemies that are switching states or changing sprite number from a thing that should have an HP
-			;   meter and currently displayed for, into another thing that should make its HP meter disappear, see
-			;   "UberASMTool/level/DisplayEnemyHP.asm" under label ".CheckForBlacklistedSprites" (without the JSR
-			;   in front of it). Note that this runs EVERY FRAME while the meter is active.
-			;
-			;   Alternatively, for custom sprites, you can simply make it hide the meter like so in its sprite code:
-			;    ;[...]
-			;    ;Assuming X is the current sprite slot processed
-			;    JSL !SharedSub_SpriteHPGetSlotIndex
-			;    TXA
-			;    CMP !Scratchram_SpriteHP_SpriteSlotToDisplay ;>CPX $xxxxxx does not exists, 
-			;    BNE .DontHideMeter ;>If meter is on other sprite and not this, don't suppress it.
-			;    .HideHPMeter
-			;     LDA #$FF
-			;     STA !Freeram_SpriteHP_MeterState
-			;    .DontHideHPMeter
-			; - If you are using custom sprites with their own stun/death handler for one-shots (either within sprite
-			;   code or pixi routine), you'll need to modify it if you wished to also make the HP meter switch to that
-			;   enemy. This can be done like so:
-			;    JSL !SharedSub_SpriteHPDamage
-			;   If it's another sprite it interacts with, and uses the Y register for that other sprite, then do this
-			;   instead:
-			;    PHX
-			;    TYX
-			;    JSL !SharedSub_SpriteHPDamage
-			;    PLX
-			; - This does not include Reznor, however it is catagorized as "bosses" instead.
-			; - With this set to 1, this also makes the HP meter switch/show when hit by an attack they're immune to:
-			; -- Getting hit by fireballs (both via fire Mario/Luigi and yoshi), if $167A bit 1 is clear.
-			; -- Capespins
-			; -- Spinjumping or jumping while on yoshi, on enemies when they're immune to such attacks and would
-			;    simply bounce the player (e.g Spiny, Boo)
+				!Setting_SpriteHP_VanillaSprite_Pokey		= 1
+					;^Show HP of Pokey (HP = how many segments, including the head)
+					; - 0 = No
+					; - 1 = Yes
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;Amount of HP SMW sprites has (for non-one-shot sprites, including ones that optionally be insta-killed by a specific
 		;attack).
