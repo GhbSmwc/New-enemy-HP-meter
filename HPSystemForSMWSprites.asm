@@ -82,7 +82,6 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 	endmacro
 	macro DealFixedDamage(DamageAmount)
-		if !Setting_SpriteHP_DisplayHPOfSMWSprites
 			if <DamageAmount> != 0
 				LDA.b #<DamageAmount>
 				STA $00
@@ -96,34 +95,15 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					STZ $01
 				endif
 			endif
-			JSL !SharedSub_SpriteHPDamage ;>This would display HP
-		else
-			if <DamageAmount> != 0
-				LDA !Freeram_SpriteHP_CurrentHPLow,x
-				SEC
-				SBC.b #<DamageAmount>
-				STA !Freeram_SpriteHP_CurrentHPLow,x
-				if !Setting_SpriteHP_TwoByte
-					LDA !Freeram_SpriteHP_CurrentHPHi,x
-					SBC.b #<DamageAmount>>>8
-					STA !Freeram_SpriteHP_CurrentHPHi,x
-				endif
-				BCC ?UnderFlow
-				
-				?UnderFlow:
-					LDA #$00
-					STA !Freeram_SpriteHP_CurrentHPLow,x
-					if !Setting_SpriteHP_TwoByte
-						STA !Freeram_SpriteHP_CurrentHPHi,x
-					endif
+			if !Setting_SpriteHP_DisplayHPOfSMWSprites
+				JSL !SharedSub_SpriteHPDamage ;>Damage + display HP
+			else
+				JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter ;>Damage but don't switch to display its HP (silent damage). Note that this can be used for ambush system with proper animations.
 			endif
-		endif
 	endmacro
 	macro IncreaseDamageCounter(DamageCountSpriteTableRAM, DamageAmount, DamageAmountToDie)
 		?Damage:
-		if !Setting_SpriteHP_DisplayHPOfSMWSprites
-			%DealFixedDamage(<DamageAmount>)
-		endif
+		%DealFixedDamage(<DamageAmount>)
 		LDA <DamageCountSpriteTableRAM>,x
 		CLC
 		ADC.b #<DamageAmount>			;
@@ -151,7 +131,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					ADC.b #!sprite_slots
 					STA !Freeram_SpriteHP_MeterState
 					LDA #$00
-					STA !Freeram_SpriteHP_BarAnimationFill
+					STA !Freeram_SpriteHP_BarAnimationFill		endif
 					if !Setting_SpriteHP_BarChangeDelay
 						STA !Freeram_SpriteHP_BarAnimationTimer
 					endif
