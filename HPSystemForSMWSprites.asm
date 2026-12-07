@@ -98,10 +98,11 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			if !Setting_SpriteHP_DisplayHPOfSMWSprites
 				JSL !SharedSub_SpriteHPDamage ;>Damage + display HP
 			else
-				JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter ;>Damage but don't switch to display its HP (silent damage). Note that this can be used for ambush system with proper animations.
+				JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter ;>Damage but don't switch to display its HP (silent damage). Note that this can be used for total HP with proper animations.
 			endif
 	endmacro
 	macro IncreaseDamageCounter(DamageCountSpriteTableRAM, DamageAmount, DamageAmountToDie)
+		;This handles much of SMW's damage counter-based HP.
 		?Damage:
 		%DealFixedDamage(<DamageAmount>)
 		LDA <DamageCountSpriteTableRAM>,x
