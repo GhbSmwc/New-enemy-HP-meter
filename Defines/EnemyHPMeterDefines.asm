@@ -484,7 +484,7 @@
 				!Setting_SpriteHP_VanillaSprite_Chuck		= 1
 					;^Apply HP system for all chucks. Will at least fix the jank of stomp and fireball damage.
 					
-				!Setting_SpriteHP_VanillaSprite_Rex			= 2
+				!Setting_SpriteHP_VanillaSprite_Rex			= 1
 					;^This will display HP of Rex:
 					; - 0 = No
 					; - 1 = Yes (handled via RAM $C2 as vanilla, transfers to HP RAMs used by here,
