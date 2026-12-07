@@ -401,10 +401,11 @@
 		;used in a level with total HP running during an ambush system running.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Enemy class settings
-				!Setting_SpriteHP_DisplayHPOfSMWSprites			= 1
-					;^Simply *display* the HP of smw sprites?
+				!Setting_SpriteHP_DisplayHPOfSMWSprites			= 0
+					;^Simply *display* the HP of individual smw sprites?
 					; - 0 = will not display HP.
 					; - 1 = Will display the HP (requires !Setting_SpriteHP_RemoveOrApplyPatch == 1, and this also applies the jankfix).
+					; Note: This does not disable total HP mode.
 					
 				!Setting_SpriteHP_VanillaSprite_OneShotSprites			= 1
 					;^Apply HP for all one-shot enemies. Modifies various vanilla kill routines used by the vast majority

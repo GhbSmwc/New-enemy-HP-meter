@@ -101,11 +101,11 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			if <DamageAmount> != 0
 				LDA !Freeram_SpriteHP_CurrentHPLow,x
 				SEC
-				SBC.b <DamageAmount>
+				SBC.b #<DamageAmount>
 				STA !Freeram_SpriteHP_CurrentHPLow,x
 				if !Setting_SpriteHP_TwoByte
 					LDA !Freeram_SpriteHP_CurrentHPHi,x
-					SBC.b <DamageAmount>>>8
+					SBC.b #<DamageAmount>>>8
 					STA !Freeram_SpriteHP_CurrentHPHi,x
 				endif
 				BCC ?UnderFlow
@@ -446,7 +446,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;Modify the way how enemies are killed via flattening animation (shell-less koopas, Dino Torch, etc.).
 		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			org $01A9D3
-			autoclean JSL DeathAnimationFlatten
+			autoclean JSL DeathAnimationSmush
 			NOP
 		else
 			%RemoveFreespaceCodeFromJMLJSL($01A9D3)
@@ -761,7 +761,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		SmushedHijack:
 			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $019AEB
-				autoclean JML SpriteDeadSmushed
+				autoclean JML SpriteSmushedDespawn
 			else
 				%RemoveFreespaceCodeFromJMLJSL($019AEB)
 				org $019AEB
@@ -1427,9 +1427,9 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						STA $1DF9|!addr
 						RTL
 			endif
-	;Enemies getting flattened
+	;Enemies getting smushed
 		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
-			DeathAnimationFlatten:	;>JSL from $01A9D3
+			DeathAnimationSmush:	;>JSL from $01A9D3
 				.DisplayOneHP
 					JSR ZeroOutHPOfOneShotSprites
 				.Restore
@@ -2148,10 +2148,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					STA !1540,x
 				.ShowHP
 					BRA DealNoDamage
-		endif
 	;Enemies that don't get killed at all by stomps, but get changes state. The meter will just simply display
 	;without damage
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
 			StompWigglerShowHP: ;>JSL from $02F26B
 				.Restore
 					LDA #$03
@@ -2168,7 +2166,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					RTL
 		endif
 	;Pokey
-		if !Setting_ModifySprAndDisplayHPOfSMWSpr
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Pokey)
 			PokeyInitHP_YoshiHPTable:
 				db $03, $05, $05		;>HP amounts based on riding yoshi. Indexed by $187A.
 			PokeyInitHP: ;>JML from $018554
@@ -2241,7 +2239,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;free slot ($14C8,x == $00), then a newly spawned sprite spawns on the same sprite slot, at the same frame when
 	;smushed.
 		if !Setting_SpriteHP_RemoveOrApplyPatch
-			SpriteDeadSmushed: ;>JML from $019AEB
+			SpriteSmushedDespawn: ;>JML from $019AEB
 				BNE .ShowSmushedGfx
 				.Erase
 					STZ !14C8,x
@@ -2343,7 +2341,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					LDA.b #!SpriteHP_MaxHPAndDamageValue>>8	;|
 					STA $01					;|
 				endif						;|
-				if !Setting_SpriteHP_DisplayHPOfSMWSprites == 0
+				if !Setting_SpriteHP_DisplayHPOfSMWSprites
 					JSL !SharedSub_SpriteHPDamage			;/
 				else
 					JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter
