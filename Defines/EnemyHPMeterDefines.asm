@@ -400,7 +400,8 @@
 		;system being active, may not count their HP correctly. Thus I recommend having these turned on if they are
 		;used in a level with total HP running during an ambush system running.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-			;Enemy class settings
+			;Enemy class settings. NOTE: While these are used by SMW sprites, any custom sprite that uses vanilla SMW's
+			;interaction will also be affected by these.
 				!Setting_SpriteHP_DisplayHPOfSMWSprites			= 0
 					;^Simply *display* the HP of individual smw sprites?
 					; - 0 = will not display HP.
