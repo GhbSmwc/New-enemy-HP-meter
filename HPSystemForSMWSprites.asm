@@ -53,6 +53,9 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		if (((read1($0FF0B4)-'0')*100)+((read1($0FF0B4+2)-'0')*10)+(read1($0FF0B4+3)-'0')) > 253
 			!EXLEVEL = 1
 		endif
+	;Determine if subroutine IsKoopaShellEmpty is used? Defaults to 0, gets set to 1 if used at least
+	;once
+		!IsSubroutineUsed_IsKoopaShellEmpty = 0
 
 
 ;Macros
@@ -132,7 +135,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					ADC.b #!sprite_slots
 					STA !Freeram_SpriteHP_MeterState
 					LDA #$00
-					STA !Freeram_SpriteHP_BarAnimationFill		endif
+					STA !Freeram_SpriteHP_BarAnimationFill
 					if !Setting_SpriteHP_BarChangeDelay
 						STA !Freeram_SpriteHP_BarAnimationTimer
 					endif
@@ -502,6 +505,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				endif
 				org $0196F6
 				JSL $07F7D2|!bank
+				LDX $15E9|!addr
 			endif
 		;When shell-less koopas enter their shells, switch the HP meter to the koopa/shell.
 		;Note that this hijack will apply ignoring !Setting_SpriteHP_Koopas_ClassicBehavior because a user could place shell-less koopas and empty
@@ -1379,6 +1383,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		endif
 	;Spinjump kills
 			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+				!IsSubroutineUsed_IsKoopaShellEmpty = 1
 				DeathAnimationSpinJumpKill:	;>JSL from $01A935
 					.CheckSprite
 						JSR IsKoopaShellEmpty
@@ -1650,6 +1655,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		endif
 	;Enemies falling down the screen
 		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			!IsSubroutineUsed_IsKoopaShellEmpty = 1
 			ShowHPForFallingOffScrn:		;>JSL from various
 				.DisplayOneHP
 					JSR ZeroOutHPOfOneShotSprites
@@ -1706,62 +1712,6 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					LDA #$02
 					STA !14C8,y
 				RTL
-		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-		;Checks if the sprite is an empty shell.
-		;Output:
-		; - Carry: 0 = no, 1 = yes
-		;NOTE: This subroutine should be called before writing to $14C8.
-		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-			IsKoopaShellEmpty:
-				.CheckIfSpriteCustom
-					;Is not a custom sprite?
-					if !Setting_SpriteHP_UsingCustomSprites
-						LDA !7FAB10,x
-						AND.b #%00001000
-						BNE .No
-					endif
-				.CheckVanillaSpriteNumber
-					;Is vanilla sprite number $04-$07 and $09?
-					LDA !9E,x
-					CMP #$09 ;>Sprite $DF (in Lunar Magic) is techinically sprite $09, just in a stunned state
-					BEQ ..BouncingParakoopa
-					CMP #$04
-					BCC .No
-					CMP.b #$07+1
-					BCS .No
-					BRA .CheckStatus
-					..BouncingParakoopa
-						LDA !14C8,x
-						CMP #$09
-						BCC .No
-						BRA .Yes ;>Green bouncing koopas were NEVER a kicked shell with a koopa inside, that's only sprite $04
-				.CheckStatus
-					;Is a carryable/kicked/carried/falling-off-screen sprite?
-					LDA !14C8,x
-					CMP #$02
-					BEQ ..FallingOffScrn
-					CMP #$08		;\Normal state = not empty shell
-					BEQ .No			;/
-					CMP #$09
-					BCC .No
-					CMP.b #$0B+1
-					BCS .No
-					..FallingOffScrn
-				.CheckIfKoopaInside
-					;Is in a status that have no koopa inside the stunned shell?
-					;Note that I did not check RAM $C2 (result of $1540|$1558) because
-					;it hasn't been updated yet.
-					LDA !1540,x
-					ORA !1558,x
-					BNE .No
-					LDA !187B,x
-					BNE .No
-				.Yes
-					SEC ;>Is an empty shell
-					RTS
-				.No
-					CLC	;>Not an empty shell
-					RTS
 	endif
 	;Default HP on spawn
 		if !Setting_SpriteHP_RemoveOrApplyPatch
@@ -2304,6 +2254,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				RTS
 	;Subroutine used by most of the hijacks here
 		ZeroOutHPOfOneShotSprites:
+			!IsSubroutineUsed_IsKoopaShellEmpty = 1
 			;For sprites that should not have HP (blacklisted), simply check if max HP == 0.
 			;This code runs when sprites are instantly-killed via vanilla routines.
 			;
@@ -2535,3 +2486,61 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					..Done
 						JML $01FD4F|!bank
 		endif
+	if !IsSubroutineUsed_IsKoopaShellEmpty
+		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+		;Checks if the sprite is an empty shell.
+		;Output:
+		; - Carry: 0 = no, 1 = yes
+		;NOTE: This subroutine should be called before writing to $14C8.
+		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			IsKoopaShellEmpty:
+				.CheckIfSpriteCustom
+					;Is not a custom sprite?
+					if !Setting_SpriteHP_UsingCustomSprites
+						LDA !7FAB10,x
+						AND.b #%00001000
+						BNE .No
+					endif
+				.CheckVanillaSpriteNumber
+					;Is vanilla sprite number $04-$07 and $09?
+					LDA !9E,x
+					CMP #$09 ;>Sprite $DF (in Lunar Magic) is techinically sprite $09, just in a stunned state
+					BEQ ..BouncingParakoopa
+					CMP #$04
+					BCC .No
+					CMP.b #$07+1
+					BCS .No
+					BRA .CheckStatus
+					..BouncingParakoopa
+						LDA !14C8,x
+						CMP #$09
+						BCC .No
+						BRA .Yes ;>Green bouncing koopas were NEVER a kicked shell with a koopa inside, that's only sprite $04
+				.CheckStatus
+					;Is a carryable/kicked/carried/falling-off-screen sprite?
+					LDA !14C8,x
+					CMP #$02
+					BEQ ..FallingOffScrn
+					CMP #$08		;\Normal state = not empty shell
+					BEQ .No			;/
+					CMP #$09
+					BCC .No
+					CMP.b #$0B+1
+					BCS .No
+					..FallingOffScrn
+				.CheckIfKoopaInside
+					;Is in a status that have no koopa inside the stunned shell?
+					;Note that I did not check RAM $C2 (result of $1540|$1558) because
+					;it hasn't been updated yet.
+					LDA !1540,x
+					ORA !1558,x
+					BNE .No
+					LDA !187B,x
+					BNE .No
+				.Yes
+					SEC ;>Is an empty shell
+					RTS
+				.No
+					CLC	;>Not an empty shell
+					RTS
+	endif

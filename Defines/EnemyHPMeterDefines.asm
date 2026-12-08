@@ -402,13 +402,13 @@
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Enemy class settings. NOTE: While these are used by SMW sprites, any custom sprite that uses vanilla SMW's
 			;interaction will also be affected by these.
-				!Setting_SpriteHP_DisplayHPOfSMWSprites			= 0
+				!Setting_SpriteHP_DisplayHPOfSMWSprites			= 1
 					;^Simply *display* the HP of individual smw sprites?
 					; - 0 = will not display HP.
-					; - 1 = Will display the HP (requires !Setting_SpriteHP_RemoveOrApplyPatch == 1, and this also applies the jankfix).
+					; - 1 = Will display the HP (requires !Setting_SpriteHP_RemoveOrApplyPatch == 1, and that also applies the jankfix).
 					; Note: This does not disable total HP mode.
 					
-				!Setting_SpriteHP_VanillaSprite_OneShotSprites			= 1
+				!Setting_SpriteHP_VanillaSprite_OneShotSprites			= 0
 					;^Apply HP for all one-shot enemies. Modifies various vanilla kill routines used by the vast majority
 					; of enemies. 0 = No, 1 = Yes.
 					;
@@ -482,10 +482,10 @@
 					;   Reznor.
 
 			;Specific sprites to apply
-				!Setting_SpriteHP_VanillaSprite_Chuck		= 1
+				!Setting_SpriteHP_VanillaSprite_Chuck		= 0
 					;^Apply HP system for all chucks. Will at least fix the jank of stomp and fireball damage.
 					
-				!Setting_SpriteHP_VanillaSprite_Rex			= 1
+				!Setting_SpriteHP_VanillaSprite_Rex			= 0
 					;^This will display HP of Rex:
 					; - 0 = No
 					; - 1 = Yes (handled via RAM $C2 as vanilla, transfers to HP RAMs used by here,
@@ -495,7 +495,7 @@
 					;   the sprite is normal, or half-squished. Note that spin jumps are always
 					;   insta-kill.
 				
-				!Setting_SpriteHP_VanillaSprite_Pokey		= 1
+				!Setting_SpriteHP_VanillaSprite_Pokey		= 0
 					;^Show HP of Pokey (HP = how many segments, including the head)
 					; - 0 = No
 					; - 1 = Yes
