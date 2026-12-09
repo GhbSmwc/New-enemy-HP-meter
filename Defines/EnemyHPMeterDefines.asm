@@ -65,8 +65,8 @@
 	;
 	; - Define: !Freeram_SpriteHP_BarAnimationTimer
 	; -- BytesUsed: [BytesUsed = (!Setting_SpriteHP_DisplayGraphicalBar && !Setting_SpriteHP_BarAnimation && (!Setting_SpriteHP_BarChangeDelay != 0))]
-	; -- Description: Delay timer (decreases itself once per frame) before !Freeram_SpriteHP_BarAnimationFill updates to
-	;    the sprite's current HP fill amount. This is ignored if "IntroFill" mode is active.
+	; -- Description: Delay timer (decreases itself once per frame) before !Freeram_SpriteHP_BarAnimationFill increases
+	;    or decreases to the sprite's current HP fill amount. This is ignored if "IntroFill" mode is active.
 	;
 	; - Define: !Freeram_SpriteHP_TotalHPOfUnloadedSprites
 	; -- BytesUsed: [BytesUsed = (1 + !Setting_SpriteHP_TwoByte) * (!Setting_SpriteHP_TotalHPMode == 2)]
