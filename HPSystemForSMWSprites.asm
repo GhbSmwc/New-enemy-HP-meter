@@ -1056,9 +1056,11 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
 			CharginChuckHitCountToHP:	;>JML from $02C1F8 (runs every frame)
 				.InstantKillToDisplayHP
-					;Note: This code runs to check $14C8, then various kill methods (often setting $14C8 to $02) like cape spin second, and finally, the next frame,
-					;UAT's level-main runs, causing the bar animation to decrease for 1 frame (sometimes if decreases by 1 every n frames), then freezes until
-					;!Freeram_SpriteHP_BarAnimationTimer == 0 if !Setting_SpriteHP_VanillaSprite_OneShotSprites == 0 when total HP mode is active.
+					;Note: This code runs to check $14C8 (which may be $08), then various kill methods (often setting $14C8 to
+					;$02) like cape spin second, and finally, the next frame, UAT's level-main runs, causing the bar animation
+					;to decrease for 1 frame (sometimes if decreases by 1 every n frames), then freezes until
+					;!Freeram_SpriteHP_BarAnimationTimer == 0 if !Setting_SpriteHP_VanillaSprite_OneShotSprites == 0 when
+					;total HP mode is active.
 					if !Setting_SpriteHP_DisplayHPOfSMWSprites
 						LDA !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
 						BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
