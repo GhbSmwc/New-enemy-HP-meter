@@ -481,7 +481,14 @@
 					;   note that if !Setting_SpriteHP_TotalHPMode is nonzero, the meter will calculate the total HP of each
 					;   Reznor.
 
-			;Specific sprites to apply
+			;Specific sprites to apply.
+			;NOTE:
+			; - Although these enemies have health, they occasionally still use the 1-shot kill routine on certain deaths,
+			;   and when this happens while !Setting_SpriteHP_VanillaSprite_OneShotSprites == 0, may cause a 1-frame late
+			;   bar damage animation (such as when the meter is in total HP mode, the bar's damage fill decreases for a frame
+			;   (sometimes if set to decrease every N frames)) then a frame later freezes (because such an instant-kill
+			;   routine is unmodified, and will have to wait the next frame over to realize the every-frame-hijack-code that
+			;   the sprite is now killed).
 				!Setting_SpriteHP_VanillaSprite_Chuck		= 1
 					;^Apply HP system for all chucks. Will at least fix the jank of stomp and fireball damage.
 					
