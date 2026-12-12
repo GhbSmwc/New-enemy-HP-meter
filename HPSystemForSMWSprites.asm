@@ -571,7 +571,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				CMP #$E0
 			endif
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-	;When sprites are falling down screen
+	;When sprites are killed falling down screen (pretty much 99% of the insta-kills, even to enemies with
+	;HP like Rex and Chargin' chucks)
 	; - kicked/carried sprites hit a 1-shottable enemy
 	; - Stomped (e.g. Monty Mole) and falling down the screen
 	; - Stunned sprites kicked automatically by player (stunned koopas (except blue) and fish)
