@@ -358,13 +358,16 @@
 			;   restore function assumes you haven't hex edited at those addresses. The hijack locations are
 			;   found in "HPSystemForSMWSprites.asm", where org $xxxxxx indicates where to place data on (as well
 			;   as the macro calling "HijacksForFallingOffScrn").
-			; - Modifications note:
+			; - Modifications note (when set to 1):
 			; -- The sprite table clearing routine (often runs when sprite spawns) so that it spawns with an
 			;    appropriate HP by default.
+			; - Will at least apply a HP jankfix (stomps and fireballs contribute to 1 damage to the boss, and dies
+			;   when reaching a certain value depending on the last attack) for Chucks, Ludwig, Morton, and Roy once
+			;   also enabled on said sprites.
 			
 		!Setting_SpriteHP_Modify5FireballsSystem = 1
-			;^Make change on how fireballs work with $190F's 3 (%----X---), "takes 5 fireballs to kill":
-			; - 0 = Keep vanilla (will treat $1528 ($329A in SA-1) as a damage counter)
+			;^Make change on how fireballs work with $190F's bit 3 (%----X---), "takes 5 fireballs to kill":
+			; - 0 = Keep vanilla (will treat $1528 ($329A in SA-1) as a damage counter).
 			; - 1 = Deal direct damage (will use this patch's HP values directly, and no longer touches $1528)
 			;Warning: This will affect all sprites using the 5-fireballs system when set to 1. The good news
 			;is that in vanilla SMW, only Chucks use this, and is extremely rare for custom sprites to use this.
@@ -391,9 +394,8 @@
 			;^This is pixi's "!Disable255SpritesPerLevel" setting. The value here must match that, because
 			; the patch also modifies the suboffscreen routine.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-		;Apply (proper) HP system on various vanilla SMW sprites that are not strictly one-shot: 0 = no, 1 = yes.
-		;Use only mentioned values, unless stated otherwise. Having these turned off will COMPLETELY revert back
-		;to original format including the fireball and stomp damage jank (see readme under "...from a damage counter").
+		;Apply (proper) HP system on various vanilla SMW sprites: 0 = no, 1 = yes.
+		;Use only mentioned values, unless stated otherwise.
 		;This also reverts the amount of HP a sprite has.
 		;
 		;Note that if the following sprites below are disabled (set to 0) and are used in a level with the total HP
@@ -404,7 +406,7 @@
 			;interaction will also be affected by these.
 				!Setting_SpriteHP_DisplayHPOfSMWSprites			= 1
 					;^Simply *display* the HP of individual smw sprites?
-					; - 0 = will not display HP.
+					; - 0 = Will not display HP.
 					; - 1 = Will display the HP (requires !Setting_SpriteHP_RemoveOrApplyPatch == 1, and that also applies the jankfix).
 					; Note: This does not disable total HP mode.
 					
