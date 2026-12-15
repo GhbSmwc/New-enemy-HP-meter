@@ -1024,47 +1024,6 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	freecode
 	;Chuck modifications
 		if !Setting_SpriteHP_RemoveOrApplyPatch
-			CharginChuckHitCountToHP:	;>JML from $02C1F8 (runs every frame)
-				.InstantKillToDisplayHP
-					LDA !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
-					BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
-					LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
-					CMP #$02							;|
-					BEQ ..Yes							;|
-					CMP #$05							;|
-					BEQ ..Yes							;/
-					BRA ..No
-					
-					..Yes
-						INC !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
-						if !Setting_SpriteHP_Modify5FireballsSystem == 0
-							%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
-						elseif !Setting_SpriteHP_Modify5FireballsSystem == 1
-							%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount) ;>Make it show that its HP went to 0.
-						endif
-					..No
-				.DeathCheck
-					if !Setting_SpriteHP_Modify5FireballsSystem == 0
-						LDA !14C8,x
-						CMP #$02
-						BCC .Restore		;>Do nothing if $00~$01
-						CMP #$07
-						BCC .ZeroHP		;>No HP on killed states $02~$06
-						CMP #$0C
-						BCC .ConvertHitCountToHP	;>Other non-killed/transformed states, allow HP display
-						BRA .Restore
-						.ZeroHP
-							LDA.b #!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount
-							STA !1528,x
-						.ConvertHitCountToHP
-							%ConvertDamageAmountToHP(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
-					endif
-				.Restore
-					LDA !187B,x
-					PHA
-					JML $02C1FC|!bank		;>Again, PHA : RTL : PLA crashes the game because RTL pulls stack.
-		endif
-		if !Setting_SpriteHP_RemoveOrApplyPatch
 			StompCharginChuck:	;>JSL/JML from $02C7E8
 				if !Setting_SpriteHP_Modify5FireballsSystem == 0
 					%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_StompDamage, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)

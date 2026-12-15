@@ -847,11 +847,9 @@ main:
 			;such subroutines, thus they don't need to be listed here,
 			;except for total HP mode (see ".CheckForBlacklistedSpritesTotalHP").
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-				if !Setting_SpriteHP_VanillaSprite_OneShotSprites
-					%PickSprite($0D, ..BobOmb) ;>Bobomb (blacklisted if its an explosion)
-					%PickSprite_Range($04, $07, ..KoopasAndEmptyShell) ;>Determine if the koopa shell is empty or not.
-					%PickSprite($09, ..WingedBouncingKoopa) ;>Sprite $DF is techinically sprite $09, just in a stunned state
-				endif
+				%PickSprite($0D, ..BobOmb) ;>Bobomb (blacklisted if its an explosion)
+				%PickSprite_Range($04, $07, ..KoopasAndEmptyShell) ;>Determine if the koopa shell is empty or not.
+				%PickSprite($09, ..WingedBouncingKoopa) ;>Sprite $DF is techinically sprite $09, just in a stunned state
 				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				;Keep this here (other than listed is allowed by default)
 				;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -861,19 +859,17 @@ main:
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Custom handler for conditionally-blacklisted vanilla sprites here.
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-				if !Setting_SpriteHP_VanillaSprite_OneShotSprites
-					..BobOmb
-						LDA !1534,x
-						BNE ..Blacklisted	;>If its an explosion, it's blacklisted
-						CLC
-						RTS
-					..KoopasAndEmptyShell ;>Blacklist the sprite if its an empty shell.
-					..WingedBouncingKoopa
-						JSR CheckIfShellEmpty
-						BCS ..Blacklisted
-						CLC
-						RTS
-				endif
+				..BobOmb
+					LDA !1534,x
+					BNE ..Blacklisted	;>If its an explosion, it's blacklisted
+					CLC
+					RTS
+				..KoopasAndEmptyShell ;>Blacklist the sprite if its an empty shell.
+				..WingedBouncingKoopa
+					JSR CheckIfShellEmpty
+					BCS ..Blacklisted
+					CLC
+					RTS
 				..Blacklisted
 					SEC
 					RTS
@@ -898,48 +894,46 @@ main:
 						SEC
 						RTS
 		endif
-	if !Setting_SpriteHP_VanillaSprite_OneShotSprites
-		CheckIfShellEmpty:
-			;Since the sprite numbers and custom flags are already checked, we only need $14C8, $1540, $1558, and $187B to identify if it's a empty shell.
-			LDA !14C8,x
-			CMP #$02
-			BEQ .KoopaInside
-				;^This is a "maybe" state, since it happens after its $14C8,x set to #$02 ($14C8,x could be any value prior). It is up to the code from the patch to
-				;determine should the HP meter to show HP of this sprite.
-			CMP #$07
-			BEQ .InYoshiMouth
-				;^When a koopa inside its shell in yoshi's mouth, its stun timer still runs, and when the timer expire, they get deleted in their shells inside yoshi's mouth.
-				; That explains why holding a koopa-in-shell (after stunning it with a quake, bounce block, or cape spin) in yoshi's mouth, that the meter could disappear
-				; some time later.
-			CMP #$0A
-			BEQ .Kicked
-				;^When a koopa-in-shell is kicked, timer that expired are ignored. At this point $C2 is the only and reliable way to check if koopa is inside ($C2 != #$00)
-			CMP #$0B
-			BEQ .Carried
-			BRA .KoopaInside
-			.InYoshiMouth
-			.Carried
-			LDA !187B,x			;\Check if disco shell
-			BNE .KoopaInside	;/
-			;Is in a status that have no koopa inside the stunned shell?
-			;Note that I did not check RAM $C2 (result of $1540|$1558) because
-			;it hasn't been updated yet (just in case).
-				LDA !1540,x
-				ORA !1558,x
-				BNE .KoopaInside
-			BRA .IsEmptyShell
-			.Kicked
-				LDA !C2,x
-				BNE .KoopaInside
-			.IsEmptyShell
-				;Empty shell (don't allow showing health meter)
-				SEC
-				RTS
-			.KoopaInside
-				;Koopa inside (entitle showing health meter)
-				CLC
-				RTS
-	endif
+	CheckIfShellEmpty:
+		;Since the sprite numbers and custom flags are already checked, we only need $14C8, $1540, $1558, and $187B to identify if it's a empty shell.
+		LDA !14C8,x
+		CMP #$02
+		BEQ .KoopaInside
+			;^This is a "maybe" state, since it happens after its $14C8,x set to #$02 ($14C8,x could be any value prior). It is up to the code from the patch to
+			;determine should the HP meter to show HP of this sprite.
+		CMP #$07
+		BEQ .InYoshiMouth
+			;^When a koopa inside its shell in yoshi's mouth, its stun timer still runs, and when the timer expire, they get deleted in their shells inside yoshi's mouth.
+			; That explains why holding a koopa-in-shell (after stunning it with a quake, bounce block, or cape spin) in yoshi's mouth, that the meter could disappear
+			; some time later.
+		CMP #$0A
+		BEQ .Kicked
+			;^When a koopa-in-shell is kicked, timer that expired are ignored. At this point $C2 is the only and reliable way to check if koopa is inside ($C2 != #$00)
+		CMP #$0B
+		BEQ .Carried
+		BRA .KoopaInside
+		.InYoshiMouth
+		.Carried
+		LDA !187B,x			;\Check if disco shell
+		BNE .KoopaInside	;/
+		;Is in a status that have no koopa inside the stunned shell?
+		;Note that I did not check RAM $C2 (result of $1540|$1558) because
+		;it hasn't been updated yet (just in case).
+			LDA !1540,x
+			ORA !1558,x
+			BNE .KoopaInside
+		BRA .IsEmptyShell
+		.Kicked
+			LDA !C2,x
+			BNE .KoopaInside
+		.IsEmptyShell
+			;Empty shell (don't allow showing health meter)
+			SEC
+			RTS
+		.KoopaInside
+			;Koopa inside (entitle showing health meter)
+			CLC
+			RTS
 if !Setting_SpriteHP_TotalHPMode
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Check for conditionally blacklisted sprites, for total HP mode

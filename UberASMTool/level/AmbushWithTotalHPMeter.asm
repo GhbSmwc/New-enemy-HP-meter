@@ -26,8 +26,7 @@
 ;   this allows ambush rooms to span more than a single screen wide and long without allowing the player to despawn
 ;   them by moving the screen.
 ; - If you wish not to show the total HP, but want this ambush system, have !Setting_SpriteHP_TotalHPMode set to
-;   1 or 0, or set !Setting_SpriteHP_VanillaSprite_OneShotSprites to 0. Note that the overall "progress" is not
-;   shown to the player in this configuration.
+;   1 or 0. Note that the overall "progress" is not shown to the player in this configuration.
 ;
 ;A test level file is provided, for level 106 (Yoshi's Island 2), as seen in
 ;"LM stuff/Levels/Level_106_TotalHPTest.mwl". You just need to have this file be placed in uberasm tool's level

@@ -1084,8 +1084,8 @@ autoclean JML HideHPMeterIfSpriteDespawns		;
 		types will perform the bar animation (if you enabled it) and other effects (such as switching the health meter to the sprite you dealt damage to, if not in total HP mode).
 	</p>
 	<p>
-		For 1-shot custom sprites (or any sprite that can be instantly-killed, either a 1HP enemy or any enemy with any amount of HP but there are attacks that instantly-kills them), to display their HP, that can easily be done
-		by having define <kbd>!Setting_SpriteHP_VanillaSprite_OneShotSprites</kbd> (in <kbd>EnemyHPMeterDefines.asm</kbd>) set to <kbd>1</kbd> and <kbd>HPSystemForSMWSprites.asm</kbd> patched.<br><br>
+		For 1-shot custom sprites (or any sprite that can be instantly-killed, either a 1HP enemy or any enemy with any amount of HP but there are attacks that instantly-kills them), to display their HP, it is very likely it would
+		re-use SMW's default sprite kill routine, which is now modified by <kbd>HPSystemForSMWSprites.asm</kbd><br><br>
 		
 		However, this only works if they're using the vanilla death routine. If your 1-shot enemy have custom methods of of it being killed by the player, then find (could be in the custom sprite's code, or in a routine) where
 		it sets <kbd>$14C8</kbd> to any death state (commonly used death values are <kbd>$02~$05</kbd>) and add this line of code to make it show its HP meter:
@@ -1130,7 +1130,7 @@ autoclean JML HideHPMeterIfSpriteDespawns		;
 		
 		Notes when using this test ASM file:
 		<ul>
-			<li>It requires having <kbd>!Setting_SpriteHP_VanillaSprite_OneShotSprites == 1</kbd>.</li>
+			<li>It requires having <kbd>HPSystemForSMWSprites.asm</kbd> patched, obviously to track HP.</li>
 			<li>
 				It also requires having <kbd>!Setting_SpriteHP_TotalHPMode == 2</kbd>, since the main feature is the meter showing total HP of all (applicable)
 				sprites, including ones yet to spawn.
@@ -1305,8 +1305,8 @@ MarioFireball:
 				</li>
 				<li>
 					Magikoopa, Bullet Bill, Spike Top (or any wall-following sprites) that manuelly and permanently deletes itself if vertically off-screen, which is actually a bug. They can be found in the patch file under
-					&ldquo;<kbd>Vertical despawn fixes</kbd>&rdquo;. Yes, this is (and includes) the <a href="https://www.smwcentral.net/?p=section&a=details&id=22833">Vertical Despawn fix</a> patch, but only applied if both
-					<kbd>!Setting_SpriteHP_RemoveOrApplyPatch</kbd> and <kbd>!Setting_SpriteHP_VanillaSprite_OneShotSprites</kbd> are set to <kbd>1</kbd>.
+					&ldquo;<kbd>Vertical despawn fixes</kbd>&rdquo;. Yes, this is (and includes) the <a href="https://www.smwcentral.net/?p=section&a=details&id=22833">Vertical Despawn fix</a> patch, but only applied if
+					<kbd>!Setting_SpriteHP_RemoveOrApplyPatch</kbd> set to <kbd>1</kbd>.
 				</li>
 				<li>
 					During sprite death animation handled by the vanilla game that would eventually and automatically set <kbd>$14C8</kbd> to zero once the animation ends.
@@ -1333,8 +1333,7 @@ MarioFireball:
 			Then, at an area of the code where the start of the next phase, simply replay the filling animation (again, should only be called for 1 frame) by calling <kbd>JSL !SharedSub_SpriteHPIntroEffect</kbd>
 		</li>
 		<li>
-			If you patched <kbd>HPSystemForSMWSprites.asm</kbd> with defines <kbd>!Setting_SpriteHP_VanillaSprite_OneShotSprites</kbd> and
-			<kbd>!Setting_SpriteHP_DisplayHPOfSMWSprites</kbd> set to <kbd>1</kbd>, the quake sprite routine is modified (at <kbd>$0293BE</kbd>)
+			If you patched <kbd>HPSystemForSMWSprites.asm</kbd>, the quake sprite routine is modified (at <kbd>$0293BE</kbd>)
 			so that cape-spinning an enemy that is immune would simply display its HP. The only exception to that is if the sprite should not be
 			contact-able at all, such as the cape spin and the sprite being at opposite scenery layers.<br><br>
 			

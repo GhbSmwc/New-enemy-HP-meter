@@ -21,8 +21,7 @@ fraction based (8.9, then 8.10 rather than 9.0)):
  --- Added HP meter display for one-shot sprites (and bosses that are techinically a one-shot). Note that this
      also includes sprites that transforms into another sprite, such as winged enemes, Dino Rhino, and others,
      which counts as 1 extra HP.
- --- When enemies are hit by an attack they're immune to, and with the setting
-     !Setting_SpriteHP_VanillaSprite_OneShotSprites set to 1, the HP meter will switch to show their HP. This
+ --- When enemies are hit by an attack they're immune to, the HP meter will switch to show their HP. This
      includes:
  ---- Cape spin (needed to rearrange code so it runs a collision check even if set to be immune)
  ---- Fireballs (both by fire powerup or yoshi's fire breath). Note that this doesn't work if tweaker $167A bit
@@ -63,7 +62,7 @@ fraction based (8.9, then 8.10 rather than 9.0)):
     animation delay that shows how damage before decreasing to current HP.
  - Merged with other, optional patches and hex edits:
  -- Vertical despawn fix (https://www.smwcentral.net/?p=section&a=details&id=22833,
-    !Setting_SpriteHP_RemoveOrApplyPatch and !Setting_SpriteHP_VanillaSprite_OneShotSprites set to 1.)
+    !Setting_SpriteHP_RemoveOrApplyPatch set to 1.)
  -- Classic Fireball (https://www.smwcentral.net/?p=section&a=details&id=40151,
     !Setting_SpriteHP_ClassicFireball set to 1.)
  -- Classic koopas (!Setting_SpriteHP_Koopas_ClassicBehavior == 1).
