@@ -67,7 +67,13 @@ fraction based (8.9, then 8.10 rather than 9.0)):
  -- Classic Fireball (https://www.smwcentral.net/?p=section&a=details&id=40151,
     !Setting_SpriteHP_ClassicFireball set to 1.)
  -- Classic koopas (!Setting_SpriteHP_Koopas_ClassicBehavior == 1).
- 
+ - Other:
+ -- Ditched the defines in EnemyHPMeterDefines.asm: !Setting_SpriteHP_DisplayHPOfSMWSprites and
+    !Setting_SpriteHP_VanillaSprite_OneShotSprites. There is no reason to have HP for specific enemies,
+    causes confusion to the player if the HP meter does not switch to certain enemies that lacked the HP meter,
+    and to simply not display the meter can easily be done by just not running "DisplayEnemyHP.asm" in some
+    levels or with RAM defined as !Freeram_SpriteHP_MeterState set to $FE (don't set to that value every frame
+    though)
 3/16/2025
  - Fixed a very minor copy-paste issue where option "!Setting_SpriteHP_GraphicalBar_RoundAwayEmptyFull" seems
    to incorrectly use the round-away functions on certain values.
