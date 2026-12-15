@@ -9,15 +9,13 @@ incsrc "Defines/GraphicalBarDefines.asm"
 ; - Big Boo Boss
 ; - Wendy, Lemmy, Ludwig, Morton, and Roy.
 ; - Rex.
-;For all 1-shot enemies, this is enabled by having both !Setting_SpriteHP_VanillaSprite_OneShotSprites
-;and !Setting_SpriteHP_DisplayHPOfSMWSprites set to 1.
+; - Various 1-shot kill routines (especially stuff that would set $14C8,x to $02).
 ;
 ;Other patches included is:
 ; - Vertical Spawn/Despawn Fix (version that is accepted 2020-06-24). Only applied if
-;   !Setting_SpriteHP_RemoveOrApplyPatch and !Setting_SpriteHP_VanillaSprite_OneShotSprites set to 1.
-;   it's part of the many hijacks that fixes a potential bug where if a sprite with its HP displayed
-;   gets despawned and a new sprite spawn on the same slot at the same frame causes the HP to
-;   transfer to that new sprite.
+;   !Setting_SpriteHP_RemoveOrApplyPatch. It's part of the many hijacks that fixes a potential bug
+;   where if a sprite with its HP displayed gets despawned and a new sprite spawn on the same slot
+;   at the same frame causes the HP to transfer to that new sprite.
 ; - If !Setting_SpriteHP_ClassicFireball == 1, would include Alcaro's Classic Fireball patch (makes
 ;   sprites killed by fireball to no longer spawn a coin). Note that the version included here does
 ;   not X-flip the sprite unlike the original that was submitted around 2025-07-21.
@@ -28,7 +26,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 ;   causing lava-sinking left-moving sprites to pass through walls.
 ;
 ;Note that patching the standalone patches and hex edits of above along with this ASM pack is not
-;recommended due to hijack conflicts (often will crash or glitch).
+;recommended due to hijack conflicts (often will crash or glitch). The mere-hex edits however could
+;get reverted.
 
 
 ;Note to self (at the time of writing this)
@@ -67,22 +66,20 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	endmacro
 	macro ConvertDamageAmountToHP(DamageCountSpriteTableRAM, DamageAmountToDie)
 		?HitCountToHP:
-			if !Setting_SpriteHP_DisplayHPOfSMWSprites
-				LDA.b #<DamageAmountToDie>                                      ;>The amount of damage that would kill the sprite
-				STA !Freeram_SpriteHP_MaxHPLow,x                                ;>This also means its maximum health is this value.
-				SEC                                                             ;\RemainingHP = DamageAmountToDie - DamageCount
-				SBC <DamageCountSpriteTableRAM>,x                                  ;/
-				BCS ?.NotMoreThanEnoughDamage                                   ;>Failsafe, if DamageCount is greater than DamageAmountToDie, remaining HP cannot go negative, so...
-				?.MoreThanEnough
-					LDA #$00                                                ;>...Set it to 0.
-				?.NotMoreThanEnoughDamage
-					STA !Freeram_SpriteHP_CurrentHPLow,x                    ;>otherwise just write the non-negative difference as HP.
-					if !Setting_SpriteHP_TwoByte
-						LDA #$00                                            ;\Rid high bytes.
-						STA !Freeram_SpriteHP_CurrentHPHi,x                 ;|(So far, there is never a sprite that stores a 16-bit damage counter)
-						STA !Freeram_SpriteHP_MaxHPHi,x                     ;/
-					endif
-			endif
+			LDA.b #<DamageAmountToDie>                                      ;>The amount of damage that would kill the sprite
+			STA !Freeram_SpriteHP_MaxHPLow,x                                ;>This also means its maximum health is this value.
+			SEC                                                             ;\RemainingHP = DamageAmountToDie - DamageCount
+			SBC <DamageCountSpriteTableRAM>,x                                  ;/
+			BCS ?.NotMoreThanEnoughDamage                                   ;>Failsafe, if DamageCount is greater than DamageAmountToDie, remaining HP cannot go negative, so...
+			?.MoreThanEnough
+				LDA #$00                                                ;>...Set it to 0.
+			?.NotMoreThanEnoughDamage
+				STA !Freeram_SpriteHP_CurrentHPLow,x                    ;>otherwise just write the non-negative difference as HP.
+				if !Setting_SpriteHP_TwoByte
+					LDA #$00                                            ;\Rid high bytes.
+					STA !Freeram_SpriteHP_CurrentHPHi,x                 ;|(So far, there is never a sprite that stores a 16-bit damage counter)
+					STA !Freeram_SpriteHP_MaxHPHi,x                     ;/
+				endif
 	endmacro
 	macro DealFixedDamage(DamageAmount)
 			if <DamageAmount> != 0
@@ -98,11 +95,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					STZ $01
 				endif
 			endif
-			if !Setting_SpriteHP_DisplayHPOfSMWSprites
-				JSL !SharedSub_SpriteHPDamage ;>Damage + display HP
-			else
-				JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter ;>Damage but don't switch to display its HP (silent damage). Note that this can be used for total HP with proper animations.
-			endif
+			JSL !SharedSub_SpriteHPDamage ;>Damage + display HP
 	endmacro
 	macro IncreaseDamageCounter(DamageCountSpriteTableRAM, DamageAmount, DamageAmountToDie)
 		;This handles much of SMW's damage counter-based HP.
@@ -125,33 +118,31 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		?HandleIntro:
 			;This is a code intended to run for sprites that lack an init (code runs for 1-frame when sprite spawns)
 			;effectively giving it an init code but solely for bar intro-fill.
-			if !Setting_SpriteHP_DisplayHPOfSMWSprites
-				if !Setting_SpriteHP_BarAnimation
-					LDA <IntroStateSpriteTableRAM>,x
-					BNE ?.IntroDone
-					INC <IntroStateSpriteTableRAM>,x
-					TXA
-					CLC
-					ADC.b #!sprite_slots
-					STA !Freeram_SpriteHP_MeterState
-					LDA #$00
-					STA !Freeram_SpriteHP_BarAnimationFill
-					if !Setting_SpriteHP_BarChangeDelay
-						STA !Freeram_SpriteHP_BarAnimationTimer
-					endif
-					?.IntroDone
-				else
-					LDA <IntroStateSpriteTableRAM>,x
-					BNE ?.IntroDone
-					INC <IntroStateSpriteTableRAM>,x
-					TXA
-					STA !Freeram_SpriteHP_MeterState
-					?.IntroDone
+			if !Setting_SpriteHP_BarAnimation
+				LDA <IntroStateSpriteTableRAM>,x
+				BNE ?.IntroDone
+				INC <IntroStateSpriteTableRAM>,x
+				TXA
+				CLC
+				ADC.b #!sprite_slots
+				STA !Freeram_SpriteHP_MeterState
+				LDA #$00
+				STA !Freeram_SpriteHP_BarAnimationFill
+				if !Setting_SpriteHP_BarChangeDelay
+					STA !Freeram_SpriteHP_BarAnimationTimer
 				endif
+				?.IntroDone
+			else
+				LDA <IntroStateSpriteTableRAM>,x
+				BNE ?.IntroDone
+				INC <IntroStateSpriteTableRAM>,x
+				TXA
+				STA !Freeram_SpriteHP_MeterState
+				?.IntroDone
 			endif
 	endmacro
 	macro HijacksForFallingOffScrn(Addr_Hijack, Label_ToFreespace, String_IndexToUse)
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org <Addr_Hijack>
 			autoclean JSL <Label_ToFreespace>
 			NOP
@@ -210,7 +201,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	endmacro
 	
 	macro YoshiSwallowDeleteSprites(HijackAddr)
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org <HijackAddr>
 			autoclean JSL YoshiEatsSprite
 			NOP
@@ -223,19 +214,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	endmacro
 ;Hijacks
 	;Chucks
-		;Code that runs every frame. Ensures the HP values in the new sprite RAM is in sync (for display).
-		;If !Setting_SpriteHP_VanillaSprite_OneShotSprites == 0, then let modified common vanilla death routines handle it instead.
-			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
-				org $02C1F8
-				autoclean JML CharginChuckHitCountToHP		;>Had to be JML instead JSL because you cannot PHA : RTL [...] PLA.
-			else
-				%RemoveFreespaceCodeFromJMLJSL($02C1F8)
-				org $02C1F8
-				LDA.W !187B,X					;\Then restore the original, overwritten code.
-				PHA						;/
-			endif
 		;Taking a hit from a stomp attack. This is also part of the Chuck's HP jank fix (note that this runs if the chuck is hit while not stunned).
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $02C7E8
 				if !Setting_SpriteHP_Modify5FireballsSystem == 0
 					autoclean JSL StompCharginChuck
@@ -250,7 +230,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				LDA.W !1528,X
 			endif
 		;If player jumps on a chuck while stunned, then just switch the HP meter without damage.
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Chuck)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $02C7E2
 				autoclean JSL ShowHPOnJumpingOnStunnedChucks
 			else
@@ -260,7 +240,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				CMP #$03
 			endif
 		;Modify hit count to kill to be the minimum amount of damage to kill (stomping)
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $02C7EF
 				db !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount		;>Amount of total damage to kill for chucks
 			else
@@ -269,7 +249,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		;Failsafe to prevent a potential bug where a chuck dies and a new sprite spawn on the same slot the dying/despawning chuck
 		;is on causes the HP meter to be transfered over.
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $02C20C
 				autoclean JSL PreventHPDisplayTransferChuck
 				nop
@@ -283,7 +263,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;to use a damage count system. Chucks are the only sprites that have the tweaker bit being used for the 5 fireballs
 	;system, bosses that (silently) takes damage from fireballs handles these in their sprite code, unlike how chucks
 	;take damage from fireballs. This also part of the Chuck's HP jank fix.
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org $02A0FC
 			if !Setting_SpriteHP_Modify5FireballsSystem == 0
 				autoclean JSL FireballEffect
@@ -298,7 +278,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			LDA.W !1528,X
 		endif
 		
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org $02A103
 			db !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ;>This modifies the Fireball hit counter to be the minimum amount of damage to kill
 		else
@@ -306,7 +286,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			db 5
 		endif
 	;Fireball hits enemy and is immune (fireball dissapates). Makes HP meter displays for enemies that don't take damage from fireballs (fireball merely dissapates on contact with immuned enemies)
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org $02A0EE
 			autoclean JML ShowHPOnFireImmune
 		else
@@ -321,7 +301,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	; - Sprites with tweaker $167A's bit 1 (%000000*0) being set (skip interaction with most things).
 	;Because of this, a collision check MUST be performed despite having immunity, thus requiring
 	;re-arranging the code.
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org $0293BE
 			autoclean JML ShowHPOnCapeImmune
 		else
@@ -354,30 +334,18 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		endif
 	;Rex to display HP
-		;This code runs every frame, for this reason: when rex gets insta-killed by, fireballs, quake, etc.
-		;This is similar to Chucks' $02C1F8 hijack.
-			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
-				org $03951A
-				autoclean JSL RexStateToHP
-				NOP
-			else
-				%RemoveFreespaceCodeFromJMLJSL($03951A)
-				org $03951A
-				LDA !14C8,x
-				CMP #$08
-			endif
 		;Handle rex getting stomped
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $0395B3
 				RexStompHijack:
-					if !Setting_SpriteHP_VanillaSprite_Rex == 1
+					if !Setting_SpriteHP_VanillaSprite_Rex == 0
 						autoclean JSL StompRex
 						CMP.b #!Setting_SpriteHP_VanillaSprite_Rex_HPAmount
 						BCC .SmushRex		;>NOTE: I changed from a BNE to a BCC, in case if it accumulated more damage beyond the threshold.
 						
 						org $0395C1		;Instead of <BranchOpcode> $XX, I can do <BranchOpcode> <Label> followed by org $xxxxxx : Label 
 						.SmushRex
-					else
+					elseif !Setting_SpriteHP_VanillaSprite_Rex == 1
 						autoclean JML StompRex
 					endif
 			else
@@ -394,7 +362,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 	;Modify spinjump kills to display HP when spinjump/yoshi stomp killed (Rex, for example, can be non-fatally damaged, or insta-killed)
 		;Most sprites (within general mario-interact-sprites routine - JSR $01A83B)
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $01A935
 				autoclean JSL DeathAnimationSpinJumpKill
 				NOP #3
@@ -405,7 +373,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				JSL $07FC3B|!bank
 			endif
 		;Jump/Spinjumping/riding yoshi on enemy to switch HP meter (and no damage/kill)
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $01A8D8
 				autoclean JSL ShowHPOnJumpOrSpinjump
 				NOP
@@ -417,7 +385,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		;Rex (runs its own spinjump death code, evident in the disassembly and the fact the player is launched upwards from a spinjump,
 		;similar with dry bones and bony beetle).
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $0395EC
 				autoclean JSL DeathAnimationSpinJumpKillRex
 				NOP
@@ -428,7 +396,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				STA $1DF9|!addr
 			endif
 	;Modify the way how enemies are killed via flattening animation (shell-less koopas, Dino Torch, etc.).
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org $01A9D3
 			autoclean JSL DeathAnimationSmush
 			NOP
@@ -441,7 +409,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;Show HP meter when enemies merely get stunned when jumped on (Goomba, Bob-omb, Buzzy Beetle, and Mecha Koopa).
 	;Again, this is mario-interact-sprites routine. EDIT: This also triggers when kicking carried sprites.
 	;This also handles koopas being forced out their shells when stomped.
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org $01AA14
 			autoclean JSL StunnedKoopaShowHP
 		else
@@ -495,7 +463,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;A shell-less koopa being seperated from their shell is a seperate sprite spawned in the level. When a shell-less koopa enters an empty shell,
 	;the shell-less just get deleted.
 		;When koopas exit their shells, switch the HP meter to them and not the koopa/shell (now an empty shell) itself
-			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, equal(!Setting_SpriteHP_Koopas_ClassicBehavior, 0)), notequal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, equal(!Setting_SpriteHP_Koopas_ClassicBehavior, 0))
 				org $0196F6
 				autoclean JSL TransferHPFromKoopaToShelllessKoopa
 				NOP
@@ -510,7 +478,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		;When shell-less koopas enter their shells, switch the HP meter to the koopa/shell.
 		;Note that this hijack will apply ignoring !Setting_SpriteHP_Koopas_ClassicBehavior because a user could place shell-less koopas and empty
 		;shells directly in the level and in gameplay, could enter empty shells.
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $018AC9
 				autoclean JSL TransferHPFromShelllessKoopaToKoopa
 				NOP #2
@@ -525,7 +493,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;is itself techinically a glitch, it simply makes it rely on the suboffscreen (now hijacked) and level boundaries instead, along with
 	;JSL !SharedSub_HideHPMeterIfSpriteDespawns being used.
 		;Magikoopa
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $01BCD3
 				autoclean JSL DeleteIfBelowLvl
 				RTS
@@ -537,7 +505,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				SBC $1C
 			endif
 		;Bullet Bill
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				BulletBillVertOffScrnHijack:
 					org $019017
 					autoclean JSL DeleteIfBelowLvl
@@ -554,7 +522,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				CMP #$F0
 			endif
 		;Wall-following sprites (spike tops)
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				WallFollower:
 					org $02BDA7
 					autoclean JSL DeleteIfBelowLvl
@@ -636,7 +604,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		endif
 	;When sprite changes into another sprite (become a different sprite number) when jumped on
 	;e.g. Winged enemies and Dino Rhino.
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $01A99B
 				autoclean JSL TransformWhenStomped
 				NOP
@@ -652,7 +620,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		;Super Koopa (sprite $73). One with feather (flashing cape), becomes a shell-less blue koopa when jumped, thus
 		;having 2 HP, the other dies instantly (1 HP). RAM $1534 is 0 for no feather (1HP), otherwise 1 (2 HP)
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $018531
 				autoclean JSL FeatherSuperKoopaInit
 			else
@@ -666,7 +634,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		;as 1HP and taking no damage when becomming an equivalent enemy. This is because they automatically
 		;turn into the equivalent enemy when touching the ground (if parachute counts as 1 extra HP, they'd
 		;appear to take 1 damage when landing).
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $01A98E
 				autoclean JSL ParachuteEnemies
 				NOP
@@ -679,7 +647,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;Enemies that don't get killed at all by stomps, but get changes state. The meter will just simply display
 	;without damage
 		;Wigglers
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $02F26B
 				autoclean JSL StompWigglerShowHP
 				NOP
@@ -691,7 +659,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		;Dry bones and Bony Beetle. NOTE: Due to an oversight, they process offscreen when they are in their
 		;crumbled state, causing the HP meter to continue to display even far offscreen.
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $01E5FE
 				autoclean JSL StompDryBonesBonyBeetle
 				NOP
@@ -710,7 +678,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;   (head) is killed the main pokey sprite disappears ($14C8,x == $00) for 1 frame before spawning a segment
 	;   sprite.
 			PokeyInitHijack:
-				if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Pokey)
+				if !Setting_SpriteHP_RemoveOrApplyPatch
 					org $018554
 					autoclean JML PokeyInitHP
 				else
@@ -722,7 +690,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					org $01857C
 					.FaceMario
 				endif
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Pokey)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $02B80D
 				autoclean JSL PokeyLostSegment
 				NOP
@@ -845,7 +813,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				LDA #$FF
 				STA $1493|!addr
 			endif
-			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses), !Setting_SpriteHP_TotalHPMode)
+			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_TotalHPMode), !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $039ABB
 				autoclean JSL ReznorDeadTotalHPUpdate
 				NOP
@@ -859,7 +827,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			;in a falling down the screen state. The original sprite simply just stop drawing its "standing on the platform" sprite.
 			;this is so that the platforms themselves don't get erased. This is hijacked at an address after initializing its sprite table
 			;to ensure it is spawned with 0HP (else the meter would just fill up).
-			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses), equal(!Setting_SpriteHP_TotalHPMode, 0))
+			if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, equal(!Setting_SpriteHP_TotalHPMode, 0)), !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $039AF2
 				autoclean JSL ReznorDeadTransferHPToDying
 			else
@@ -869,7 +837,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				STA !AA,x
 			endif
 		;Big boo boss
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $038233				;\When Big boo boss takes damage from
 				autoclean JSL DamageBigBooBoss		;|a thrown sprite.
 				NOP #1					;|
@@ -880,19 +848,20 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				STA $1DFC|!addr				;/
 			endif
 			org $03819B										;\Big Boo's hit counter actually increments
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)		;|when switching from "hurt" state, not the instant the
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
+															;|when switching from "hurt" state, not the instant the
 				NOP #3										;|boo gits hit.
 			else											;|
 				INC.W !1534,X									;|
 			endif											;/
 		
 			org $0381A2										;\Amount of hits to defeat big boo.
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				db !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount
 			else
 				db 3
 			endif
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $0380A2				;\Big boo's "HP" is actually a hit counter
 				autoclean JML BigBooBossHitCountToHP	;|that increments (starts at 0) every hit.
 			else
@@ -902,7 +871,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				BNE $2E					;/
 			endif
 		;Lemmy and Wendy
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $03CECB
 				autoclean JSL DamageWendyLemmy
 				NOP #1
@@ -914,27 +883,27 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 		
 			org $03CE13
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				NOP #3					;>Remove delay damage (HP value only decreases when going back into pipe after entering)
 			else
 				INC.W !1534,X
 			endif
 			
 			org $03CE1A
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				db !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount			;>Wendy/Lemmy's HP.
 			else
 				db $03
 			endif
 			
 			org $03CED4
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				db !Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount			;>Number of hits (no longer -1) to make sprites vanish
 			else
 				db $02
 			endif
 		
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $03CC14
 				autoclean JSL WendyLemmyHitCountToHP
 				NOP #2
@@ -998,7 +967,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					STA $1DFC|!addr
 				endif
 		;Iggy and Larry
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $01CD56
 				autoclean JSL IggyLarryIntroFill
 			else
@@ -1009,7 +978,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				JSL $00FCF5|!bank
 			endif
 			
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $01FB60
 				autoclean JSL IggyLarryDeath
 				NOP #1
@@ -1020,7 +989,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				STA $1DFC|!addr
 			endif
 			
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $01FCCE
 				autoclean JSL IggyLarryJumped
 				NOP #1
@@ -1031,7 +1000,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				STA $1DFC|!addr
 			endif
 			
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $01FD40
 				autoclean JSL IggyLarryHitByFireball
 				NOP #1
@@ -1043,7 +1012,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			endif
 			
 			
-			if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_Bosses)
+			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
 				org $01FCBA
 				autoclean JML IggyLarryHitByCape
 			else
@@ -1054,32 +1023,26 @@ incsrc "Defines/GraphicalBarDefines.asm"
 ;Freespace code
 	freecode
 	;Chuck modifications
-		if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			CharginChuckHitCountToHP:	;>JML from $02C1F8 (runs every frame)
 				.InstantKillToDisplayHP
-					;Note: This code runs to check $14C8 (which may be $08), then various kill methods (sets $14C8 to $02) like cape spin
-					;second, and finally, the next frame, UAT's level-main runs, causing the bar animation to decrease for 1 frame (sometimes if
-					;decreases by 1 every n frames), then freezes until !Freeram_SpriteHP_BarAnimationTimer == 0 if
-					;!Setting_SpriteHP_VanillaSprite_OneShotSprites == 0 when total HP mode is active.
-					if !Setting_SpriteHP_DisplayHPOfSMWSprites
-						LDA !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
-						BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
-						LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
-						CMP #$02							;|
-						BEQ ..Yes							;|
-						CMP #$05							;|
-						BEQ ..Yes							;/
-						BRA ..No
-						
-						..Yes
-							INC !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
-							if !Setting_SpriteHP_Modify5FireballsSystem == 0
-								%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
-							else
-								%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount) ;>Make it show that its HP went to 0.
-							endif
-						..No
-					endif
+					LDA !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
+					BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
+					LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
+					CMP #$02							;|
+					BEQ ..Yes							;|
+					CMP #$05							;|
+					BEQ ..Yes							;/
+					BRA ..No
+					
+					..Yes
+						INC !Ram_SpriteTable_CharginChuck_InstaKillHaveDisplayedHP,x
+						if !Setting_SpriteHP_Modify5FireballsSystem == 0
+							%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
+						elseif !Setting_SpriteHP_Modify5FireballsSystem == 1
+							%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount) ;>Make it show that its HP went to 0.
+						endif
+					..No
 				.DeathCheck
 					if !Setting_SpriteHP_Modify5FireballsSystem == 0
 						LDA !14C8,x
@@ -1101,7 +1064,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					PHA
 					JML $02C1FC|!bank		;>Again, PHA : RTL : PLA crashes the game because RTL pulls stack.
 		endif
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			StompCharginChuck:	;>JSL/JML from $02C7E8
 				if !Setting_SpriteHP_Modify5FireballsSystem == 0
 					%IncreaseDamageCounter(!1528, !Setting_SpriteHP_VanillaSprite_Chucks_StompDamage, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
@@ -1119,19 +1082,17 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					.SpriteDead
 						JML $02C7F2|!bank
 				endif
-			if !Setting_ModifySprAndDisplayHPOfSMWSpr
-				ShowHPOnJumpingOnStunnedChucks: ;>JSL from $02C7E2
-					.Restore
-						LDA !C2,x
-						CMP #$03
-						BEQ ..Stunned
+			ShowHPOnJumpingOnStunnedChucks: ;>JSL from $02C7E2
+				.Restore
+					LDA !C2,x
+					CMP #$03
+					BEQ ..Stunned
+					RTL
+					..Stunned
+						PHP
+						%DealFixedDamage(0)
+						PLP
 						RTL
-						..Stunned
-							PHP
-							%DealFixedDamage(0)
-							PLP
-							RTL
-			endif
 			PreventHPDisplayTransferChuck: ;>JSL from $02C20C
 				.Restore
 					LDA #$28
@@ -1145,7 +1106,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				RTL
 		endif
 	;Modify sprites using "takes 5 fireballs to kill" to adopt to the health system
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Chuck)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			FireballEffect:	;>JSL/JML from $02A0FC
 				if !Setting_SpriteHP_Modify5FireballsSystem == 0
 					%IncreaseDamageCounter(!1528, !Setting_SpriteHP_FireballDamageAmount, !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount)
@@ -1173,7 +1134,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				endif
 		endif
 	;Sprites immune to fireballs and cape spins
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			ShowHPOnFireImmune: ;>JML from $02A0EE
 				.Restore
 					LDA !166E,x
@@ -1223,32 +1184,30 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						EOR $13F9|!addr
 						BNE .NextSlot ;>...this includes not on matching layer
 				.CapeHitsDoesNothingDisplayHP
-					if !Setting_SpriteHP_VanillaSprite_Bosses
-						..CheckForKoopaKids
-							if !Setting_SpriteHP_UsingCustomSprites
-								LDA !7FAB10,x		;\If sprite custom, ignore
-								AND.b #%00001000	;|
-								BNE ...No			;/
-							endif
-							LDA !9E,x			;\If not Koopa kid, allow default interaction
-							CMP #$29			;|
+					..CheckForKoopaKids
+						if !Setting_SpriteHP_UsingCustomSprites
+							LDA !7FAB10,x		;\If sprite custom, ignore
+							AND.b #%00001000	;|
 							BNE ...No			;/
-							LDA !C2,x			;\Determine which koopa kid
-							CMP #$03			;|
-							BCC ...No			;|
-							CMP #$05			;|
-							BCS ...LemmyWendy	;/
-							...IggyLarry
-								BRA .NextSlot	;
-									;^If the sprite is Iggy/Larry, ignore (this will be handled in-sprite code by a hijack at $01FCBA)
-									; because if allowed, this hitbox would use the position above the visible sprite, since the game
-									; uses XY pos relative to screen border and not level.
-							...LemmyWendy
-								LDA !1528,x		;\Check if its a dummy (most of the sprite table data is just copied from Lemmy/Wendy for the dummy sprite, including its HP)
-								CMP #$08		;/If is a dummy, don't show HP for it.
-								BEQ .NextSlot
-							...No
-					endif
+						endif
+						LDA !9E,x			;\If not Koopa kid, allow default interaction
+						CMP #$29			;|
+						BNE ...No			;/
+						LDA !C2,x			;\Determine which koopa kid
+						CMP #$03			;|
+						BCC ...No			;|
+						CMP #$05			;|
+						BCS ...LemmyWendy	;/
+						...IggyLarry
+							BRA .NextSlot	;
+								;^If the sprite is Iggy/Larry, ignore (this will be handled in-sprite code by a hijack at $01FCBA)
+								; because if allowed, this hitbox would use the position above the visible sprite, since the game
+								; uses XY pos relative to screen border and not level.
+						...LemmyWendy
+							LDA !1528,x		;\Check if its a dummy (most of the sprite table data is just copied from Lemmy/Wendy for the dummy sprite, including its HP)
+							CMP #$08		;/If is a dummy, don't show HP for it.
+							BEQ .NextSlot
+						...No
 					LDA !166E,x			;\Get 3rd tweaker C bit (bit 5)
 					AND.b #%00100000	;/
 					BEQ .NotImmune ;>not immune to cape spin killing, let flip-sprite effects hijack handle this.
@@ -1333,46 +1292,15 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				RTL
 		endif
 	;Rex modifications
-		if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex), equal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
-			RexStateToHP: ;>JSL from $03951A
-				.InstantKillToDisplayHP
-					LDA !Ram_SpriteTable_Rex_InstaKillHaveDisplayedHP,x
-					BNE ..No							;>If already in dying phase on the next frame, don't set HP display (only do following code one time).
-					LDA !14C8,x							;\If sprite status table is set to any of the kill animation, display HP meter.
-					CMP #$08
-					BCC ..Yes
-					CMP #$09
-					BCS ..Yes
-					BRA ..No
-					
-					..Yes
-						INC !Ram_SpriteTable_Rex_InstaKillHaveDisplayedHP,x
-						if !Setting_SpriteHP_VanillaSprite_Rex == 1
-							%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)				
-						else
-							%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
-						endif
-					..No
-				.SyncToHP
-					if !Setting_SpriteHP_VanillaSprite_Rex == 1
-						LDA.b #!Setting_SpriteHP_VanillaSprite_Rex_HPAmount
-						STA !Freeram_SpriteHP_MaxHPLow,x
-						%ConvertDamageAmountToHP(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
-					endif
-				.Restore
-					LDA !14C8,x
-					CMP #$08
-					RTL
-		endif
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			StompRex: ;>JSL from $0395B3
-				if !Setting_SpriteHP_VanillaSprite_Rex == 1
+				if !Setting_SpriteHP_VanillaSprite_Rex == 0
 					%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_StompDamage, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
 					.Restore
 						;INC !C2,x ;>This already incremented by "IncreaseDamageCounter"
 						LDA !C2,x
 						RTL
-				else
+				elseif !Setting_SpriteHP_VanillaSprite_Rex == 1
 					;When !Setting_SpriteHP_VanillaSprite_Rex == 2 -> Using the HP data directly.
 					%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Rex_StompDamage)
 					INC !C2,x	;>Advance the Rex state
@@ -1387,7 +1315,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				endif
 		endif
 	;Spinjump kills
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				!IsSubroutineUsed_IsKoopaShellEmpty = 1
 				DeathAnimationSpinJumpKill:	;>JSL from $01A935
 					.CheckSprite
@@ -1410,7 +1338,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					.Done
 						RTL
 			endif
-			if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Rex)
+			if !Setting_SpriteHP_RemoveOrApplyPatch
 				DeathAnimationSpinJumpKillRex: ;>JSL from $0395EC
 					%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
 					.Restore
@@ -1419,7 +1347,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						RTL
 			endif
 	;Enemies getting smushed
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			DeathAnimationSmush:	;>JSL from $01A9D3
 				.DisplayOneHP
 					JSR ZeroOutHPOfOneShotSprites
@@ -1429,7 +1357,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				RTL
 		endif
 	;Showing HP when enemies is currently stunned, gets jumped, and takes no damage.
-		if and(!Setting_ModifySprAndDisplayHPOfSMWSpr, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			StunnedKoopaShowHP: ;>JSL from $01AA14
 				LDA !14C8,x			;\If enemy is stunned or already dying, don't force HP bar to this enemy.
 				CMP #$08			;|
@@ -1451,7 +1379,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					RTL
 		endif
 	;Sprites eaten by yoshi (called via %YoshiSwallowDeleteSprites(HijackAddr))
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			YoshiEatsSprite: ;>JSL from $01A28B, $01F1B5, $01F373 and $03C032
 				.Restore
 					LDA #$00
@@ -1476,7 +1404,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				RTL
 		endif
 	;Shell and shell-less koopa HP switcher
-		if and(and(!Setting_SpriteHP_RemoveOrApplyPatch, equal(!Setting_SpriteHP_Koopas_ClassicBehavior, 0)), notequal(!Setting_SpriteHP_VanillaSprite_OneShotSprites, 0))
+		if and(!Setting_SpriteHP_RemoveOrApplyPatch, equal(!Setting_SpriteHP_Koopas_ClassicBehavior, 0))
 			TransferHPFromKoopaToShelllessKoopa: ;>JSL from $0196F6
 				;$15E9 = The index of the in-shell koopa/empty shell. $15E9 is also at this value.
 				;X and Y = The index of newly spawned sprite - shell-less koopa
@@ -1499,7 +1427,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				.Done
 					RTL
 		endif
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			TransferHPFromShelllessKoopaToKoopa: ;>JSL from $018AC9
 				;X = Index of the shell-less koopa entering an empty shell. $15E9 is also at this value.
 				;Y = Index of the shell the koopa is entering
@@ -1591,7 +1519,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				RTS
 		endif
 	;Vertical despawn hijacks
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			DeleteIfBelowLvl: ;JSL from $01BCD3 (magikoopa), $019017 (Bullet Bill), $02BDA7 (Spike Tops)
 				LDA $5B
 				LSR
@@ -1659,7 +1587,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					RTL
 		endif
 	;Enemies falling down the screen
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			!IsSubroutineUsed_IsKoopaShellEmpty = 1
 			ShowHPForFallingOffScrn:		;>JSL from various
 				.DisplayOneHP
@@ -2037,7 +1965,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						endif
 		endif
 	;Transform when stomped
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_OneShotSprites)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			TransformWhenStomped: 	;>JSL from $01A99B
 				;For Winged Koopas at $08-$0C and a winged Galoomba $10
 				;This also executes when Dino Rhino turns into Dino Torch
@@ -2102,7 +2030,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					RTL
 		endif
 	;Pokey
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Pokey)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			PokeyInitHP_YoshiHPTable:
 				db $03, $05, $05		;>HP amounts based on riding yoshi. Indexed by $187A.
 			PokeyInitHP: ;>JML from $018554
@@ -2278,15 +2206,11 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					LDA.b #!SpriteHP_MaxHPAndDamageValue>>8	;|
 					STA $01					;|
 				endif						;|
-				if !Setting_SpriteHP_DisplayHPOfSMWSprites
-					JSL !SharedSub_SpriteHPDamage			;/
-				else
-					JSL !SharedSub_SpriteHPDamageNoAutoSwitchMeter
-				endif
+				JSL !SharedSub_SpriteHPDamage			;/
 			.Done
 			RTS
 	;Bosses
-		if and(!Setting_SpriteHP_RemoveOrApplyPatch, !Setting_SpriteHP_VanillaSprite_Bosses)
+		if !Setting_SpriteHP_RemoveOrApplyPatch
 			ReznorIntroFill: ;>JML from $039872
 				.IntroFill
 					if !Setting_SpriteHP_TotalHPMode == 0
