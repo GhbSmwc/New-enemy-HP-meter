@@ -363,13 +363,6 @@
 			;is that in vanilla SMW, only Chucks use this, and is extremely rare for custom sprites to use this.
 			;
 			;NOTES:
-			; - If you wish to have this set to 1 and are using Chucks in your game, then you need to have
-			;   !Setting_SpriteHP_VanillaSprite_Chuck == 1 because otherwise their HP system would be broken
-			;   (Having !Setting_SpriteHP_VanillaSprite_Chuck == 0 would revert chuck to use $1528 when being
-			;   stomped, but the fireball damage code would not use $1528 but this patch's HP values instead,
-			;   resulting in them having 2 separate HP values that they die when either one of them reaches a
-			;   death value).
-			;
 			; - If a sprite have its own built-in fireball damage handler, like Ludwig/Morton/Roy, and have
 			;   $190F's "takes 5 fireballs to kill" be set, then it is possible the sprite takes both damage
 			;   from the fireball's code and its own built-in. Again, I don't recommend this.
@@ -379,10 +372,11 @@
 			; when 0. Warning, having this set to 1 without custom sprite system installed results
 			; in $7FAB10 being garbage values on certain emulators, which can cause glitches on
 			; those emulators related to the HP meter system to incorrectly think sprites are
-			; custom or not.
+			; custom or not (it's the way how other emulators handle uninitalized RAM).
 		!Setting_SpriteHP_VanillaSprite_Bosses			= 1
 			;^Apply hijack for SMW bosses: 0 = no, 1 = yes.
 			; Set this to 0 if you are not using SMW bosses to save space.
+			; The following bosses being modified include:
 			; - Big boo boss
 			; - Wendy and Lemmy (share most of the same code)
 			; - Ludwig, Morton, and Roy (same as above). NOTE: Like the Chuck enemies, they also have fireball/stomp
@@ -408,7 +402,7 @@
 					;^How health is handled for Rex:
 					; - 0 = Handled via RAM $C2 as vanilla, transfers to HP RAMs used by here,
 					;   cannot be over 255 even with !Setting_SpriteHP_TwoByte == 1)
-					; - 1 = Use new HP RAM directly, which allows more than 255 HP if
+					; - 1 = Use new HP RAM directly, which allows more than 255 HP (up to 65535) if
 					;   !Setting_SpriteHP_TwoByte == 1). $C2 is now a state handler to determine if
 					;   the sprite is normal, or half-squished. Note that spin jumps are always
 					;   insta-kill.

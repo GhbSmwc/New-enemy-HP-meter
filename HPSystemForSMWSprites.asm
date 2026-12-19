@@ -4,14 +4,16 @@ incsrc "Defines/EnemyHPMeterDefines.asm"
 incsrc "Defines/GraphicalBarDefines.asm"
 
 ;This patch modifies vanilla SMW sprites to utilizes the HP system. What are modified are:
-; - Chargin chucks (all variants) when taking stomp damage
+; - Chargin chucks (all variants) when taking stomp damage.
 ; - Any sprite (vanilla or custom) that have the "takes 5 fireballs to kill" tweaker bit set
 ; - Big Boo Boss
 ; - Wendy, Lemmy, Ludwig, Morton, and Roy.
 ; - Rex.
-; - Various 1-shot kill routines (especially stuff that would set $14C8,x to $02).
+; - Most 1-shot kill routines (especially stuff that would set $14C8,x to $02). NOTE: Custom sprites
+;   may be affected by this if using vanilla routines (will primarily display its HP which may have
+;   incorrect HP amounts).
 ;
-;Other patches included is:
+;Other patches included is (make sure you do not patch these standalone patches along with this patch):
 ; - Vertical Spawn/Despawn Fix (version that is accepted 2020-06-24). Only applied if
 ;   !Setting_SpriteHP_RemoveOrApplyPatch. It's part of the many hijacks that fixes a potential bug
 ;   where if a sprite with its HP displayed gets despawned and a new sprite spawn on the same slot
