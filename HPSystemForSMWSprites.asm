@@ -340,14 +340,14 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $0395B3
 				RexStompHijack:
-					if !Setting_SpriteHP_VanillaSprite_Rex == 0
+					if !Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode == 0
 						autoclean JSL StompRex
 						CMP.b #!Setting_SpriteHP_VanillaSprite_Rex_HPAmount
 						BCC .SmushRex		;>NOTE: I changed from a BNE to a BCC, in case if it accumulated more damage beyond the threshold.
 						
 						org $0395C1		;Instead of <BranchOpcode> $XX, I can do <BranchOpcode> <Label> followed by org $xxxxxx : Label 
 						.SmushRex
-					elseif !Setting_SpriteHP_VanillaSprite_Rex == 1
+					elseif !Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode == 1
 						autoclean JML StompRex
 					endif
 			else
@@ -1255,23 +1255,24 @@ incsrc "Defines/GraphicalBarDefines.asm"
 	;Rex modifications
 		if !Setting_SpriteHP_RemoveOrApplyPatch
 			StompRex: ;>JSL from $0395B3
-				if !Setting_SpriteHP_VanillaSprite_Rex == 0
+				if !Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode == 0
 					%IncreaseDamageCounter(!C2, !Setting_SpriteHP_VanillaSprite_Rex_StompDamage, !Setting_SpriteHP_VanillaSprite_Rex_HPAmount)
 					.Restore
 						;INC !C2,x ;>This already incremented by "IncreaseDamageCounter"
 						LDA !C2,x
 						RTL
-				elseif !Setting_SpriteHP_VanillaSprite_Rex == 1
-					;When !Setting_SpriteHP_VanillaSprite_Rex == 2 -> Using the HP data directly.
+				elseif !Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode == 1
+					;When !Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode == 2 -> Using the HP data directly.
 					%DealFixedDamage(!Setting_SpriteHP_VanillaSprite_Rex_StompDamage)
 					INC !C2,x	;>Advance the Rex state
 					LDA !Freeram_SpriteHP_CurrentHPLow,x
 					if !Setting_SpriteHP_TwoByte
 						ORA !Freeram_SpriteHP_CurrentHPHi,x
 					endif
-					BNE .Smushed
-					JML $0395BB|!bank
-					.Smushed
+					BNE .HalfSmushed
+					.SmushedDead
+						JML $0395BB|!bank
+					.HalfSmushed
 						JML $0395C1|!bank
 				endif
 		endif

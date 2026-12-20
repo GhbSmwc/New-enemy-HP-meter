@@ -389,24 +389,6 @@
 			;^This is pixi's "!Disable255SpritesPerLevel" setting. The value here must match that, because
 			; the patch also modifies the suboffscreen routine.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-		;Apply (proper) HP system on various vanilla SMW sprites: 0 = no, 1 = yes.
-		;Use only mentioned values, unless stated otherwise.
-		;This also reverts the amount of HP a sprite has.
-		;
-		;Note that if the following sprites below are disabled (set to 0) and are used in a level with the total HP
-		;system being active, may not count their HP correctly. Thus I recommend having these turned on if they are
-		;used in a level with total HP running during an ambush system running.
-		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-					
-				!Setting_SpriteHP_VanillaSprite_Rex			= 1
-					;^How health is handled for Rex:
-					; - 0 = Handled via RAM $C2 as vanilla, transfers to HP RAMs used by here,
-					;   cannot be over 255 even with !Setting_SpriteHP_TwoByte == 1)
-					; - 1 = Use new HP RAM directly, which allows more than 255 HP (up to 65535) if
-					;   !Setting_SpriteHP_TwoByte == 1). $C2 is now a state handler to determine if
-					;   the sprite is normal, or half-squished. Note that spin jumps are always
-					;   insta-kill.
-		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;Amount of HP SMW sprites has (for non-one-shot sprites, including ones that optionally be insta-killed by a specific
 		;attack).
 		;
@@ -431,12 +413,21 @@
 				!Setting_SpriteHP_VanillaSprite_Chucks_StompDamage	= 5	;>Amount of HP loss when taking damage from stomp attacks
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Rex. Values can be up to 65535 if these conditions are met:
-			; - !Setting_SpriteHP_VanillaSprite_Rex == 2
+			; - !Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode == 1
 			; - !Setting_SpriteHP_TwoByte == 1
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+				!Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode			= 1
+					;^How health is handled for Rex:
+					; - 0 = Handled via RAM $C2 as vanilla, transfers to this ASM resources' HP RAMs,
+					;   cannot be over 255 even with !Setting_SpriteHP_TwoByte == 1)
+					; - 1 = Use this ASM resources' HP RAM directly, which allows more than 255 HP
+					;   (up to 65535) if !Setting_SpriteHP_TwoByte == 1). $C2 is now a state handler
+					;   to determine if the sprite is normal, or half-squished. Note that spin jumps
+					;   are always insta-kill.
+			
 				!Setting_SpriteHP_VanillaSprite_Rex_HPAmount		= 2
 					;^Amount of HP Rex has (only stomps, other attacks are insta-kill).
-					;Note that after the first stomp attack will leave the Rex in his 1/2 height form.
+					; Note that after the first stomp attack will leave the Rex in his 1/2 squished form, reguardless of HP.
 				!Setting_SpriteHP_VanillaSprite_Rex_StompDamage		= 1
 					;^The only nonlethal damage in the game.
 			
@@ -589,11 +580,11 @@
 		;^This obtains the maximum value to display, either 9/99/999/9999 or 255/65535.
 	;Check if user enters over-limit values
 		!SpriteHP_5FireballsMaxHPAndDamageValue = 255
-		if and(notequal(!Setting_SpriteHP_Modify5FireballsSystem, 0), notequal(!Setting_SpriteHP_TwoByte, 0))
+		if and(!Setting_SpriteHP_Modify5FireballsSystem, !Setting_SpriteHP_TwoByte)
 			!SpriteHP_5FireballsMaxHPAndDamageValue = 65535
 		endif
 		!SpriteHP_RexMaxHPAndDamageValue = 255
-		if and(equal(!Setting_SpriteHP_VanillaSprite_Rex, 2), notequal(!Setting_SpriteHP_TwoByte, 0))
+		if and(!Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode, !Setting_SpriteHP_TwoByte)
 			!SpriteHP_RexMaxHPAndDamageValue = 65535
 		endif
 		

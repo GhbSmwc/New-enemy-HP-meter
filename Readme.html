@@ -93,7 +93,11 @@
 		<li>The bar in this resource displays its current HP percentage and its previous HP via a rapid-flicker. In K&tAM, the bar
 		updates with a gradual decrease without showing the previous HP percentage. Note that this can be re-created in the settings.</li>
 		
-		<li>Touching enemies will not display the meter.</li>
+		<li>
+			Touching enemies will not display the meter. This is primarily because in K&tAM and most other kirby games, contact between
+			the player and the enemy will cause both to take damage (with the exception to certain large enemies). In SMW and most Mario games,
+			contact damage only applies to the player.
+		</li>
 		
 		<li>
 			When an enemy damages another enemy, such as a Giant Rocky pounding another enemy, the meter does not automatically switch
@@ -101,8 +105,8 @@
 			This is because there isn't a check on who kicked/throw the shell (or who damaged the enemy).<br><br>
 			
 			A subroutine is provided here (for shared subroutines, <kbd>SpriteHPDamageNoAutoSwitchMeter</kbd>) in certain cases where
-			if an enemy dies not by the player, would not switch the meter (unless the meter is already on that on the enemy) despite
-			damage taken. For kicked sprites, you may need <a href="https://www.smwcentral.net/?p=section&a=details&id=40260">this patch</a>,
+			if an enemy dies or take damage not by the player, would not switch the meter (unless the meter is already on the said enemy)
+			despite damage taken. For kicked sprites, you may need <a href="https://www.smwcentral.net/?p=section&a=details&id=40260">this patch</a>,
 			modify it when not flagged as &ldquo;kicked	by the player&rdquo; to use this subroutine instead of <kbd>SpriteHPDamage</kbd>.
 	</ul>
 	<p>So few enemies in SMW can take damage without being one-shotted, they are Chucks, Wendy/Lemmy, Ludwig, Morton/Roy, Big Boo boss,
@@ -834,6 +838,9 @@ autoclean JML HideHPMeterIfSpriteDespawns		;
 	</p>
 	
 	<p>This section covers on how to <b>display</b> the sprite's HP.</p>
+	
+	<p>Patching <kbd>HPSystemForSMWSprites.asm</kbd>, will add a health system for most of SMW's sprites. Assuming define <kbd>!Setting_SpriteHP_RemoveOrApplyPatch == 1</kbd> and for bosses (except bowser)
+	<kbd>!Setting_SpriteHP_VanillaSprite_Bosses == 1</kbd></p>
 	
 	<p>To program a health system for existing custom sprites that can be damaged without being killed, they should store a value in sprite table RAM representing how much damage (can be any value it
 	increases), hits (counts up by one regardless of an attack), or remaining health (starts at any nonzero value and decreases each damage) else the sprite will never die or die in one hit. Because
