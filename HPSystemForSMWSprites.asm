@@ -9,11 +9,12 @@ incsrc "Defines/GraphicalBarDefines.asm"
 ; - Big Boo Boss
 ; - Wendy, Lemmy, Ludwig, Morton, and Roy.
 ; - Rex.
-; - Most 1-shot kill routines (especially stuff that would set $14C8,x to $02). NOTE: Custom sprites
-;   may be affected by this if using vanilla routines (will primarily display its HP which may have
-;   incorrect HP amounts).
+; - Most 1-shot kill routines (especially stuff that would set $14C8,x to $02-$04). NOTE: Custom
+;   sprites may be affected by this if using vanilla routines (will primarily display its HP being
+;   zeroed out).
 ;
-;Other patches included is (make sure you do not patch these standalone patches along with this patch):
+;Other patches included is (make sure you do not patch these standalone patches along with this
+;patch):
 ; - Vertical Spawn/Despawn Fix (version that is accepted 2020-06-24). Only applied if
 ;   !Setting_SpriteHP_RemoveOrApplyPatch. It's part of the many hijacks that fixes a potential bug
 ;   where if a sprite with its HP displayed gets despawned and a new sprite spawn on the same slot
@@ -1294,7 +1295,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						STA $1DF9|!addr
 					.CheckSprite
 						JSR IsKoopaShellEmpty
-						BCS .Done ;>If player jumps on a kicked shell, don't switch HP meter.
+						BCS .Done ;>If player jumps on a kicked empty shell, don't switch HP meter.
 					.ShowHP
 						%DealFixedDamage(0)
 					.Done
@@ -1692,6 +1693,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					; - $C8 = 200. That means 0-200 is the valid index for sprites (including unused sprites) exists. Because 0 is included, that
 					;   makes 201 vanilla sprites that exists. Some sprites share the same number, such as the Koopa Kid, the other simply reskin
 					;   the sprite, such as a wall-following Fuzzy/Sparky (sprite $A5)
+					; - Sprites being 1-shot killed will always take max damage (!SpriteHP_MaxHPAndDamageValue) to have 0/Max HP.
 					; -- 6 of them are unused.
 					; -- Assuming the values in the table are modified to not be 0 or zero values There are 82 sprites that should not have HP
 					;    (projectile sprites except bullet bills, platforms, sprite blocks, invincible sprites, etc.). 119 Of them should have HP
