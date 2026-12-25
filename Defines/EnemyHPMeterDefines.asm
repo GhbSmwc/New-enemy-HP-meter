@@ -6,6 +6,7 @@
 	;    12 * (1 && 1) would be ( "&&" is an AND boolean operator):
 	;    12 * 1
 	;    = 12
+	; - Same with equality and inequality operators (==, !=, <=, >=, <, >).
 	
 	
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -84,7 +85,8 @@
 	;
 	;If you want to know display the RAM usage of this, have !Setting_SpriteHP_DebugMode set to 1
 	;and insert via uberasm tool. The console window will show the list of itemized used RAM, in "Address Tracker" format:
-	;https://www.smwcentral.net/?p=section&a=details&id=39887.
+	;https://www.smwcentral.net/?p=section&a=details&id=39887. Alternatively, see a JavaScript calculator at
+	;Readme.html#JMPTo_RAMUsage.
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		if !sa1 == 0
 			!Freeram_SpriteHP_SpriteHPData = $7FACC4
@@ -408,7 +410,7 @@
 			;HP scaler setting.
 			;
 			;This is for total HP mode to reduce a bias for enemies whose damage they recieve and the amount of HP they have being
-			;large would result in the HP meter going down in large amounts (such as a chargin chuck).
+			;large would result in the HP meter going down in large amounts (such as a chargin chuck), relative to other enemies.
 			;
 			;What this does is make most 1-2 shot enemies' HP and damage be multiplied by this amount so that when total HP mode is
 			;being used, stomp damage would appear more consistent.
@@ -420,7 +422,7 @@
 			; - !Setting_SpriteHP_Modify5FireballsSystem == 1
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				!Setting_SpriteHP_VanillaSprite_Chucks_HPAmount		= 15	;>This applies to all chuck variants and all sprites with "Take 5 fireballs to kill" of $190F's bit 3.
-				!Setting_SpriteHP_VanillaSprite_Chucks_StompDamage	= 5	;>Amount of HP loss when taking damage from stomp attacks
+				!Setting_SpriteHP_VanillaSprite_Chucks_StompDamage	= !Setting_SpriteHP_ScaleHPAmount	;>Amount of HP loss when taking damage from stomp attacks
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Rex. Values can be up to 65535 if these conditions are met:
 			; - !Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode == 1
@@ -473,6 +475,10 @@
 				!Setting_SpriteHP_VanillaSprite_LudwigMortonRoy_FireballDamage	= 1
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;For any sprite whose tweaker $190F's bit 3 (%wcdj5sDp, takes 5 fireballs to kill; bit 3) is set.
+		;This 5-fireballs system is only used on Chargin Chucks in vanilla SMW.
+		;
+		;For custom sprites, they'll be affected by this.
+		;
 		;And along with other tweaker settings:
 		; - $166E's bit 4 ("Disable fireball killing") to be 0 or false.
 		; - $167A's bit 1 ("Invincible to star/cape/fire/bouncing bricks") to be 0 or false.
@@ -481,7 +487,7 @@
 		;This also applies to yoshi fireball (note that this can hit multiple times)
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			!Setting_SpriteHP_FireballDamageAmount			= 3
-				;^Amount of damage sprites receives from fireball damage.
+				;^Amount of damage sprites receive from fireball damage.
 				; With !Setting_SpriteHP_Modify5FireballsSystem == 0
 				; this cannot be over 255. However if
 				; !Setting_SpriteHP_Modify5FireballsSystem == 1 and
@@ -534,7 +540,7 @@
 			!Setting_SpriteHP_ClassicFireball = 0
 				;^Enemies simply die and not spawn (actually, transforms into) coin?
 				; - 0 = No, keep vanilla (will spawn a coin)
-				; - 1 = Yes (will die falling off the screen, allowing HP meter) and not spawn a coin.
+				; - 1 = Yes (will die falling off the screen, allowing HP meter to display) and not spawn a coin.
 			;Classic Fireball Settings
 				!Setting_SpriteHP_ClassicFireball_Speed = $10
 					;^X speed of a sprite being knocked by fireball. Use only values $00-$7F.
@@ -562,18 +568,21 @@
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Size of the HP and total mode:
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-		;Size of the HP data:
-		; - 0 = 8-bit HP (HP up to 255)
-		; - 1 = 16-bit (HP up to 65535).
-			!Setting_SpriteHP_TwoByte = 1
-		;The maximum number of digits to be displayed. Obviously you
-		;wouldn't set this above 3 for 8-bit HP and above 5 for 16-bit.
-			!Setting_SpriteHP_MaxDigits	= 3
-		;Apply a mode where the meter shows total HP across multiple sprites:
-		; - 0 = No
-		; - 1 = Yes (takes the total HP of all applicable loaded sprites)
-		; - 2 = Yes (same as above but also including the value in !Freeram_SpriteHP_TotalHPOfUnloadedSprites)
-			!Setting_SpriteHP_TotalHPMode = 2
+		!Setting_SpriteHP_TwoByte = 1
+			;^Size of the HP data:
+			; - 0 = 8-bit HP (HP up to 255)
+			; - 1 = 16-bit (HP up to 65535).
+		!Setting_SpriteHP_MaxDigits	= 3
+			;^The maximum number of digits to be displayed. Obviously you
+			; wouldn't set this above 3 for 8-bit HP and above 5 for 16-bit.
+		!Setting_SpriteHP_TotalHPMode = 2
+			;Apply a mode where the meter shows total HP across multiple sprites:
+			; - 0 = No
+			; - 1 = Yes (takes the total HP of all applicable loaded sprites)
+			; - 2 = Yes (same as above but also including the value in !Freeram_SpriteHP_TotalHPOfUnloadedSprites, which
+			;   allows counting HP from enemies yet to spawn).
+			;
+			;Note that !Freeram_SpriteHP_TotalMaxHP will be used if this is nonzero.
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Debug settings
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
