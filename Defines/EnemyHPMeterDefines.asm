@@ -405,6 +405,16 @@
 		; - Custom sprites (pixi): see under ".DefaultCustSprHP".
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			;HP scaler setting.
+			;
+			;This is for total HP mode to reduce a bias for enemies whose damage they recieve and the amount of HP they have being
+			;large would result in the HP meter going down in large amounts (such as a chargin chuck).
+			;
+			;What this does is make most 1-2 shot enemies' HP and damage be multiplied by this amount so that when total HP mode is
+			;being used, stomp damage would appear more consistent.
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+				!Setting_SpriteHP_ScaleHPAmount = 5
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Chucks. Values can be up to 65535 if these conditions are met:
 			; - !Setting_SpriteHP_TwoByte == 1
 			; - !Setting_SpriteHP_Modify5FireballsSystem == 1
@@ -425,17 +435,29 @@
 					;   to determine if the sprite is normal, or half-squished. Note that spin jumps
 					;   are always insta-kill.
 			
-				!Setting_SpriteHP_VanillaSprite_Rex_HPAmount		= 2
+				!Setting_SpriteHP_VanillaSprite_Rex_HPAmount		= 2*!Setting_SpriteHP_ScaleHPAmount
 					;^Amount of HP Rex has (only stomps, other attacks are insta-kill).
 					; Note that after the first stomp attack will leave the Rex in his 1/2 squished form, reguardless of HP.
-				!Setting_SpriteHP_VanillaSprite_Rex_StompDamage		= 1
+				!Setting_SpriteHP_VanillaSprite_Rex_StompDamage		= 1*!Setting_SpriteHP_ScaleHPAmount
 					;^The only nonlethal damage in the game.
-			
-			!Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount		= 3	;>Amount of HP Big Boo boss have.
-			!Setting_SpriteHP_VanillaSprite_BigBooBoss_ThrownItemDamage	= 1	;>Amount of damage Big Boo boss takes from any thrown sprite.
-			
-			!Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount	= 3		;\Same as before.
-			!Setting_SpriteHP_VanillaSprite_WendyLemmy_StompDamage	= 1		;/
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			;Super Koopa
+			;
+			;Note that stomp will always deal !Setting_SpriteHP_ScaleHPAmount damage, since they're programmed to either die
+			;instantly or become a shell-less blue koopa.
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+				!Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount = 1*!Setting_SpriteHP_ScaleHPAmount
+				!Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount = 2*!Setting_SpriteHP_ScaleHPAmount
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			;Big boo boss
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+				!Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount		= 3	;>Amount of HP Big Boo boss have.
+				!Setting_SpriteHP_VanillaSprite_BigBooBoss_ThrownItemDamage	= 1	;>Amount of damage Big Boo boss takes from any thrown sprite.
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			;Wendy and Lemmy
+			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+				!Setting_SpriteHP_VanillaSprite_WendyLemmy_HPAmount	= 3		;\Same as before.
+				!Setting_SpriteHP_VanillaSprite_WendyLemmy_StompDamage	= 1		;/
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Following settings are HP and damage values for Ludwig, Morton and Roy.
 			;
@@ -593,6 +615,8 @@
 		assert !Setting_SpriteHP_FireballDamageAmount <= !SpriteHP_5FireballsMaxHPAndDamageValue, "Fireball damage is over the limit."
 		assert !Setting_SpriteHP_VanillaSprite_Rex_HPAmount <= !SpriteHP_RexMaxHPAndDamageValue, "Rex's HP is over the limit."
 		assert !Setting_SpriteHP_VanillaSprite_Rex_StompDamage <= !SpriteHP_RexMaxHPAndDamageValue, "Rex's stomp damage is over the limit."
+		assert !Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount <= !SpriteHP_RexMaxHPAndDamageValue, "Super Koopa (regular cape) HP is over the limit"
+		assert !Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount <= !SpriteHP_RexMaxHPAndDamageValue, "Super Koopa (flashing cape) HP is over the limit"
 		
 		assert !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount <= 255, "Big Boo Boss HP over the limit."
 		assert !Setting_SpriteHP_VanillaSprite_BigBooBoss_ThrownItemDamage <= 255, "Big Boo Boss thrown item damage is over the limit."

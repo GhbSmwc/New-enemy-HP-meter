@@ -1586,7 +1586,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						CMP.b #$0C+1
 						BCS ...No
 						...Yes
-							%DealFixedDamage(1)	;>Winged enemies to lose their wings when cape-spinned counts as 1 damage
+							%DealFixedDamage(!Setting_SpriteHP_ScaleHPAmount)	;>Winged enemies to lose their wings when cape-spinned counts as 1 damage
 							BRA .Done
 						...No
 					%DealFixedDamage(0)	;>Display HP (no damage) of flipped but not killed sprites
@@ -1700,88 +1700,88 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					;    (which are generally enemies).
 					;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 						.DefaultSMWSprHP
-							!DefaultHPTableSize 00001 ; <- $00 - Green shell-less Koopa
-							!DefaultHPTableSize 00001 ; <- $01 - Red shell-less Koopa
-							!DefaultHPTableSize 00001 ; <- $02 - Blue shell-less Koopa
-							!DefaultHPTableSize 00001 ; <- $03 - Yellow shell-less Koopa
-							!DefaultHPTableSize 00001 ; <- $04 - Green Koopa (including the shell)
-							!DefaultHPTableSize 00001 ; <- $05 - Red Koopa (including the shell)
-							!DefaultHPTableSize 00001 ; <- $06 - Blue Koopa (including the shell)
-							!DefaultHPTableSize 00001 ; <- $07 - Yellow Koopa (including the shell)
-							!DefaultHPTableSize 00002 ; <- $08 - Green winged Koopa, flying
-							!DefaultHPTableSize 00002 ; <- $09 - Green winged Koopa, bouncing
-							!DefaultHPTableSize 00002 ; <- $0A - Red winged Koopa, vertical
-							!DefaultHPTableSize 00002 ; <- $0B - Red winged Koopa, horizontal
-							!DefaultHPTableSize 00002 ; <- $0C - Yellow winged Koopa
-							!DefaultHPTableSize 00001 ; <- $0D - Bob-Omb
-							!DefaultHPTableSize 00001 ; <- $0E - Keyhole
-							!DefaultHPTableSize 00001 ; <- $0F - Goomba
-							!DefaultHPTableSize 00002 ; <- $10 - Winged Goomba
-							!DefaultHPTableSize 00001 ; <- $11 - Buzzy Beetle
-							!DefaultHPTableSize 00001 ; <- $12 - Unused
-							!DefaultHPTableSize 00001 ; <- $13 - Spiny
-							!DefaultHPTableSize 00001 ; <- $14 - Falling Spiny
-							!DefaultHPTableSize 00001 ; <- $15 - Fish, horizontal
-							!DefaultHPTableSize 00001 ; <- $16 - Fish, vertical
-							!DefaultHPTableSize 00001 ; <- $17 - Fish, flying (spawned by sprite D1)
-							!DefaultHPTableSize 00001 ; <- $18 - Fish, jumping
-							!DefaultHPTableSize 00001 ; <- $19 - Display text from level message 1
-							!DefaultHPTableSize 00001 ; <- $1A - Classic Piranha Plant
-							!DefaultHPTableSize 00001 ; <- $1B - Bouncing Football
-							!DefaultHPTableSize 00001 ; <- $1C - Bullet Bill
-							!DefaultHPTableSize 00001 ; <- $1D - Hopping flame
-							!DefaultHPTableSize 00001 ; <- $1E - Lakitu
-							!DefaultHPTableSize 00001 ; <- $1F - Magikoopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $00 - Green shell-less Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $01 - Red shell-less Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $02 - Blue shell-less Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $03 - Yellow shell-less Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $04 - Green Koopa (including the shell)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $05 - Red Koopa (including the shell)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $06 - Blue Koopa (including the shell)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $07 - Yellow Koopa (including the shell)
+							!DefaultHPTableSize 00002*!Setting_SpriteHP_ScaleHPAmount ; <- $08 - Green winged Koopa, flying
+							!DefaultHPTableSize 00002*!Setting_SpriteHP_ScaleHPAmount ; <- $09 - Green winged Koopa, bouncing
+							!DefaultHPTableSize 00002*!Setting_SpriteHP_ScaleHPAmount ; <- $0A - Red winged Koopa, vertical
+							!DefaultHPTableSize 00002*!Setting_SpriteHP_ScaleHPAmount ; <- $0B - Red winged Koopa, horizontal
+							!DefaultHPTableSize 00002*!Setting_SpriteHP_ScaleHPAmount ; <- $0C - Yellow winged Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $0D - Bob-Omb
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $0E - Keyhole
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $0F - Goomba
+							!DefaultHPTableSize 00002*!Setting_SpriteHP_ScaleHPAmount ; <- $10 - Winged Goomba
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $11 - Buzzy Beetle
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $12 - Unused
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $13 - Spiny
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $14 - Falling Spiny
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $15 - Fish, horizontal
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $16 - Fish, vertical
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $17 - Fish, flying (spawned by sprite D1)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $18 - Fish, jumping
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $19 - Display text from level message 1
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $1A - Classic Piranha Plant
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $1B - Bouncing Football
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $1C - Bullet Bill
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $1D - Hopping flame
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $1E - Lakitu
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $1F - Magikoopa
 							!DefaultHPTableSize 00000 ; <- $20 - Magikoopa's magic
 							!DefaultHPTableSize 00000 ; <- $21 - Moving coin
-							!DefaultHPTableSize 00001 ; <- $22 - Green vertical net Koopa
-							!DefaultHPTableSize 00001 ; <- $23 - Red vertical net Koopa
-							!DefaultHPTableSize 00001 ; <- $24 - Green horizontal net Koopa
-							!DefaultHPTableSize 00001 ; <- $25 - Red horizontal net Koopa
-							!DefaultHPTableSize 00001 ; <- $26 - Thwomp
-							!DefaultHPTableSize 00001 ; <- $27 - Thwimp
-							!DefaultHPTableSize 00001 ; <- $28 - Big Boo
-							!DefaultHPTableSize 00001 ; <- $29 - Koopa Kid (note that Ludwig, Morton, Roy, Wendy and Lemmy overrides this.)
-							!DefaultHPTableSize 00001 ; <- $2A - Upside-down Piranha Plant
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $22 - Green vertical net Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $23 - Red vertical net Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $24 - Green horizontal net Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $25 - Red horizontal net Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $26 - Thwomp
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $27 - Thwimp
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $28 - Big Boo
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $29 - Koopa Kid (note that Ludwig, Morton, Roy, Wendy and Lemmy overrides this.)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $2A - Upside-down Piranha Plant
 							!DefaultHPTableSize 00000 ; <- $2B - Sumo Brother's lightning
 							!DefaultHPTableSize 00000 ; <- $2C - Yoshi egg
 							!DefaultHPTableSize 00000 ; <- $2D - Baby Yoshi
-							!DefaultHPTableSize 00001 ; <- $2E - Spike Top
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $2E - Spike Top
 							!DefaultHPTableSize 00000 ; <- $2F - Portable springboard
-							!DefaultHPTableSize 00001 ; <- $30 - Dry Bones that throws bones
-							!DefaultHPTableSize 00001 ; <- $31 - Bony Beetle
-							!DefaultHPTableSize 00001 ; <- $32 - Dry Bones that stays on ledges
-							!DefaultHPTableSize 00001 ; <- $33 - Podoboo/vertical fireball
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $30 - Dry Bones that throws bones
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $31 - Bony Beetle
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $32 - Dry Bones that stays on ledges
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $33 - Podoboo/vertical fireball
 							!DefaultHPTableSize 00000 ; <- $34 - Boss fireball
 							!DefaultHPTableSize 00000 ; <- $35 - Yoshi
 							!DefaultHPTableSize 00000 ; <- $36 - Unused
-							!DefaultHPTableSize 00001 ; <- $37 - Boo
-							!DefaultHPTableSize 00001 ; <- $38 - Eerie (straight)
-							!DefaultHPTableSize 00001 ; <- $39 - Eerie (wave)
-							!DefaultHPTableSize 00001 ; <- $3A - Urchin (fixed distance)
-							!DefaultHPTableSize 00001 ; <- $3B - Urchin (wall detect)
-							!DefaultHPTableSize 00001 ; <- $3C - Urchin (wall follow)
-							!DefaultHPTableSize 00001 ; <- $3D - Rip Van Fish
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $37 - Boo
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $38 - Eerie (straight)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $39 - Eerie (wave)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $3A - Urchin (fixed distance)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $3B - Urchin (wall detect)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $3C - Urchin (wall follow)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $3D - Rip Van Fish
 							!DefaultHPTableSize 00000 ; <- $3E - P-switch
-							!DefaultHPTableSize 00001 ; <- $3F - Para-Goomba
-							!DefaultHPTableSize 00001 ; <- $40 - Para-Bomb
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $3F - Para-Goomba
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $40 - Para-Bomb
 							!DefaultHPTableSize 00000 ; <- $41 - Dolphin (long jump)
 							!DefaultHPTableSize 00000 ; <- $42 - Dolphin (short jump)
 							!DefaultHPTableSize 00000 ; <- $43 - Dolphin (vertical)
-							!DefaultHPTableSize 00001 ; <- $44 - Torpedo Ted
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $44 - Torpedo Ted
 							!DefaultHPTableSize 00000 ; <- $45 - Directional coins
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $46 - Diggin' Chuck
-							!DefaultHPTableSize 00001 ; <- $47 - Swimming/jumping fish
-							!DefaultHPTableSize 00001 ; <- $48 - Diggin' Chuck's rock
-							!DefaultHPTableSize 00001 ; <- $49 - Growing/shrinking pipe
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $47 - Swimming/jumping fish
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $48 - Diggin' Chuck's rock
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $49 - Growing/shrinking pipe
 							!DefaultHPTableSize 00000 ; <- $4A - Goal Sphere
-							!DefaultHPTableSize 00001 ; <- $4B - Pipe-dwelling Lakitu
-							!DefaultHPTableSize 00001 ; <- $4C - Exploding block
-							!DefaultHPTableSize 00001 ; <- $4D - Monty Mole (ground-dwelling)
-							!DefaultHPTableSize 00001 ; <- $4E - Monty Mole (ledge-dwelling)
-							!DefaultHPTableSize 00001 ; <- $4F - Jumping Piranha Plant
-							!DefaultHPTableSize 00001 ; <- $50 - Jumping Piranha Plant (fireballs)
-							!DefaultHPTableSize 00001 ; <- $51 - Ninji
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $4B - Pipe-dwelling Lakitu
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $4C - Exploding block
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $4D - Monty Mole (ground-dwelling)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $4E - Monty Mole (ledge-dwelling)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $4F - Jumping Piranha Plant
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $50 - Jumping Piranha Plant (fireballs)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $51 - Ninji
 							!DefaultHPTableSize 00000 ; <- $52 - Moving Ghost House hole (note: changed to $0185B7 in LM v2.53+)
 							!DefaultHPTableSize 00000 ; <- $53 - Throwblock
 							!DefaultHPTableSize 00000 ; <- $54 - Revolving door for climbing net
@@ -1801,21 +1801,21 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							!DefaultHPTableSize 00000 ; <- $62 - Brown line-guided platform
 							!DefaultHPTableSize 00000 ; <- $63 - Brown/checkered line-guided platform
 							!DefaultHPTableSize 00000 ; <- $64 - Line-guided rope mechanism
-							!DefaultHPTableSize 00001 ; <- $65 - Chainsaw (line-guided)
-							!DefaultHPTableSize 00001 ; <- $66 - Upside-down chainsaw (line-guided)
-							!DefaultHPTableSize 00001 ; <- $67 - Grinder (line-guided)
-							!DefaultHPTableSize 00001 ; <- $68 - Fuzzy (line-guided)
-							!DefaultHPTableSize 00001 ; <- $69 - Unused
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $65 - Chainsaw (line-guided)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $66 - Upside-down chainsaw (line-guided)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $67 - Grinder (line-guided)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $68 - Fuzzy (line-guided)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $69 - Unused
 							!DefaultHPTableSize 00000 ; <- $6A - Coin game cloud
 							!DefaultHPTableSize 00000 ; <- $6B - Wall springboard (left wall)
 							!DefaultHPTableSize 00000 ; <- $6C - Wall springboard (right wall)
 							!DefaultHPTableSize 00000 ; <- $6D - Invisible solid block
-							!DefaultHPTableSize 00002 ; <- $6E - Dino-Rhino
-							!DefaultHPTableSize 00001 ; <- $6F - Dino-Torch
-							!DefaultHPTableSize 00001 ; <- $70 - Pokey (<-Note that this sprite's HP depends on how many segments, including its head, based on if riding yoshi during spawn, thus this will be overridden at init), don't use this for ambush.
-							!DefaultHPTableSize 00001 ; <- $71 - Super Koopa (red cape)
-							!DefaultHPTableSize 00001 ; <- $72 - Super Koopa (yellow cape)
-							!DefaultHPTableSize 00001 ; <- $73 - Super Koopa (ground/feather)
+							!DefaultHPTableSize 00002*!Setting_SpriteHP_ScaleHPAmount ; <- $6E - Dino-Rhino
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $6F - Dino-Torch
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $70 - Pokey (<-Note that this sprite's HP depends on how many segments, including its head, based on if riding yoshi during spawn, thus this will be overridden at init), don't use this for ambush.
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $71 - Super Koopa (red cape)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $72 - Super Koopa (yellow cape)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $73 - Super Koopa (ground/feather)
 							!DefaultHPTableSize 00000 ; <- $74 - Mushroom
 							!DefaultHPTableSize 00000 ; <- $75 - Flower
 							!DefaultHPTableSize 00000 ; <- $76 - Star
@@ -1833,8 +1833,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							!DefaultHPTableSize 00000 ; <- $82 - Bonus game sprite
 							!DefaultHPTableSize 00000 ; <- $83 - Flying question block (left)
 							!DefaultHPTableSize 00000 ; <- $84 - Flying question block (back and forth)
-							!DefaultHPTableSize 00001 ; <- $85 - Unused
-							!DefaultHPTableSize 00001 ; <- $86 - Wiggler
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $85 - Unused
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $86 - Wiggler
 							!DefaultHPTableSize 00000 ; <- $87 - Lakitu's cloud
 							!DefaultHPTableSize 00000 ; <- $88 - Winged cage
 							!DefaultHPTableSize 00000 ; <- $89 - Layer 3 Smash
@@ -1844,7 +1844,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							!DefaultHPTableSize 00000 ; <- $8D - Ghost house exit sign and door
 							!DefaultHPTableSize 00000 ; <- $8E - Invisible "Warp Hole"
 							!DefaultHPTableSize 00000 ; <- $8F - Scale platforms
-							!DefaultHPTableSize 00001 ; <- $90 - Large green gas bubble
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $90 - Large green gas bubble
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $91 - Chargin' Chuck
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $92 - Splittin' Chuck
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $93 - Bouncin' Chuck
@@ -1853,49 +1853,49 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $96 - Chargin' Chuck (unused)
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $97 - Puntin' Chuck
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount ; <- $98 - Pitchin' Chuck
-							!DefaultHPTableSize 00001 ; <- $99 - Volcano Lotus
-							!DefaultHPTableSize 00001 ; <- $9A - Sumo Brother
-							!DefaultHPTableSize 00001 ; <- $9B - Hammer Bro.
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $99 - Volcano Lotus
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $9A - Sumo Brother
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $9B - Hammer Bro.
 							!DefaultHPTableSize 00000 ; <- $9C - Hammer Bro. platform
 							!DefaultHPTableSize 00000 ; <- $9D - Bubble
 							!DefaultHPTableSize 00000 ; <- $9E - Ball 'n' Chain
-							!DefaultHPTableSize 00001 ; <- $9F - Banzai Bill
-							!DefaultHPTableSize 00001 ; <- $A0 - Bowser
-							!DefaultHPTableSize 00001 ; <- $A1 - Bowser's bowling ball
-							!DefaultHPTableSize 00001 ; <- $A2 - MechaKoopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $9F - Banzai Bill
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A0 - Bowser
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A1 - Bowser's bowling ball
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A2 - MechaKoopa
 							!DefaultHPTableSize 00000 ; <- $A3 - Rotating gray platform
-							!DefaultHPTableSize 00001 ; <- $A4 - Floating spike ball
-							!DefaultHPTableSize 00001 ; <- $A5 - Sparky/Fuzzy (wall follow)
-							!DefaultHPTableSize 00001 ; <- $A6 - Hothead
-							!DefaultHPTableSize 00001 ; <- $A7 - Iggy's ball
-							!DefaultHPTableSize 00001 ; <- $A8 - Blargg
-							!DefaultHPTableSize 00001 ; <- $A9 - Reznor
-							!DefaultHPTableSize 00001 ; <- $AA - Fishbone
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A4 - Floating spike ball
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A5 - Sparky/Fuzzy (wall follow)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A6 - Hothead
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A7 - Iggy's ball
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A8 - Blargg
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $A9 - Reznor
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $AA - Fishbone
 							!DefaultHPTableSize !Setting_SpriteHP_VanillaSprite_Rex_HPAmount ; <- $AB - Rex
 							!DefaultHPTableSize 00000 ; <- $AC - Wooden spike (down)
 							!DefaultHPTableSize 00000 ; <- $AD - Wooden spike (up)
-							!DefaultHPTableSize 00001 ; <- $AE - Fishin' Boo
-							!DefaultHPTableSize 00001 ; <- $AF - Boo Block
-							!DefaultHPTableSize 00001 ; <- $B0 - Reflecting stream of Boo Buddies
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $AE - Fishin' Boo
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $AF - Boo Block
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $B0 - Reflecting stream of Boo Buddies
 							!DefaultHPTableSize 00000 ; <- $B1 - Creating/eating block
-							!DefaultHPTableSize 00001 ; <- $B2 - Falling spike
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $B2 - Falling spike
 							!DefaultHPTableSize 00000 ; <- $B3 - Bowser statue fireball
-							!DefaultHPTableSize 00001 ; <- $B4 - Grinder (ground)
-							!DefaultHPTableSize 00001 ; <- $B5 - Falling Podoboo (unused)
-							!DefaultHPTableSize 00001 ; <- $B6 - Reflecting Podoboo
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $B4 - Grinder (ground)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $B5 - Falling Podoboo (unused)
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $B6 - Reflecting Podoboo
 							!DefaultHPTableSize 00000 ; <- $B7 - Carrot Top Lift (up-right)
 							!DefaultHPTableSize 00000 ; <- $B8 - Carrot Top Lift (up-left)
 							!DefaultHPTableSize 00000 ; <- $B9 - Info Box
 							!DefaultHPTableSize 00000 ; <- $BA - Timed Lift
 							!DefaultHPTableSize 00000 ; <- $BB - Moving castle block
-							!DefaultHPTableSize 00001 ; <- $BC - Bowser statue
-							!DefaultHPTableSize 00001 ; <- $BD - Sliding Blue Koopa
-							!DefaultHPTableSize 00001 ; <- $BE - Swooper
-							!DefaultHPTableSize 00001 ; <- $BF - Mega Mole
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $BC - Bowser statue
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $BD - Sliding Blue Koopa
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $BE - Swooper
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $BF - Mega Mole
 							!DefaultHPTableSize 00000 ; <- $C0 - Sinking gray platform on lava
 							!DefaultHPTableSize 00000 ; <- $C1 - Flying gray turnblocks
-							!DefaultHPTableSize 00001 ; <- $C2 - Blurp
-							!DefaultHPTableSize 00001 ; <- $C3 - Porcu-Puffer
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $C2 - Blurp
+							!DefaultHPTableSize 00001*!Setting_SpriteHP_ScaleHPAmount ; <- $C3 - Porcu-Puffer
 							!DefaultHPTableSize 00000 ; <- $C4 - Falling gray platform
 							!DefaultHPTableSize 00003 ; <- $C5 - Big Boo Boss
 							!DefaultHPTableSize 00000 ; <- $C6 - Spotlight/disco ball
@@ -1935,7 +1935,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				;This also executes when Dino Rhino turns into Dino Torch
 				.ShowHP
 					PHA
-					%DealFixedDamage(1)
+					%DealFixedDamage(!Setting_SpriteHP_ScaleHPAmount)
 					PLA
 				.Restore
 					;Restore has to be done towards end due to A being needed.
@@ -1948,7 +1948,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					RTL
 			FeatherSuperKoopaInit: ;>JSL from $018531
 				.Default1HP
-					LDA #$01
+					LDA.b #!Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount
 					STA !Freeram_SpriteHP_CurrentHPLow,x
 					STA !Freeram_SpriteHP_MaxHPLow,x
 					if !Setting_SpriteHP_TwoByte
@@ -1964,9 +1964,14 @@ incsrc "Defines/GraphicalBarDefines.asm"
 					
 					..Feathered
 						PHA
-						LDA #$02
+						LDA.b #!Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount
 						STA !Freeram_SpriteHP_CurrentHPLow,x
 						STA !Freeram_SpriteHP_MaxHPLow,x
+						if and(!Setting_SpriteHP_TwoByte, greaterequal(!Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount, 256))
+							LDA.b #!Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount >> 8
+							STA !Freeram_SpriteHP_CurrentHPHi,x
+							STA !Freeram_SpriteHP_MaxHPHi,x
+						endif
 						PLA
 					..NonFeathered
 					RTL
