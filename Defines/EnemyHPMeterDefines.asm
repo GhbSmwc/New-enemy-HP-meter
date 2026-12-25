@@ -397,8 +397,7 @@
 		;NOTE: SMW only have hit counts being an 8-bit unsigned integer stored within various sprite tables (Chucks and any
 		;sprites using the 5 fireballs to kill: $1528, Ludwig/Morton/Roy: $1626, Big Boo Boss, Wendy and Lemmy: $1534). This
 		;means up to 255 health and damage are allowed, and those do not support 16-bit HP system (even if you set
-		;!Setting_SpriteHP_TwoByte == 1). This does not include 1-shot enemies (they'll strictly be 1 HP and dies instantly
-		;from any attack). That is, unless stated otherwise.
+		;!Setting_SpriteHP_TwoByte == 1). This does not include 1-shot enemies. That is, unless stated otherwise.
 		;
 		;This only applies if !Setting_SpriteHP_RemoveOrApplyPatch == 1 and their respective settings being 1.
 		;
