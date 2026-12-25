@@ -2199,7 +2199,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							endif
 							STA !Freeram_SpriteHP_TotalMaxHP+1               ;/
 						endif
-						LDA #$04
+						LDA.b #!Setting_SpriteHP_VanillaSprite_Reznor_TotalHP
 						STA !Freeram_SpriteHP_TotalMaxHP
 					endif
 				.Restore

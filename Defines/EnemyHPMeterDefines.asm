@@ -414,6 +414,9 @@
 			;
 			;What this does is make most 1-2 shot enemies' HP and damage be multiplied by this amount so that when total HP mode is
 			;being used, stomp damage would appear more consistent.
+			;
+			;Warning: 8/16-bit limits still apply, meaning the product of health or damage multiplied by this amount must not
+			;exceed 255 or 65535, depending on !Setting_SpriteHP_TwoByte setting.
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				!Setting_SpriteHP_ScaleHPAmount = 5
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -442,15 +445,6 @@
 					; Note that after the first stomp attack will leave the Rex in his 1/2 squished form, reguardless of HP.
 				!Setting_SpriteHP_VanillaSprite_Rex_StompDamage		= 1*!Setting_SpriteHP_ScaleHPAmount
 					;^The only nonlethal damage in the game.
-			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-			;Super Koopa
-			;
-			;Note that stomp will always deal !Setting_SpriteHP_ScaleHPAmount damage, since they're programmed to either die
-			;instantly or become a shell-less blue koopa. Note that 1-2 jumps will always kill them, and higher amounts
-			;results in them able to die with HP remaining.
-			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-				!Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount = 1*!Setting_SpriteHP_ScaleHPAmount
-				!Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount = 2*!Setting_SpriteHP_ScaleHPAmount
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Big boo boss
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -610,14 +604,20 @@
 	endif
 	!SpriteHP_MaxHPAndDamageValue = min((10**!Setting_SpriteHP_MaxDigits)-1, (2**(8*(1+!Setting_SpriteHP_TwoByte)))-1)
 		;^This obtains the maximum value to display, either 9/99/999/9999 or 255/65535.
+	;Obtain health amounts of certain enemies that have fixed number of hits to defeat
+		;Super Koopas
+			!Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount = 1*!Setting_SpriteHP_ScaleHPAmount
+			!Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount = 2*!Setting_SpriteHP_ScaleHPAmount
+		;Reznor
+			!Setting_SpriteHP_VanillaSprite_Reznor_TotalHP = 4*!Setting_SpriteHP_ScaleHPAmount
 	;Check if user enters over-limit values
-		!SpriteHP_5FireballsMaxHPAndDamageValue = 255
+		!SpriteHP_5FireballsMaxHPAndDamageValue = min(255, !SpriteHP_MaxHPAndDamageValue)
 		if and(!Setting_SpriteHP_Modify5FireballsSystem, !Setting_SpriteHP_TwoByte)
-			!SpriteHP_5FireballsMaxHPAndDamageValue = 65535
+			!SpriteHP_5FireballsMaxHPAndDamageValue = min(65535, !SpriteHP_MaxHPAndDamageValue)
 		endif
-		!SpriteHP_RexMaxHPAndDamageValue = 255
+		!SpriteHP_RexMaxHPAndDamageValue = min(255, !SpriteHP_MaxHPAndDamageValue)
 		if and(!Setting_SpriteHP_VanillaSprite_Rex_HPUsageMode, !Setting_SpriteHP_TwoByte)
-			!SpriteHP_RexMaxHPAndDamageValue = 65535
+			!SpriteHP_RexMaxHPAndDamageValue = min(65535, !SpriteHP_MaxHPAndDamageValue)
 		endif
 		
 		assert !Setting_SpriteHP_VanillaSprite_Chucks_HPAmount <= !SpriteHP_5FireballsMaxHPAndDamageValue, "Chuck's HP is over the limit."
@@ -625,8 +625,9 @@
 		assert !Setting_SpriteHP_FireballDamageAmount <= !SpriteHP_5FireballsMaxHPAndDamageValue, "Fireball damage is over the limit."
 		assert !Setting_SpriteHP_VanillaSprite_Rex_HPAmount <= !SpriteHP_RexMaxHPAndDamageValue, "Rex's HP is over the limit."
 		assert !Setting_SpriteHP_VanillaSprite_Rex_StompDamage <= !SpriteHP_RexMaxHPAndDamageValue, "Rex's stomp damage is over the limit."
-		assert !Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount <= !SpriteHP_RexMaxHPAndDamageValue, "Super Koopa (regular cape) HP is over the limit"
-		assert !Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount <= !SpriteHP_RexMaxHPAndDamageValue, "Super Koopa (flashing cape) HP is over the limit"
+		assert !Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount <= !SpriteHP_MaxHPAndDamageValue, "Super Koopa (regular cape) HP is over the limit."
+		assert !Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount <= !SpriteHP_MaxHPAndDamageValue, "Super Koopa (flashing cape) HP is over the limit."
+		assert !Setting_SpriteHP_VanillaSprite_Reznor_TotalHP <= !SpriteHP_MaxHPAndDamageValue, "Reznor HP is over the limit."
 		
 		assert !Setting_SpriteHP_VanillaSprite_BigBooBoss_HPAmount <= 255, "Big Boo Boss HP over the limit."
 		assert !Setting_SpriteHP_VanillaSprite_BigBooBoss_ThrownItemDamage <= 255, "Big Boo Boss thrown item damage is over the limit."
