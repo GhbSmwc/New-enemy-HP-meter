@@ -444,7 +444,8 @@
 			;Super Koopa
 			;
 			;Note that stomp will always deal !Setting_SpriteHP_ScaleHPAmount damage, since they're programmed to either die
-			;instantly or become a shell-less blue koopa.
+			;instantly or become a shell-less blue koopa. Note that 1-2 jumps will always kill them, and higher amounts
+			;results in them able to die with HP remaining.
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				!Setting_SpriteHP_VanillaSprite_SuperKoopa_NonFlashCape_HPAmount = 1*!Setting_SpriteHP_ScaleHPAmount
 				!Setting_SpriteHP_VanillaSprite_SuperKoopa_FlashCape_HPAmount = 2*!Setting_SpriteHP_ScaleHPAmount

@@ -38,6 +38,8 @@ fraction based (8.9, then 8.10 rather than 9.0)):
  --- Added HP display for Iggy and Larry (have 1HP, only 0HP when fallen into lava), thus all 7 Koopalings are
      now complete.
  --- Added optional sound effect for when sprites sink in lava.
+ --- Added HP and damage scaling - !Setting_SpriteHP_ScaleHPAmount, to prevent/reduce total HP mode from having
+     bias/skewed HP display for enemies that have more HP and damage like Chargin Chucks.
  ---- Added a subroutine varient of "SpriteHPDamage", "SpriteHPDamageNoAutoSwitchMeter", which does the same
       thing but does not automatically show the enemy's HP if it haven't already. This is useful if an enemy
       takes damage not caused by the player, such as the aforementioned enemies falling into lava.
