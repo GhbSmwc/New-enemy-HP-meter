@@ -363,6 +363,7 @@
 			; - 1 = Deal direct damage (will use this patch's HP values directly, and no longer touches $1528)
 			;Warning: This will affect all sprites using the 5-fireballs system when set to 1. The good news
 			;is that in vanilla SMW, only Chucks use this, and is extremely rare for custom sprites to use this.
+			;For the amount of HP loss from fireballs, see !Setting_SpriteHP_FireballDamageAmount.
 			;
 			;NOTES:
 			; - If a sprite have its own built-in fireball damage handler, like Ludwig/Morton/Roy, and have
@@ -416,6 +417,8 @@
 			;
 			;Warning: 8/16-bit limits still apply, meaning the product of health or damage multiplied by this amount must not
 			;exceed 255 or 65535, depending on !Setting_SpriteHP_TwoByte setting.
+			;
+			;If you don't want scaled HP and damage, simply set this to 1.
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 				!Setting_SpriteHP_ScaleHPAmount = 5
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
