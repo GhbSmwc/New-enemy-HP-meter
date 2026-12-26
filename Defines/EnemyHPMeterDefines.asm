@@ -354,8 +354,7 @@
 			; -- The sprite table clearing routine (often runs when sprite spawns) so that it spawns with an
 			;    appropriate HP by default.
 			; - Will at least apply a HP jankfix (stomps and fireballs contribute to 1 damage to the boss, and dies
-			;   when reaching a certain value depending on the last attack) for Chucks, Ludwig, Morton, and Roy once
-			;   also enabled on said sprites.
+			;   when reaching a certain value depending on the last attack) for Chucks, Ludwig, Morton, and Roy.
 			
 		!Setting_SpriteHP_Modify5FireballsSystem = 1
 			;^Make change on how fireballs work with $190F's bit 3 (%----X---), "takes 5 fireballs to kill":

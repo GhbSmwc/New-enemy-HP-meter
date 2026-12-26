@@ -11,7 +11,8 @@ incsrc "Defines/GraphicalBarDefines.asm"
 ; - Rex.
 ; - Most 1-shot kill routines (especially stuff that would set $14C8,x to $02-$04). NOTE: Custom
 ;   sprites may be affected by this if using vanilla routines (will primarily display its HP being
-;   zeroed out).
+;   zeroed out). Primarily sprites that call $01A83B and sprites with custom interactions like Rex
+;   and dry bones.
 ;
 ;Other patches included is (make sure you do not patch these standalone patches along with this
 ;patch):
