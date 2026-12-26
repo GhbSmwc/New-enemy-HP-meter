@@ -472,6 +472,10 @@ AmbushSpawn:
 				;   by Isikoro (Each segment and head counts as 1 HP), then
 				;   you may need to make some changes here to accomodate its
 				;   spawn configuration-dependent HP.
+				; - Because the sprite would initalize their tables before
+				;   calling their "init", sprites that set their HPs to a
+				;   different value on init also won't be properly tracked on
+				;   spawn.
 				; - If you're using spawning indicators
 				;   (!Setting_Ambush_SpawnIndicator == 1), then the "HP transfer
 				;   from an unloaded enemy to a loaded enemy" happens when

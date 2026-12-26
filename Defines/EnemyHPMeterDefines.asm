@@ -401,7 +401,7 @@
 		;
 		;This only applies if !Setting_SpriteHP_RemoveOrApplyPatch == 1 and their respective settings being 1.
 		;
-		;For other sprites to modify default HP value, see "HPSystemForSMWSprites.asm":
+		;For other sprites to modify default HP value, see "EnemyHPValues/EnemyInitHPs.asm":
 		; - Vanilla SMW: (which are mostly 1-shot), see under ".DefaultSMWSprHP".
 		; - Custom sprites (pixi): see under ".DefaultCustSprHP".
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

@@ -138,11 +138,6 @@ MainCode:
 			;a sprite went from not being loaded, to now being loaded
 			;without "taking its health with it".
 			;
-			;This sprite however turns into whatever sprite it was "spawning"
-			;but should still be treated the same way, except that it happens
-			;during the "transformation" of the sprite rather than
-			;"AmbushWithTotalHPMeter.asm" spawning this sprite.
-			;
 			;Notes:
 			; - This assumes that the sprites spawned via the ambush
 			;   system have its HP initialized properly (see
@@ -152,6 +147,17 @@ MainCode:
 			;   by Isikoro (Each segment and head counts as 1 HP), then
 			;   you may need to make some changes here to accomodate its
 			;   spawn configuration-dependent HP.
+			; - Because the sprite would initalize their tables before
+			;   calling their "init", sprites that set their HPs to a
+			;   different value on init also won't be properly tracked on
+			;   spawn.
+			; - If you're using spawning indicators
+			;   (!Setting_Ambush_SpawnIndicator == 1), then the "HP transfer
+			;   from an unloaded enemy to a loaded enemy" happens when
+			;   the spawning indicator "spawns" (indicator sprite actually
+			;   turns into an enemy with its sprite tables and HP values
+			;   initialized) the sprite, not when this ambush code spawns
+			;   the indicator sprites.
 				LDA !Freeram_SpriteHP_TotalHPOfUnloadedSprites
 				SEC
 				SBC !Freeram_SpriteHP_CurrentHPLow,x

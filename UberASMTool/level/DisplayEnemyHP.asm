@@ -789,7 +789,7 @@ main:
 ;HP system based on its state or it changing to another sprite. This runs every
 ;frame while the meter is active, and espically so during total HP mode. If it's
 ;a sprite that is blacklisted reguardless of its state, then don't include it
-;here but instead, open "HPSystemForSMWSprites.asm", and a table labeled
+;here but instead, open "EnemyHPValues/EnemyInitHPs.asm", and a table labeled
 ;".DefaultSMWSprHP" or ".DefaultCustSprHP", set its default HP value to "00000".
 ;
 ;Notes:
