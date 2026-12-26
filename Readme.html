@@ -1375,7 +1375,12 @@ MarioFireball:
 			</ol>
 			Previously, RAM <kbd>$166E</kbd> was checked first, and if the cape-immune flag was set, it would skip processing and proceed to the next sprite slot. It is now
 			modified to second-lastly check and would still process collision just to display the HP meter.
-			
+		</li>
+		<li>
+			Vanilla sprites that take 1 or 2 hits to kill have their HP and damages scaled by <kbd>!Setting_SpriteHP_ScaleHPAmount</kbd> (meaning their actual HP and damage
+			is a value multiplied by this define value). This is because when total HP mode is being used, enemies that take increased damage and have more HP such as Chargin
+			Chucks results in the bar showing a bias with most of the HP and damage belong to such enemies. Thus, to balance out so that damages are more consistent, I scaled
+			the HP and damage for &ldquo;weak&rdquo; enemies.
 		</li>
 	</ul>
 	<hr>
