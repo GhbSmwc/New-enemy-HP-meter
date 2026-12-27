@@ -399,7 +399,10 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				LDA #$08
 				STA $1DF9|!addr
 			endif
-	;Modify the way how enemies are killed via flattening animation (shell-less koopas, Dino Torch, etc.).
+	;Modify the way how enemies are killed via squish/flattening animation (shell-less koopas, Dino Torch, etc.).
+	;Note that SMW had a bug that if cape flying mario lands on regular koopas, galoombas, Buzzy Beetles, and bob-ombs or most
+	;enemies that get stunned when stomped, will instantly kill and show glitchy smushed graphics. That's fixed by changing
+	;$01A9C5 from $B0 to $80 (changes from "BCS CODE_01A9CC" to "BRA CODE_01A9CC") so it treats it as a standard stomp-stun effect.
 		if !Setting_SpriteHP_RemoveOrApplyPatch
 			org $01A9D3
 			autoclean JSL DeathAnimationSmush
@@ -568,7 +571,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 		%HijacksForFallingOffScrn($01A66B, ShowHPForFallingOffScrn, x) ;>Sprite to sprite collision - Throwned sprites into a normal-status sprite (Sprite A kills B)
 		%HijacksForFallingOffScrn($01A68F, ShowHPForFallingOffScrn, x) ;>Sprite to sprite collision - Carried sprites, both throwned sprites, or Sprite A is a goomba
 		%HijacksForFallingOffScrn($01A6AC, ShowHPForFallingOffScrnYregister, y) ;>Misc version of $01A68F
-		%HijacksForFallingOffScrn($01A86B, ShowHPForFallingOffScrn, x) ;>Kill routine for star power/sliding
+		%HijacksForFallingOffScrn($01A86B, ShowHPForFallingOffScrn, x) ;>Kill routine for star power/sliding (for most sprites using the default interaction routine, $01A83B ("DefaultInteractR"))
 		%HijacksForFallingOffScrn($01A9E9, ShowHPForFallingOffScrn, x) ;>Default death when killed by stomping (no sqush animation)
 		%HijacksForFallingOffScrn($01B140, ShowHPForFallingOffScrn, x) ;>Death by touching stunned shell-less koopas (not the blue one) or out-of-water fish
 		%HijacksForFallingOffScrn($028168, ShowHPForFallingOffScrnYregister, y) ;>Display HP for sprites blown up by bob-omb explosions
