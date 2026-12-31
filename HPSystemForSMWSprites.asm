@@ -377,6 +377,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 				JSL $07FC3B|!bank
 			endif
 		;Jump/Spinjumping/riding yoshi on enemy to switch HP meter (and no damage/kill)
+		;This also runs when bouncing on disco shells.
 			if !Setting_SpriteHP_RemoveOrApplyPatch
 				org $01A8D8
 				autoclean JSL ShowHPOnJumpOrSpinjump
@@ -2162,6 +2163,11 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						CMP #$09
 						BCC .No
 						BRA .Yes ;>Green bouncing koopas were NEVER a kicked shell with a koopa inside, that's only sprite $04
+				.CheckDiscoShell
+					;Check if it is flagged as a disco shell (needed to guarantee HP meter shows when jumped and spinjumped if player performs
+					;a "portable disco shell" glitch by kicking the shell upwards the frame the shell becomes a disco shell to "interrupt" it.
+					LDA !187B,x
+					BNE .Yes
 				.CheckStatus
 					;Is a carryable/kicked/carried/falling-off-screen sprite?
 					LDA !14C8,x

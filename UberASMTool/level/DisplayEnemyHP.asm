@@ -865,6 +865,8 @@ main:
 					CLC
 					RTS
 				..KoopasAndEmptyShell ;>Blacklist the sprite if its an empty shell.
+					LDA !187B,x
+					BNE ..Allowed
 				..WingedBouncingKoopa
 					JSR CheckIfShellEmpty
 					BCS ..Blacklisted
