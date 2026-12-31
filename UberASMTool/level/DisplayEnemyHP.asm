@@ -865,8 +865,8 @@ main:
 					CLC
 					RTS
 				..KoopasAndEmptyShell ;>Blacklist the sprite if its an empty shell.
-					LDA !187B,x
-					BNE ..Allowed
+					LDA !187B,x		;\This code handles displaying the HP meter if the player performs a "portable disco shell" glitch,
+					BNE ..Allowed	;/then later the shell is kicked (By player or shell-less blue koopa), and jumps on this supposedly empty shell.
 				..WingedBouncingKoopa
 					JSR CheckIfShellEmpty
 					BCS ..Blacklisted
