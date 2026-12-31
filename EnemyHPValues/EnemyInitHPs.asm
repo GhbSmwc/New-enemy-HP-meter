@@ -1,9 +1,10 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;Default HP values for sprites and custom sprites. These are values that their current and max HP are set when they first spawn
-;(before their init code executes). This is being used when "ZeroSpriteTables" (JSL $07F722) is called.
+;(before their init code executes). This is being used when "ZeroSpriteTables" (JSL $07F722) is called (hijack at $07F779 with
+;a JSL).
 ;
 ;Notes:
-; - Each entry here is for each sprite ID number.
+; - Each entry here is for each sprite ID number (comments explains it).
 ; - Define "!DefaultHPTableSize" is just a substitute to either use "db" or "dw", which tells asar the number of bytes the
 ;   value occupies, depending on if "!Setting_SpriteHP_TwoByte" is set to 0 or 1.
 ; - Any sprite with a max HP of 0 are consitered "blacklisted" and the meter will not display HP for that.
@@ -14,6 +15,8 @@
 ; - Most of these sprites have their HP be multiplied by !Setting_SpriteHP_ScaleHPAmount to account for total HP mode, along
 ;   with non-lethal damage also being scaled. It's there to even out the distribution of HP and damage when total HP mode is
 ;   being used (otherwise enemies with high HP and takes large amounts of damage would hog much of the meter).
+; - Enemies using the default interaction routine ($01A83B, labeled as "DefaultInteractR") will often either take no damage, or
+;   instantly die (takes damage equal to !SpriteHP_MaxHPAndDamageValue and sets HP to 0).
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;These are default HP table values for vanilla SMW sprites, for sprite numbers $00-$C8.

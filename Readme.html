@@ -172,8 +172,23 @@
 				With the HP meter shown for them, HP meter would continue to display when these enemies are scrolled off-screen without this bugfix patch.
 			</li>
 			<li>
-				<a href="https://www.smwcentral.net/?p=section&a=details&id=40704">Kick and Drop Override Fix</a>. Due to a bug that allows the player to have persisting Bob-omb explosion hitbox once they drop/kick the carried Bob-Omb
-				the same frame it explodes (from my testing, occurs with the provided test sprite). It also fixes issues like the &ldquo;portable disco shell&rdquo; glitch.
+				<a href="https://www.smwcentral.net/?p=section&a=details&id=40704">Kick and Drop Override Fix</a>. Bugs I discovered related to kicking a carried sprite the same frame that sprite table <kbd>$14C8</kbd> gets set
+				to another value:
+				<ul>
+					<li>
+						Kicking the Bob-omb the the same frame it explodes diffuses it. However, if this is done against a custom sprite that have custom interactions with explosions, could react in weird ways, with
+						<kbd>pixi/sprites/simple_sprite.asm</kbd> treating the Bob-omb as constatly exploding (persisting explosion hitbox processed by the custom sprite).
+					</li>
+					<li>
+						Another glitch is the &ldquo;portable disco shell&rdquo;, if the player kicks it upwards the frame the koopa inside it gets up would result in the shell appear empty and dropped,
+						but the next time it becomes a kicked state, becomes a disco shell.
+						<ul>
+							<li>
+								Note that because the game treats this as an empty shell, the patch's subroutine <kbd>IsKoopaShellEmpty</kbd> would also treats as an empty shell and not show HP for that sprite.
+							</li>
+						</ul>
+					</li>
+				</ul>
 			</li>
 		</ul>
 		<li><a href="https://www.smwcentral.net/?p=section&a=details&id=39887">Address Tracker</a>, if you have trouble knowing if there are RAM conflicts (two unrelated resources uses the same addresses at the same time).</li>
@@ -1379,7 +1394,7 @@ MarioFireball:
 		<li>
 			Vanilla sprites that take 1 or 2 hits to kill have their HP and damages scaled by <kbd>!Setting_SpriteHP_ScaleHPAmount</kbd> (meaning their actual HP and damage
 			is a value multiplied by this define value). This is because when total HP mode is being used, enemies that take increased damage and have more HP such as Chargin
-			Chucks results in the bar showing a bias with most of the HP and damage belong to such enemies. Thus, to balance out so that damages are more consistent, I scaled
+			Chucks results in the bar showing a bias with most of the HP and damage belong to such enemies. Thus, to balance out so that damages appear more consistent, I scaled
 			the HP and damage for &ldquo;weak&rdquo; enemies.
 		</li>
 	</ul>
