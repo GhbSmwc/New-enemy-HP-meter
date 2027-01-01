@@ -1472,13 +1472,14 @@ MarioFireball:
 						<li>
 							The sprite may be programmed to instantly die without setting its HP to 0, usually for scripted cutscenes, or you found a bug that resulted in the sprite using the vanilla instant-kill interaction. So far, I never seen a custom sprite does this intentionally. An easy way to fix this
 							is to simply set its <i>display HP</i> to 0 rather than its actual HP sprite table RAM (just in case it might break the sprite functionality) when this death state occurs:
-<div class="CodeBlock" style="height: 143px; width: 781px;"><pre>
+<div class="CodeBlock" style="height: 157px; width: 781px;"><pre>
 	;These are just to have a proper damage animation on the meter.
 	;Either it subtracts by a larger value, detects that, sets to zero,
 	;or subtracts by the same value and also results zero.
-		LDA #$FF
+		LDA.b #!SpriteHP_MaxHPAndDamageValue
 		STA $00
 		if !Setting_SpriteHP_TwoByte
+			LDA.b #!SpriteHP_MaxHPAndDamageValue&gt;&gt;8
 			STA $01
 		endif
 		JSL !SharedSub_SpriteHPDamage
