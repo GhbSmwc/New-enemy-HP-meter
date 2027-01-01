@@ -1387,10 +1387,16 @@ MarioFireball:
 			modified to second-lastly check and would still process collision just to display the HP meter.
 		</li>
 		<li>
-			Vanilla sprites that take 1 or 2 hits to kill have their HP and damages scaled by <kbd>!Setting_SpriteHP_ScaleHPAmount</kbd> (meaning their actual HP and damage
-			is a value multiplied by this define value). This is because when total HP mode is being used, enemies that take increased damage and have more HP such as Chargin
-			Chucks results in the bar showing a bias with most of the HP and damage belong to such enemies. Thus, to balance out so that damages appear more consistent, I scaled
-			the HP and damage for &ldquo;weak&rdquo; enemies.
+			Vanilla sprites that are invincible, take 1 or 2 hits to kill have their HP and damages scaled by <kbd>!Setting_SpriteHP_ScaleHPAmount</kbd> (meaning their actual
+			HP and damage is a value multiplied by this define value). This is because without the scaling, when total HP mode is being used, enemies that take increased damage
+			and have more HP, such as Chargin Chucks, results in the bar showing a bias with most of the HP and damage belong to such enemies. Thus, to balance out so that
+			damages appear more consistent, I scaled the HP and damage for &ldquo;weak&rdquo; enemies.
+		</li>
+		<li>
+			When enemies are are hit by a fireball and a moving coin is spawned, the HP meter does not show. This is because when said enemies are hit by fireball, they
+			actually <i>transform</i> into a coin rather than spawning a coin in another sprite slot, and the moving coin is a blacklisted sprite. If you want the meter
+			to display, unfortunately (disables the coin), the simplest way is to repatch with <kbd>!Setting_SpriteHP_ClassicFireball == 1</kbd> (the code handled is at <kbd>$02A124</kbd>,
+			and hijacked at <kbd>$02A129</kbd>).
 		</li>
 	</ul>
 	<hr>
