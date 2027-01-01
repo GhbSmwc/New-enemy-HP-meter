@@ -1238,10 +1238,10 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							BMI ...Left
 							
 							...Right
-								LDA.b #!Setting_SpriteHP_ClassicFireball_Speed
+								LDA.b #!Setting_SpriteHP_ClassicFireball_KnockSpeed
 								BRA ...SetSpeed
 							...Left
-								LDA.b #(!Setting_SpriteHP_ClassicFireball_Speed^$FF)+$01
+								LDA.b #(!Setting_SpriteHP_ClassicFireball_KnockSpeed^$FF)+$01
 							...SetSpeed
 								STA !B6,x
 							...Score
