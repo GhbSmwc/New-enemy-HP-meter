@@ -1399,13 +1399,6 @@ incsrc "Defines/GraphicalBarDefines.asm"
 			TransferHPFromShelllessKoopaToKoopa: ;>JSL from $018AC9
 				;X = Index of the shell-less koopa entering an empty shell. $15E9 is also at this value.
 				;Y and $1594 = Index of the shell the koopa is entering
-				.CheckIfDiscoShell
-					LDA !187B,y
-					BNE .Restore
-						;^This makes the portable disco shell not play the filling animation, if the player
-						; jumps on a previously-winged yellow parakoopa (sprite $0C, which brings its HP
-						; to 50%), then again to empty the shell, performs a portable disco shell glitch,
-						; then get a green/red/yellow shell-less koopa to enter the said shell.
 				.CheckIfMeterIsOnShelllessKoopa
 					JSL !SharedSub_SpriteHPGetSlotIndex
 					LDY !1594,x
@@ -1423,6 +1416,13 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						BRA .Restore
 					endif
 				.NoSwitchMeter
+					..CheckIfDiscoShell
+						;This makes the portable disco shell not play the filling animation, if the player
+						;jumps on a previously-winged yellow parakoopa (sprite $0C, which brings its HP
+						;to 50%), then again to empty the shell, performs a portable disco shell glitch,
+						;then get a green/red/yellow shell-less koopa to enter the said shell.
+						LDA !187B,y
+						BNE .Restore
 					JSR .HealthTransfer
 				.Restore
 					%JSLRTS($01AC80|!bank, $01AD06|!bank)
