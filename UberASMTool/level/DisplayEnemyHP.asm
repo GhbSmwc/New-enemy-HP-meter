@@ -516,29 +516,32 @@ main:
 								;end the introfill.
 								LDA !Freeram_SpriteHP_MeterState
 								CMP.b #!sprite_slots
-								BCC ......NoTerminate					;>If normal (0 to !sprite_slots-1), skip
+								BCC ......TerminateDone					;>If normal (0 to !sprite_slots-1), skip
 								LDA !Freeram_SpriteHP_BarAnimationFill	;\Check if fill animation reach/exceeds current HP fill
 								CMP $00									;|
-								BCC ......NoTerminate					;/
+								BCC ......TerminateDone					;/
 								
 								......Terminate
 									LDA !Freeram_SpriteHP_MeterState
 									if !Setting_SpriteHP_TotalHPMode
 										CMP.b #!sprite_slots*2  ;>Total HP, main mode.
-										BEQ ......NoTerminate
+										BEQ ......TerminateDone
 										CMP.b #(!sprite_slots*2)+1   ;>Total HP, introfill
 										BEQ .......TotalHPTerminate
 									endif
-									SEC									;\Convert intro fill sprite slot numbers to regular sprite slot numbers
-									SBC.b #!sprite_slots				;|
-									STA !Freeram_SpriteHP_MeterState	;/
+									.......RegularSpriteTerminate
+										SEC									;\Convert intro fill sprite slot numbers to regular sprite slot numbers
+										SBC.b #!sprite_slots				;|
+										STA !Freeram_SpriteHP_MeterState	;/
 									if !Setting_SpriteHP_TotalHPMode
-										BRA ......NoTerminate
+										JMP ...AnimationDone
+											;^Since animation fill and current HP fill the same, rapid flicker is not needed, and this avoids a possible 1-frame heal SFX
 										.......TotalHPTerminate
 											DEC A								;\Convert to regular total HP mode
 											STA !Freeram_SpriteHP_MeterState	;/
+											JMP ...AnimationDone
 									endif
-								......NoTerminate
+								......TerminateDone
 							if !Setting_SpriteHP_ShowHealedTransparent
 								LDA !Freeram_SpriteHP_MeterState
 								CMP.b #!sprite_slots

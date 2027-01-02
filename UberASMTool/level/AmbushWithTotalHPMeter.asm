@@ -47,36 +47,12 @@
 ; the tables below that). Valid values are $00-$7F (0-127).
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;Settings:
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-	!Setting_Ambush_WaveDelay = 60
-		;^How many frames after a wave is finished, or to end the level after the final wave. Note that if
-		; spawn indicators were enabled, the indicator sprites have their own delay (thus the total delay is this
-		; plus indicator sprite's "!Setting_AmbushIndicator_Duration").
-	!Setting_Ambush_SpawnIndicator = 1
-		;^Spawn with warning indicator: 0 = no, 1 = yes (requires pixi sprite "AmbushSpawnIndicator.asm",
-		; included in this ASM resource).
-	!Setting_Ambush_FinishMusic = $03
-		;^The music to play when level ends after the ambush have been cleared.
-	;These are failsafe to prevent sprites from spawning on or near the player (causes sudden damage
-	;to the player without warning). This is only needed if you don't have spawn indicator enabled.
-		!Setting_Ambush_SpawnTaxicabDistanceDetect = $0040
-			;^The taxicab distance between a spawned sprite, and the player that if less than, will
-			; offset the spawn position to prevent spawning on or near the player's current position,
-			; to prevent sudden damage to the player. I don't recommend $0080-$FFFF though.
-		!Setting_Ambush_SpawnOffset = $0060
-			;^When the spawned sprite is too close to the player, offset the X position by this amount
-			; (+/- this value). Must be $0000-$7FFF.
-	;These are used when using the spawning indicator.
-		!Setting_Ambush_SpawnIndicator_SpawnIndicatorNumb = $0E
-			;^Used only when !Setting_Ambush_SpawnIndicator == 1. This is the sprite number of the ambush spawning indicator.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;RAM to use
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-	!Freeram_Ambush_SpawnPointer = $1487|!addr
+	!Freeram_SpriteHP_Ambush_SpawnPointer = $1487|!addr
 		;^[2 bytes] A tracker that holds the "position" (a 16-bit address pointing to the enemy spawn table) of what wave
 		; and enemies to spawn. Note that the spawn table and this code must be on the same bank.
-	!Freeram_Ambush_DelayTimer = $1436|!addr ;>Reusing the RAM that, when used in a normal level, only by keyholes.
+	!Freeram_SpriteHP_Ambush_DelayTimer = $1436|!addr ;>Reusing the RAM that, when used in a normal level, only by keyholes.
 		;^[1 byte] A frame counter that ticks down once per frame. This is the amount of delay between waves
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;Don't touch
@@ -132,7 +108,7 @@ init:
 		ASL
 		TAX
 		LDA AmbushList,x
-		STA !Freeram_Ambush_SpawnPointer
+		STA !Freeram_SpriteHP_Ambush_SpawnPointer
 	;Set total HP
 		if !Setting_ShowTotalHPOfAmbushIfTotalHPEnabled
 			if !Setting_SpriteHP_TwoByte == 0
@@ -153,8 +129,8 @@ init:
 			SEP #$30
 		endif
 	;Delay timer just in case
-		LDA.b #!Setting_Ambush_WaveDelay
-		STA !Freeram_Ambush_DelayTimer
+		LDA.b #!Setting_SpriteHP_Ambush_WaveDelay
+		STA !Freeram_SpriteHP_Ambush_DelayTimer
 	;Make meter to be "total mode" and intro-fill mode
 		if !Setting_ShowTotalHPOfAmbushIfTotalHPEnabled
 			LDA.b #(!sprite_slots*2)+1
@@ -183,23 +159,23 @@ main:
 	ORA $13D4|!addr
 	BNE .Done
 	.DecreaseDelayTimer
-		LDA !Freeram_Ambush_DelayTimer
+		LDA !Freeram_SpriteHP_Ambush_DelayTimer
 		BEQ ..Zero
 		DEC A
-		STA !Freeram_Ambush_DelayTimer
+		STA !Freeram_SpriteHP_Ambush_DelayTimer
 		..Zero
 		
 	JSR SearchSprites
 	CPX #$FF
 	BNE .EnemiesRemaining ;>If there are enemies remaining, don't advance
-	LDA !Freeram_Ambush_DelayTimer		;\After all enemies gone, wait
+	LDA !Freeram_SpriteHP_Ambush_DelayTimer		;\After all enemies gone, wait
 	BNE .Done				;/
 		
 		
 	.SpawnEnemiesOfWave
 		..Loop
 			REP #$20
-			LDA !Freeram_Ambush_SpawnPointer
+			LDA !Freeram_SpriteHP_Ambush_SpawnPointer
 			STA $06
 			SEP #$20
 			LDA ($06)
@@ -229,11 +205,11 @@ main:
 					LDA ($06),y
 					STA $04
 					SEP #$20
-					if !Setting_Ambush_SpawnIndicator == 0
+					if !Setting_SpriteHP_Ambush_SpawnIndicator == 0
 						LDA ($06)
 					else
 						SEC
-						LDA.b #!Setting_Ambush_SpawnIndicator_SpawnIndicatorNumb
+						LDA.b #!Setting_SpriteHP_Ambush_SpawnIndicator_SprNumb
 					endif
 				JSR AmbushSpawn
 				BCC ..Loop ;>Loop to spawn the next sprite if there is an available slot.
@@ -241,28 +217,28 @@ main:
 		BRA .Done
 	.InBetweenWaves
 		REP #$20
-		LDA !Freeram_Ambush_SpawnPointer
+		LDA !Freeram_SpriteHP_Ambush_SpawnPointer
 		INC A
-		STA !Freeram_Ambush_SpawnPointer
+		STA !Freeram_SpriteHP_Ambush_SpawnPointer
 		SEP #$20
 	.Done
 		PLB
 		RTL
 	.EnemiesRemaining
-		LDA.b #!Setting_Ambush_WaveDelay
-		STA !Freeram_Ambush_DelayTimer
+		LDA.b #!Setting_SpriteHP_Ambush_WaveDelay
+		STA !Freeram_SpriteHP_Ambush_DelayTimer
 		BRA .Done
 	.EndLevel
 		LDA #$FF
 		STA !Freeram_SpriteHP_MeterState
-		LDA !Freeram_Ambush_DelayTimer
+		LDA !Freeram_SpriteHP_Ambush_DelayTimer
 		BNE .Done			;>Avoid triggering immidiately after last enemy killed.
 		LDA $1493|!addr
 		BNE .Done		;>If already ending, skip
 		LDA #$FF
 		STA $1493|!addr
 		STA $13C6|!addr
-		LDA.b #!Setting_Ambush_FinishMusic
+		LDA.b #!Setting_SpriteHP_Ambush_FinishMusic
 		STA $1DFB|!addr						;>Not sure why is this not working.
 		BRA .Done
 	.TeleportScreenExit
@@ -369,7 +345,7 @@ AmbushSpawn:
 	JMP .SpawnFailed	;>If all slots (from $00 to !sprite_slots-3) filled, don't advance
 	.SpawnSuccess
 	.SpawningIndicatorSprite
-		if !Setting_Ambush_SpawnIndicator
+		if !Setting_SpriteHP_Ambush_SpawnIndicator
 			LDA ($06)
 			STA !extra_byte_1,x
 			LDY #$01
@@ -384,13 +360,13 @@ AmbushSpawn:
 				STA !extra_byte_2,x
 		endif
 	.SFX
-		if !Setting_Ambush_SpawnIndicator == 0
+		if !Setting_SpriteHP_Ambush_SpawnIndicator == 0
 			LDA #$10
 			STA $1DF9|!addr
 		endif
 	.SetXYPos
 		..AvoidSpawningOnOrNearPlayer
-			if !Setting_Ambush_SpawnIndicator == 0
+			if !Setting_SpriteHP_Ambush_SpawnIndicator == 0
 				;This checks if the spawning sprite is too close to the player. If so, offset that
 				;that spawn X position. The direction to offset the sprite spawning position will
 				;be towards the middle of the level (to avoid potentially spawning the sprite
@@ -418,7 +394,7 @@ AmbushSpawn:
 					....Pos
 					CLC
 					ADC $01,s	;>Add Y position distance with X (in the stack), forming a taxicab distance
-					CMP.w #!Setting_Ambush_SpawnTaxicabDistanceDetect
+					CMP.w #!Setting_SpriteHP_Ambush_SpawnTaxicabDistanceDetect
 					BCS ...CheckDone   ;>If too far away, then the current spot is safe to spawn the sprite in.
 				...IsOnOrNearPlayer
 					LDY #$00
@@ -452,7 +428,7 @@ AmbushSpawn:
 			ORA.b #%00000100
 			STA !167A,x
 	.DeductHPOfUnloaded
-		if !Setting_Ambush_SpawnIndicator == 0
+		if !Setting_SpriteHP_Ambush_SpawnIndicator == 0
 			LDA #$01		;\When sprite is in inital phase, it's HP is counted. Thus this increases total HP of loaded sprite, which immidiately
 			STA !14C8,x		;/after this, deducts total HP of unloaded sprites, thus canceling out and preventing meter from increasing or decreasing.
 			if !Setting_ShowTotalHPOfAmbushIfTotalHPEnabled
@@ -477,7 +453,7 @@ AmbushSpawn:
 				;   different value on init also won't be properly tracked on
 				;   spawn.
 				; - If you're using spawning indicators
-				;   (!Setting_Ambush_SpawnIndicator == 1), then the "HP transfer
+				;   (!Setting_SpriteHP_Ambush_SpawnIndicator == 1), then the "HP transfer
 				;   from an unloaded enemy to a loaded enemy" happens when
 				;   the spawning indicator "spawns" (indicator sprite actually
 				;   turns into an enemy with its sprite tables and HP values
@@ -505,10 +481,10 @@ AmbushSpawn:
 		endif
 	.AdvanceSpawnCounter
 		REP #$20
-		LDA !Freeram_Ambush_SpawnPointer
+		LDA !Freeram_SpriteHP_Ambush_SpawnPointer
 		CLC
 		ADC #$0006
-		STA !Freeram_Ambush_SpawnPointer
+		STA !Freeram_SpriteHP_Ambush_SpawnPointer
 		SEP #$20
 	.Done
 		CLC
@@ -517,8 +493,8 @@ AmbushSpawn:
 		SEC
 		RTS
 	.SpawnOffsets
-		dw !Setting_Ambush_SpawnOffset
-		dw -!Setting_Ambush_SpawnOffset
+		dw !Setting_SpriteHP_Ambush_SpawnOffset
+		dw -!Setting_SpriteHP_Ambush_SpawnOffset
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;List of ambushes. This determine which ambushes to use should your hack have multiple.
 ;An ambush, refers to a set of enemies to kill, including all "waves" of enemies till

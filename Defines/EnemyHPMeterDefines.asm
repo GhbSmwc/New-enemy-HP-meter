@@ -94,6 +94,14 @@
 			!Freeram_SpriteHP_SpriteHPData = $418AFF
 		endif
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	;Optional ambush spawn RAMs
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+		!Freeram_SpriteHP_Ambush_SpawnPointer = $1487|!addr
+			;^[2 bytes] A tracker that holds the "position" (a 16-bit address pointing to the enemy spawn table) of what wave
+			; and enemies to spawn. Note that the spawn table and this code must be on the same bank.
+		!Freeram_SpriteHP_Ambush_DelayTimer = $1436|!addr ;>Reusing the RAM that, when used in a normal level, only by keyholes.
+			;^[1 byte] A frame counter that ticks down once per frame. This is the amount of delay between waves
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Scratch RAM settings (very likely you don't need to change these)
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		!Scratchram_SpriteHP_SpriteSlotToDisplay = $188D|!addr
@@ -495,6 +503,27 @@
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;Fixes and additions
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			;Enemy Ambush settings for total HP mode
+				!Setting_SpriteHP_Ambush_SpawnIndicator = 1
+					;^0 = Spawn enemies without warning, 1 = spawn with warning.
+				!Setting_SpriteHP_Ambush_WaveDelay = 60
+					;^How many frames after a wave is finished, or to end the level after the final wave. Note that if
+					; spawn indicators were enabled, the indicator sprites have their own delay (thus the total delay is this
+					; plus indicator sprite's "!Setting_AmbushIndicator_Duration").
+				!Setting_SpriteHP_Ambush_FinishMusic = $03
+					;^The music to play when level ends after the ambush have been cleared.
+				;These are failsafe to prevent sprites from spawning on or near the player (causes sudden damage
+				;to the player without warning). This is only needed if you don't have spawn indicator enabled.
+					!Setting_SpriteHP_Ambush_SpawnTaxicabDistanceDetect = $0040
+						;^The taxicab distance between a spawned sprite, and the player that if less than, will
+						; offset the spawn position to prevent spawning on or near the player's current position,
+						; to prevent sudden damage to the player. I don't recommend $0080-$FFFF though.
+					!Setting_SpriteHP_Ambush_SpawnOffset = $0060
+						;^When the spawned sprite is too close to the player, offset the X position by this amount
+						; (+/- this value). Must be $0000-$7FFF.
+				;These are used when using the spawning indicator.
+					!Setting_SpriteHP_Ambush_SpawnIndicator_SprNumb = $0E
+						;^Used only when !Setting_SpriteHP_Ambush_SpawnIndicator == 1. This is the sprite number of the ambush spawning indicator.
 			;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			;Sound effects. Setting Sound numbers to $00 will not play any sound nor suppress any existing sound effect
 			;within a frame on the channel.
