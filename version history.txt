@@ -3,10 +3,12 @@ Number of items on main folder: 9
 Version history (finally, ordered from recent to oldest, version numbers are subversion and not decimal-
 fraction based (8.9, then 8.10 rather than 9.0)):
 ---------------------------------------------------------------------------------------------------------------
-12/06/2026 3.0.1
+12/06/2026 to --/--/---- 3.0.1
  - Did some re-arrangements on the freespace code to be the same order as the autoclean hijacks.
  - Fixed several issues when having define "!Setting_SpriteHP_DisplayHPOfSMWSprites" set to 0
    and define "!Setting_SpriteHP_RemoveOrApplyPatch" set to 1 may cause issues.
+ - Optional features added:
+ -- Seperate SFX added for bar filling animation, determined if the sprite is healing or is an intro-fill.
 
 06/14/2026 to 12/05/2026 3.0.0
  - Features added:

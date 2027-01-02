@@ -476,7 +476,7 @@ main:
 					JMP ...PreviousAndCurrentHPEqual
 					+
 					BCS +
-					JMP ...Damage
+					JMP ...FillDown
 					+
 					...FillUp
 						if and(notequal(!Setting_SpriteHP_FillDelayFrames, 0), less(!Setting_SpriteHP_BarFillUpPerFrame, 2))
@@ -512,12 +512,14 @@ main:
 							endif
 						....ShowFilllingUp
 							.....TerminateIntroFillIfAtCurrentHP
+								;If introfill fill reaches or exceeds current HP fill amount,
+								;end the introfill.
 								LDA !Freeram_SpriteHP_MeterState
 								CMP.b #!sprite_slots
-								BCC ......NoTerminate
-								LDA !Freeram_SpriteHP_BarAnimationFill
-								CMP $00
-								BCC ......NoTerminate
+								BCC ......NoTerminate					;>If normal (0 to !sprite_slots-1), skip
+								LDA !Freeram_SpriteHP_BarAnimationFill	;\Check if fill animation reach/exceeds current HP fill
+								CMP $00									;|
+								BCC ......NoTerminate					;/
 								
 								......Terminate
 									LDA !Freeram_SpriteHP_MeterState
@@ -527,43 +529,64 @@ main:
 										CMP.b #(!sprite_slots*2)+1   ;>Total HP, introfill
 										BEQ .......TotalHPTerminate
 									endif
-									SEC
-									SBC.b #!sprite_slots
-									STA !Freeram_SpriteHP_MeterState
+									SEC									;\Convert intro fill sprite slot numbers to regular sprite slot numbers
+									SBC.b #!sprite_slots				;|
+									STA !Freeram_SpriteHP_MeterState	;/
 									if !Setting_SpriteHP_TotalHPMode
 										BRA ......NoTerminate
 										.......TotalHPTerminate
-											DEC A
-											STA !Freeram_SpriteHP_MeterState
+											DEC A								;\Convert to regular total HP mode
+											STA !Freeram_SpriteHP_MeterState	;/
 									endif
 								......NoTerminate
 							if !Setting_SpriteHP_ShowHealedTransparent
 								LDA !Freeram_SpriteHP_MeterState
 								CMP.b #!sprite_slots
 								BCS .....IntroFill
-								LDA $13
-								AND.b #%00000001
-								BNE .....FillSoundEffect ;On odd frames, show current HP fill
+								LDA $13						;\On odd frames, show current HP fill
+								AND.b #%00000001			;|
+								BNE .....FillSoundEffect	;/
 								.....IntroFill
 							endif
 							LDA !Freeram_SpriteHP_BarAnimationFill		;\Show animation fill.
-							STA $00						;/
+							STA $00										;/
 							.....FillSoundEffect
-								if !Setting_SpriteHP_FillingSFXNumb
-									LDA $13D4|!addr					;>Pause flag
-									if !Setting_SpriteHP_BarChangeDelay
-										ORA !Freeram_SpriteHP_BarAnimationTimer	;>Fill freeze timer
+								if !Setting_IsBarFillSFXUsed
+									LDA $13D4|!addr								;\Don't play SFX when:
+									if !Setting_SpriteHP_BarChangeDelay			;| - Game is paused
+										ORA !Freeram_SpriteHP_BarAnimationTimer	;| - Fill is paused in a filling animation
+									endif										;|
+									BNE ......NoSfx								;/
+									LDA $13							;\Skip playing SFX on odd frames
+									AND.b #%00000001				;|(playing SFX every frame causes SFX to be
+									BNE ......NoSfx					;/overwritten if other SFX plays on same channel)
+									if !Setting_IsBarSameFillSFXUsed == 0
+										;User enters different sound effects for introfill and healing
+										LDA !Freeram_SpriteHP_MeterState
+										CMP.b #!sprite_slots
+										BCC ......SFXHeal			;>Normal mode
+										CMP.b #(!sprite_slots*2)
+										BCC ......SFXIntroFill		;>Normal mode, Intro-fill
+										BEQ ......SFXHeal			;>Total HP mode
+										CMP.b #(!sprite_slots*2)+1
+										BEQ ......SFXIntroFill		;>Total HP mode, intro fill
+										BRA ......NoSfx				;>Failsafe
 									endif
-									BNE ......NoSfx					;>Only SFX if actually filling upwards.
-									LDA $13
-									AND.b #%00000001
-									BNE ......NoSfx
-										LDA.b #!Setting_SpriteHP_FillingSFXNumb
-										STA !Setting_SpriteHP_FillingSFXPort
+									......SFXIntroFill
+										if !Setting_SpriteHP_BarIntroFillSFXNumb != 0
+											LDA.b #!Setting_SpriteHP_BarIntroFillSFXNumb
+											STA !Setting_SpriteHP_BarIntroFillSFXPort
+										endif
+										if and(equal(!Setting_IsBarSameFillSFXUsed, 0), notequal(!Setting_SpriteHP_BarHealSFXNumb, 0))
+											BRA ......NoSfx
+											......SFXHeal
+												LDA.b #!Setting_SpriteHP_BarHealSFXNumb
+												STA !Setting_SpriteHP_BarHealSFXPort
+										endif
 									......NoSfx
 								endif
 								JMP ...AnimationDone
-					...Damage
+					...FillDown
 						....TerminateIntroFill
 							;This is if you damage the sprite so that the current HP fill amount jumps to below
 							;the fill amount during an IntroFill, would immediately terminate the IntroFill.

@@ -305,10 +305,15 @@
 					; -     enabled, would perform a sliding down animation as opaque)
 					; - 1 = show transparent.
 					; This applies when the sprite takes damage.
-				;Sound effect when the bar fills up (boss intro and when enemy heals).
-				;See https://www.smwcentral.net/?p=viewthread&t=6665
-					!Setting_SpriteHP_FillingSFXNumb		= $23		;>Sound number (set to 0 to disable SFX)
-					!Setting_SpriteHP_FillingSFXPort		= $1DFC|!addr	;>Use $1DF9, $1DFA, or $1DFC, followed by "|!addr" if you're using SA-1
+				;Filling up sound effect settings. See RAM for port to use here:
+				;https://www.smwcentral.net/?p=viewthread&t=6665
+				;Ports should be $1DF9, $1DFA, or $1DFC, followed by "|!addr" if you're using SA-1.
+					;IntroFill sound effect
+						!Setting_SpriteHP_BarIntroFillSFXNumb		= $23
+						!Setting_SpriteHP_BarIntroFillSFXPort		= $1DFC|!addr
+					;Healing sound effect (when bar is not in intro-fill mode and a sprite heals)
+						!Setting_SpriteHP_BarHealSFXNumb			= $03
+						!Setting_SpriteHP_BarHealSFXPort			= $1DF9|!addr
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 		;Enemy name Settings
 		;
@@ -808,6 +813,11 @@
 		;Ambush display mode. In case you do not want to display total HP but wanted the ambush system.
 		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 			!Setting_ShowTotalHPOfAmbushIfTotalHPEnabled = equal(!Setting_SpriteHP_TotalHPMode, 2)
+		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+		;Determine if intro-fill/healing bar SFX is enabled
+		;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+			!Setting_IsBarFillSFXUsed = or(notequal(!Setting_SpriteHP_BarIntroFillSFXNumb, 0), notequal(!Setting_SpriteHP_BarHealSFXNumb, 0))
+			!Setting_IsBarSameFillSFXUsed = and(equal(!Setting_SpriteHP_BarIntroFillSFXNumb, !Setting_SpriteHP_BarHealSFXNumb), equal(!Setting_SpriteHP_BarIntroFillSFXPort, !Setting_SpriteHP_BarHealSFXPort))
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;Debug display
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
