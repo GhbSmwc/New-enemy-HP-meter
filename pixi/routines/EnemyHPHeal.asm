@@ -52,7 +52,7 @@ incsrc "../SharedSubroutineDefs.asm"
 	?.BarAnimation
 		if and(notequal(!Setting_SpriteHP_BarAnimation, 0), notequal(!Setting_SpriteHP_BarChangeDelay, 0))
 			LDA !Freeram_SpriteHP_MeterState	;\If HP meter is showing total HP...
-			CMP.b #!sprite_slots*2				;|
+			CMP.b #(!sprite_slots*2)			;|
 			BEQ ?..AllowAnimation				;|
 			CMP.b #(!sprite_slots*2)+1			;|
 			BEQ ?.Done							;/

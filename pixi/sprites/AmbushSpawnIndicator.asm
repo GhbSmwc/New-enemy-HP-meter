@@ -93,40 +93,39 @@ MainCode:
 		..IsVisibleOnScreen
 		..NoContact
 	JSR SUB_GFX
-	LDA !RAM_WarningTimer,x
-	BNE .Done
+	LDA !RAM_WarningTimer,x	;\If timer yet to expire, wait
+	BNE .Done				;/
+
+	LDA #$01				;\Sprite is on init
+	STA !14C8,x				;/
 	
-	LDA #$01
-	STA !14C8,x
+	LDA !extra_byte_1,x		;\Sprite number
+	STA !9E,x				;|
+	STA !7FAB9E,x			;/
+	LDA !extra_byte_2,x		;\Extra bits (needed here to properly track HP amounts)
+	STA !extra_bits,x		;/
 	
-	LDA !extra_byte_1,x
-	STA !9E,x
-	LDA !extra_byte_2,x
-	STA !7FAB10,x			
-	JSL $07F7D2|!BankB		;>Sprite number and custom flags must be adjusted before clearing sprite tables to properly set tweaker and HP values.
+	
+	JSL $07F7D2|!BankB		;>Extra bits must be adjusted before clearing sprite tables to properly set tweaker and HP values.
 	LDA !extra_byte_2,x
 	AND.b #%00001000
 	BEQ .TurnIntoVanillaSprite
 	
 	.TurnIntoCustomSprite
-		LDA !9E,x
-		STA !7FAB9E,x
+		PEI ($00)
+		PEI ($02)
 		
-		REP #$20
-		LDA $00 : PHA
-		LDA $02 : PHA
-		SEP #$20
+		JSL $0187A7|!BankB            ;>Initialize custom sprite tables (this sucker kills $00-$02)
 		
-		JSL $0187A7|!BankB            ; this sucker kills $00-$02
-				
 		REP #$20
 		PLA : STA $02
 		PLA : STA $00
 		SEP #$20
-		
-		BRA .DeductHP
+
+		BRA .SetExtraBits ;>Custom sprites need to do this else the game will crash.
 	.TurnIntoVanillaSprite
 		STA !new_sprite_num,x
+	.SetExtraBits
 		LDA !extra_byte_2,x
 		STA !extra_bits,x
 	.DeductHP

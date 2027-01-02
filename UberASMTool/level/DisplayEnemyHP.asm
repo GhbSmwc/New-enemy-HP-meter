@@ -479,6 +479,8 @@ main:
 					JMP ...FillDown
 					+
 					...FillUp
+						LDA #$FF
+						STA $40FFFF
 						if and(notequal(!Setting_SpriteHP_FillDelayFrames, 0), less(!Setting_SpriteHP_BarFillUpPerFrame, 2))
 							LDA $13
 							AND.b #!Setting_SpriteHP_FillDelayFrames
@@ -487,9 +489,15 @@ main:
 						if and(notequal(!Setting_SpriteHP_ShowHealedTransparent, 0), notequal(!Setting_SpriteHP_BarChangeDelay, 0))
 							LDA !Freeram_SpriteHP_MeterState
 							CMP.b #!sprite_slots
-							BCS ....IncreaseFill				;>No pause delays if IntroFill is active
-							LDA !Freeram_SpriteHP_BarAnimationTimer
-							BNE ....ShowFilllingUp
+							BCC ....AllowFillUpPause			;>For normal sprites outside intro-fill, show healing animation with a puse
+							CMP.b #(!sprite_slots*2)
+							BCC ....IncreaseFill				;>No pause delays if IntroFill is active
+							BEQ ....AllowFillUpPause			;>For total HP mode outside intro-fill, allow pause
+							BRA ....IncreaseFill				;>Increase fill for total HP introfill or any other states
+							
+							....AllowFillUpPause
+								LDA !Freeram_SpriteHP_BarAnimationTimer	;\If pause timer not expired,
+								BNE ....ShowFilllingUp					;/don't increase fill (pausing it)
 						endif
 						....IncreaseFill
 							LDA !Freeram_SpriteHP_BarAnimationFill
@@ -517,9 +525,13 @@ main:
 								LDA !Freeram_SpriteHP_MeterState
 								CMP.b #!sprite_slots
 								BCC ......TerminateDone					;>If normal (0 to !sprite_slots-1), skip
-								LDA !Freeram_SpriteHP_BarAnimationFill	;\Check if fill animation reach/exceeds current HP fill
-								CMP $00									;|
-								BCC ......TerminateDone					;/
+								CMP.b #(!sprite_slots*2)
+								BCC ......CheckIfAnimationReached
+								BEQ ......TerminateDone
+								......CheckIfAnimationReached
+									LDA !Freeram_SpriteHP_BarAnimationFill	;\Check if fill animation reach/exceeds current HP fill
+									CMP $00									;|
+									BCC ......TerminateDone					;/
 								
 								......Terminate
 									LDA !Freeram_SpriteHP_MeterState
@@ -545,10 +557,16 @@ main:
 							if !Setting_SpriteHP_ShowHealedTransparent
 								LDA !Freeram_SpriteHP_MeterState
 								CMP.b #!sprite_slots
-								BCS .....IntroFill
-								LDA $13						;\On odd frames, show current HP fill
-								AND.b #%00000001			;|
-								BNE .....FillSoundEffect	;/
+								BCC .....AllowTransperent
+								CMP.b #(!sprite_slots*2)
+								BCC .....IntroFill
+								BEQ .....AllowTransperent
+								BRA .....IntroFill
+								
+								.....AllowTransperent
+									LDA $13						;\On odd frames, show current HP fill
+									AND.b #%00000001			;|
+									BNE .....FillSoundEffect	;/
 								.....IntroFill
 							endif
 							LDA !Freeram_SpriteHP_BarAnimationFill		;\Show animation fill.

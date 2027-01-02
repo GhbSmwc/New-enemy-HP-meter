@@ -1655,11 +1655,17 @@ incsrc "Defines/GraphicalBarDefines.asm"
 							
 						..SetCustomSpriteDefaultHP
 							LDA !7FAB9E,x
+							if !Setting_SpriteHP_TwoByte
+								REP #$30 ;>We need 16-bit indexing because when doubling, values $80+ will exceed $FF, and sprite numbers goes all the way to $C8 or $BF.
+								AND #$00FF
+								ASL
+							endif
+							TAY
+							LDA .DefaultCustSprHP,y
 							BRA ..SetHP
 					endif
 					..SetVanillaSpriteDefaultHP
 						LDA !9E,x
-					..SetHP
 						if !Setting_SpriteHP_TwoByte
 							REP #$30 ;>We need 16-bit indexing because when doubling, values $80+ will exceed $FF, and sprite numbers goes all the way to $C8 or $BF.
 							AND #$00FF
@@ -1667,6 +1673,7 @@ incsrc "Defines/GraphicalBarDefines.asm"
 						endif
 						TAY
 						LDA .DefaultSMWSprHP,y
+					..SetHP
 						if !Setting_SpriteHP_TwoByte
 							SEP #$30
 						endif
